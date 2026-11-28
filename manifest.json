@@ -5,8 +5,9 @@
   "description": "Studio biblico multilingue 100% offline con Bibbia per lo Studio (IT/EN/ES/PT), Perspicacia, Tutta la Scrittura, Cartine HD, Lessico Strong, Note in Calce TNM, 66 Sommari Ufficiali e Profezie Messianiche.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "display_override": [
+    "fullscreen",
     "standalone"
   ],
   "launch_handler": {
@@ -16,8 +17,8 @@
     ]
   },
   "orientation": "any",
-  "background_color": "#020b1c",
-  "theme_color": "#020b1c",
+  "background_color": "#041a42",
+  "theme_color": "#041a42",
   "lang": "it",
   "dir": "ltr",
   "prefer_related_applications": false,
