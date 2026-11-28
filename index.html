@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#041a42">
+  <meta name="theme-color" content="#020b1c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -38,8 +38,9 @@
       --surface-elevated: #0a367e;
       --surface-grad: linear-gradient(180deg, #0a367e 0%, #062356 100%);
       --surface-btn-grad: linear-gradient(135deg, #1565c0 0%, #0a367e 100%);
-      --bar-bg-top: radial-gradient(ellipse 74% 94% at 50% 106%, #1565c0 0%, #0e4896 38%, #072c68 72%, #041a42 100%);
-      --bar-bg-bottom: radial-gradient(ellipse 74% 94% at 50% -6%, #1565c0 0%, #0e4896 38%, #072c68 72%, #041a42 100%);
+      --splash-edge: #020b1c;
+      --bar-bg-top: radial-gradient(ellipse 76% 102% at 50% 102%, #2196f3 0%, #1976d2 26%, #0e499c 54%, #052052 78%, #020b1c 100%);
+      --bar-bg-bottom: radial-gradient(ellipse 76% 102% at 50% -2%, #2196f3 0%, #1976d2 26%, #0e499c 54%, #052052 78%, #020b1c 100%);
       --border-subtle: rgba(41, 182, 246, 0.45);
       --diff-bg: rgba(255, 213, 79, 0.32);
       --verse-line-height: 1.58;
@@ -66,8 +67,9 @@
       --surface-elevated: #0d1d33;
       --surface-grad: linear-gradient(180deg, #102138 0%, #091526 100%);
       --surface-btn-grad: linear-gradient(135deg, #163052 0%, #0d1d33 100%);
-      --bar-bg-top: radial-gradient(ellipse 74% 94% at 50% 106%, #14325c 0%, #0e2445 38%, #08162c 72%, #050d1a 100%);
-      --bar-bg-bottom: radial-gradient(ellipse 74% 94% at 50% -6%, #14325c 0%, #0e2445 38%, #08162c 72%, #050d1a 100%);
+      --splash-edge: #050d1a;
+      --bar-bg-top: radial-gradient(ellipse 76% 102% at 50% 102%, #1e4b85 0%, #163766 28%, #0e2445 56%, #081529 78%, #050d1a 100%);
+      --bar-bg-bottom: radial-gradient(ellipse 76% 102% at 50% -2%, #1e4b85 0%, #163766 28%, #0e2445 56%, #081529 78%, #050d1a 100%);
       --border-subtle: #1f3758;
       --diff-bg: rgba(255, 193, 7, 0.25);
     }
@@ -87,14 +89,15 @@
       --surface-elevated: #0a0a0a;
       --surface-grad: #000000;
       --surface-btn-grad: #000000;
+      --splash-edge: #000000;
       --bar-bg-top: #000000;
       --bar-bg-bottom: #000000;
       --border-subtle: #1f1f1f;
       --diff-bg: rgba(245, 158, 11, 0.3);
     }
-    /* Root canvas sempre ancorato a --primary-dark: fusione invisibile con status bar e barra gesture */
+    /* Root canvas sempre ancorato al colore cornice di sistema: fusione invisibile su splash, status bar e barra gesture */
     html {
-      background-color: #041a42;
+      background-color: #020b1c;
       height: 100%;
       overflow: hidden;
     }
@@ -230,8 +233,8 @@
   position: fixed;
   inset: 0;
   height: 100dvh;
-  background-color: #020b1c;
-  background-image: radial-gradient(circle at 50% var(--splash-locked-top, 50vh), #1e88e5 0%, #0a367e 45%, #020b1c 88%);
+  background-color: var(--splash-edge, #020b1c);
+  background-image: radial-gradient(ellipse 92% 42% at 50% var(--splash-locked-top, 50vh), #1e88e5 0%, #0d47a1 34%, #062356 62%, var(--splash-edge, #020b1c) 92%);
   z-index: 9999;
   overflow: hidden;
   contain: layout paint style;
@@ -2248,7 +2251,7 @@ body.oled-mode .pub-ref-badge {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--surface-deep);
+      background: var(--bar-bg-top);
       flex-shrink: 0;
     }
     .bm-drawer-title {
@@ -3875,13 +3878,14 @@ body.oled-mode .pub-ref-badge {
   /* Rifinitura dedicata PWA Chrome (standalone/fullscreen): safe-area pulita, sfondi radiali già nativi nei token --bar-bg-* */
   @media (display-mode: standalone), (display-mode: fullscreen) {
     header {
-      padding-top: max(10px, env(safe-area-inset-top, 10px));
+      padding-top: max(14px, env(safe-area-inset-top, 14px));
+      padding-bottom: 11px;
     }
     .bm-drawer-head, .bp-vhead {
-      padding-top: max(12px, env(safe-area-inset-top, 12px));
+      padding-top: max(14px, env(safe-area-inset-top, 14px));
     }
     nav.bottom-nav {
-      padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+      padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
     }
   }
 
@@ -11691,7 +11695,7 @@ function changeFontSize(delta) {
 function applySavedTheme() {
   document.documentElement.classList.remove("dark-mode", "oled-mode");
   document.body.classList.remove("dark-mode", "oled-mode");
-  let themeHex = "#041a42";
+  let themeHex = "#020b1c";
   if (state.themeMode === "dark") {
     document.documentElement.classList.add("dark-mode");
     document.body.classList.add("dark-mode");
@@ -16968,7 +16972,7 @@ function scrollRpToToday(smooth = false) {
 function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
-    version: "PRO_v18.0.13",
+    version: "PRO_v18.0.14",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -17470,7 +17474,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.13","date":',
+    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.14","date":',
     JSON.stringify(new Date().toISOString())
   ];
   if (includeStudio) {
