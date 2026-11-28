@@ -1342,7 +1342,9 @@
       white-space: nowrap;
     }
     .badge-btn.downloaded { background: var(--success); }
-    .badge-btn.downloading { background: #f57c00; }
+    .badge-btn.active-online { background: linear-gradient(135deg, #e65100, #f57c00); }
+    .badge-btn.active-stream { background: linear-gradient(135deg, #006978, #00838f); }
+    .badge-btn.downloading { background: #f57c00; opacity: 0.82; cursor: wait; }
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
@@ -6134,6 +6136,27 @@ function clearChapterCacheOnly() {
     keysToRemove.forEach(k => localStorage.removeItem(k));
   } catch (e) { console.debug(e); }
 }
+function clearBibleChapterCacheForId(transId) {
+  if (!transId) return;
+  const prefix = `bm_ch_${transId}_`;
+  const matchesExactBible = (k) =>
+    typeof k === "string" && k.startsWith(prefix) && /^\d+_\d+$/.test(k.slice(prefix.length));
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (matchesExactBible(k)) keysToRemove.push(k);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    const lru = safeJsonParse("bm_ch_lru_v1", []);
+    if (Array.isArray(lru) && lru.length) {
+      const nextLru = lru.filter(k => typeof k === "string" && !matchesExactBible(k));
+      if (nextLru.length !== lru.length) {
+        localStorage.setItem("bm_ch_lru_v1", JSON.stringify(nextLru));
+      }
+    }
+  } catch (e) { console.debug(e); }
+}
 function safeGetStorage(key) {
   try {
     return localStorage.getItem(key);
@@ -6481,7 +6504,39 @@ async function saveOfflineBible(id, data) {
   cacheBibleInMemory(id, data);
   bmSearchNormCache.delete(id);
   clearXRayChapterCache(id);
+  if (data && Array.isArray(data.books)) {
+    clearBibleChapterCacheForId(id);
+  }
   if (BM_STUDY_BIBLE_REGISTRY[id]) resetStudyBibleCaches();
+}
+async function clearSwApiCacheForBible(transId) {
+  if (!transId || typeof caches === "undefined" || typeof caches.has !== "function") return;
+  try {
+    const hasApiCache = await caches.has("bm-pro-api-v1");
+    if (!hasApiCache) return;
+    const apiCache = await caches.open("bm-pro-api-v1");
+    const keys = await apiCache.keys();
+    const isHelloAo = transId.startsWith("helloao:");
+    const code = isHelloAo
+      ? String(transId.split(":")[1] || "").toLowerCase()
+      : resolveGetBibleApiCode(transId).toLowerCase();
+    if (!code) return;
+    const expectedHost = isHelloAo ? "bible.helloao.org" : "api.getbible.net";
+    const expectedPrefix = isHelloAo ? `/api/${code}/` : `/v2/${code}/`;
+    const matches = keys.filter(req => {
+      try {
+        const u = new URL(req.url);
+        const h = u.hostname.toLowerCase();
+        return (h === expectedHost || h.endsWith("." + expectedHost))
+          && u.pathname.toLowerCase().startsWith(expectedPrefix);
+      } catch (_e) {
+        return false;
+      }
+    });
+    if (matches.length) {
+      await Promise.all(matches.map(req => apiCache.delete(req)));
+    }
+  } catch (e) { console.debug(e); }
 }
 async function removeOfflineBible(id) {
   await idbDelete(id);
@@ -6489,6 +6544,10 @@ async function removeOfflineBible(id) {
   memoryBibleCache.delete(id);
   bmSearchNormCache.delete(id);
   clearXRayChapterCache(id);
+  clearBibleChapterCacheForId(id);
+  if (!LOCAL_EPUB_IDS.includes(id)) {
+    await clearSwApiCacheForBible(id);
+  }
   if (BM_STUDY_BIBLE_REGISTRY[id]) resetStudyBibleCaches();
 }
 function fetchWithTimeout(url, ms = 3500) {
@@ -9923,12 +9982,15 @@ async function showCatalogView() {
   const main = document.getElementById("mainContainer");
   main.innerHTML = `<div class="loader">Caricamento catalogo globale (oltre 1.350 versioni + edizioni Strong)...</div>`;
   syncBmPaperMode();
-  await loadFullGlobalCatalog();
+  await Promise.all([
+    loadFullGlobalCatalog(),
+    bmCachedOfflineKeysLoaded ? Promise.resolve() : refreshOfflineBibleKeysCache()
+  ]);
   if (reqId !== currentViewReqId) return;
   const langs = ["Tutte le lingue", ...new Set(dynamicCatalog.map(b => b.lang))];
   main.innerHTML = `
     <div class="section-title"><span>Catalogo Globale Traduzioni & Strong</span><span>${dynamicCatalog.length} Edizioni</span></div>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.4;">Tocca <b>⬇Scarica / Attiva</b> per aggiungere qualsiasi Bibbia mondiale (GetBible + HelloAO) o edizione con <b>tag Strong</b> ai menu in alto.</div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.45;"><b>Verde</b> (✔ Offline) = salvata sul dispositivo • <b>Arancione</b> (⬇ Attiva / 📂 Attiva) = attiva nei menu ma solo online o da importare • <b>Ottanio</b> (☁️ Online) = streaming • <b>Blu</b> = aggiungi ai menu.</div>
     <div class="search-box">
       <input type="text" id="catFilter" class="search-input" placeholder="🔍Cerca lingua, Strong, Berean, Greco, Ebraico..." oninput="filterCatalogList()">
       <select id="catLangFilter" class="trans-select" style="max-width:155px;" onchange="filterCatalogList()">
@@ -9941,36 +10003,70 @@ async function showCatalogView() {
   renderCatalogItems(dynamicCatalog);
 }
 const bmActiveDownloads = new Set();
+function getCatalogBibleEntryMeta(id) {
+  const found = dynamicCatalog.find(b => b.id === id) || CORE_BIBLES.find(b => b.id === id);
+  if (found) return found;
+  const shortCode = String(id || "").includes(":") ? String(id).split(":")[1].toUpperCase() : String(id || "");
+  return { id, name: shortCode, lang: "Global" };
+}
 function renderCatalogItems(list) {
   const container = document.getElementById("catalogList");
   if (!container) return;
   container.innerHTML = list.map(b => {
     const isBusy = bmActiveDownloads.has(b.id);
-    const isDown = state.downloadedBibles.includes(b.id);
+    const isActive = state.downloadedBibles.includes(b.id);
     const safeId = b.id.replace(/[^a-zA-Z0-9_-]/g, "_");
     const codePart = b.id.includes(":") ? b.id.split(":")[1] : b.id;
     const isHelloAo = b.id.startsWith("helloao:");
     const isLocalEpub = LOCAL_EPUB_IDS.includes(b.id);
-    const btnLabel = isBusy
-      ? (isHelloAo ? "⏳ Attivo..." : "⏳ Scarico...")
-      : (isDown
-        ? (isHelloAo ? "✔ Online" : "✔ Attiva")
-        : (isHelloAo ? "🌐 Attiva" : (isLocalEpub ? "📘 Attiva" : "⬇ Scarica")));
-    const btnClass = isBusy ? "downloading" : (isDown ? "downloaded" : "");
-    const modeTag = isHelloAo ? " • Streaming Online" : (isLocalEpub ? " • EPUB Locale" : " • Offline JSON");
+    const isOffline = !isHelloAo && isBibleReadyOffline(b.id);
+    let btnLabel;
+    let btnClass;
+    let modeTag;
+    if (isBusy) {
+      const needsNetDownload = !isHelloAo && !isLocalEpub && !isOffline;
+      btnLabel = needsNetDownload ? "⏳ Scarico..." : (isActive ? "⏳ Aggiorno..." : "⏳ Attivo...");
+      btnClass = "downloading";
+      modeTag = isHelloAo ? " • Streaming Online" : (isLocalEpub ? " • EPUB Locale" : " • Offline JSON");
+    } else if (isActive && isHelloAo) {
+      btnLabel = "☁️ Online";
+      btnClass = "active-stream";
+      modeTag = " • Streaming Online";
+    } else if (isActive && isOffline) {
+      btnLabel = "✔ Offline";
+      btnClass = "downloaded";
+      modeTag = isLocalEpub ? " • EPUB Offline" : " • Scaricata Offline";
+    } else if (isActive) {
+      btnLabel = isLocalEpub ? "📂 Attiva" : "⬇ Attiva";
+      btnClass = "active-online";
+      modeTag = isLocalEpub ? " • EPUB da importare" : " • Solo Online (da scaricare)";
+    } else {
+      btnLabel = isHelloAo
+        ? "☁️ Attiva"
+        : (isLocalEpub
+          ? (isOffline ? "📂 Riattiva" : "📂 Attiva")
+          : (isOffline ? "⬇ Riattiva" : "⬇ Scarica"));
+      btnClass = "";
+      modeTag = isHelloAo
+        ? " • Streaming Online"
+        : (isLocalEpub
+          ? (isOffline ? " • EPUB in memoria" : " • EPUB Locale")
+          : (isOffline ? " • Già in memoria" : " • Offline JSON"));
+    }
     return `
       <div class="result-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:default;">
         <div>
           <div class="result-ref">${escapeHtml(b.name)}</div>
           <div style="font-size:12px;color:var(--text-muted);">Lingua: ${escapeHtml(b.lang)} • Codice: <code>${escapeHtml(codePart)}</code>${modeTag}</div>
         </div>
-        <button id="btn_${safeId}" class="badge-btn ${btnClass}" ${isBusy ? "disabled" : ""} onclick="toggleDownload('${escapeJsStr(b.id)}')">
+        <button type="button" id="btn_${safeId}" class="badge-btn ${btnClass}" ${isBusy ? "disabled" : ""} onclick="toggleDownload('${escapeJsStr(b.id)}')">
           ${btnLabel}
         </button>
       </div>`;
   }).join("");
 }
 function filterCatalogList() {
+  if (!document.getElementById("catalogList")) return;
   const q = (document.getElementById("catFilter")?.value || "").toLowerCase();
   const lang = document.getElementById("catLangFilter")?.value || "Tutte le lingue";
   const filtered = dynamicCatalog.filter(b => {
@@ -9980,38 +10076,27 @@ function filterCatalogList() {
   });
   renderCatalogItems(filtered);
 }
-async function toggleDownload(id) {
+async function downloadAndActivateCatalogBible(id) {
   if (bmActiveDownloads.has(id)) return;
   const safeId = id.replace(/[^a-zA-Z0-9_-]/g, "_");
   const btn = document.getElementById(`btn_${safeId}`);
-  if (state.downloadedBibles.includes(id)) {
-    if (state.downloadedBibles.length <= 1) {
-      showBlueInfoModal("⚠️ Attenzione", "Devi mantenere almeno una traduzione attiva!");
-      return;
-    }
-    state.downloadedBibles = state.downloadedBibles.filter(item => item !== id);
-    // Se è una Bibbia EPUB locale (TNM, CEI, NR, TILC), conserva intatti i 66 libri nel DB offline!
-    if (!LOCAL_EPUB_IDS.includes(id)) {
-      await removeOfflineBible(id);
-    }
-    safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
-    await populateSelects();
-    filterCatalogList();
-    return;
-  }
+  const isHelloAo = id.startsWith("helloao:");
+  const isLocalEpub = LOCAL_EPUB_IDS.includes(id);
+  const needsNetDownload = !isHelloAo && !isLocalEpub && !isBibleReadyOffline(id);
   bmActiveDownloads.add(id);
   if (btn) {
     btn.disabled = true;
-    btn.textContent = id.startsWith("helloao:") ? "⏳ Attivo..." : "⏳ Scarico...";
+    btn.textContent = needsNetDownload ? "⏳ Scarico..." : "⏳ Attivo...";
+    btn.classList.remove("downloaded", "active-online", "active-stream");
     btn.classList.add("downloading");
   }
   try {
-    if (!id.startsWith("helloao:") && !LOCAL_EPUB_IDS.includes(id)) {
+    if (needsNetDownload) {
       const code = resolveGetBibleApiCode(id);
       const res = await fetchWithTimeout(`https://api.getbible.net/v2/${code}.json`, 45000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (!data || !Array.isArray(data.books)) throw new Error("Archivio Bibbia non valido");
+      if (!data || !Array.isArray(data.books) || !data.books.length) throw new Error("Archivio Bibbia non valido");
       await saveOfflineBible(id, data);
     }
     if (!state.downloadedBibles.includes(id)) state.downloadedBibles.push(id);
@@ -10019,14 +10104,134 @@ async function toggleDownload(id) {
     await populateSelects();
   } catch (e) {
     console.debug(e);
-    showBlueInfoModal(
-      "📡 Download Non Riuscito",
-      "Impossibile scaricare questa traduzione (connessione assente o server non raggiungibile). Riprova quando sei online."
-    );
+    if (!isDialogModalOpen()) {
+      showBlueInfoModal(
+        "📡 Download Non Riuscito",
+        "Impossibile scaricare questa traduzione (connessione assente o server non raggiungibile). Riprova quando sei online."
+      );
+    }
   } finally {
     bmActiveDownloads.delete(id);
     filterCatalogList();
   }
+}
+async function revertCatalogBibleToOnlineOnly(id) {
+  if (bmActiveDownloads.has(id)) return;
+  const meta = getCatalogBibleEntryMeta(id);
+  const isHelloAo = id.startsWith("helloao:");
+  const reqId = ++peekReqId;
+  bmActiveDownloads.add(id);
+  try {
+    await removeOfflineBible(id);
+  } finally {
+    bmActiveDownloads.delete(id);
+    filterCatalogList();
+  }
+  if (reqId !== peekReqId) return;
+  if (!isHelloAo && isBibleReadyOffline(id)) {
+    showBlueInfoModal(
+      "⚠️ Rimozione Non Completata",
+      `Impossibile rimuovere completamente <b>${escapeHtml(meta.name)}</b> dal database offline (archivio temporaneamente bloccato). Riprova tra un istante.`
+    );
+    return;
+  }
+  if (isHelloAo) {
+    showBlueInfoModal(
+      "☁️ Cache Capitoli Svuotata",
+      `I capitoli temporanei di <b>${escapeHtml(meta.name)}</b> sono stati rimossi dal dispositivo.`
+    );
+  } else {
+    showBlueInfoModal(
+      "☁️ Bibbia Solo Online",
+      `I 66 libri e la cache capitoli di <b>${escapeHtml(meta.name)}</b> sono stati rimossi dal dispositivo.<br><span style="font-size:12.5px; color:var(--text-muted);">Resta attiva nei menu in alto in modalità Solo Online (tasto arancione nel Catalogo).</span>`
+    );
+  }
+}
+async function deactivateCatalogBible(id, purgeLocalData = false) {
+  if (bmActiveDownloads.has(id)) return;
+  if (state.downloadedBibles.length <= 1) {
+    showBlueInfoModal("⚠️ Attenzione", "Devi mantenere almeno una traduzione attiva!");
+    return;
+  }
+  bmActiveDownloads.add(id);
+  try {
+    state.downloadedBibles = state.downloadedBibles.filter(item => item !== id);
+    if (purgeLocalData && !LOCAL_EPUB_IDS.includes(id)) {
+      await removeOfflineBible(id);
+    }
+    safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
+    await populateSelects();
+  } finally {
+    bmActiveDownloads.delete(id);
+    filterCatalogList();
+  }
+}
+function openCatalogBibleActionModal(id) {
+  const meta = getCatalogBibleEntryMeta(id);
+  const safeJsId = escapeJsStr(id);
+  const isHelloAo = id.startsWith("helloao:");
+  const isLocalEpub = LOCAL_EPUB_IDS.includes(id);
+  const isOffline = !isHelloAo && isBibleReadyOffline(id);
+  let headerIcon = "☁️";
+  let statusDesc = "";
+  let actionsHtml = "";
+
+  if (isHelloAo) {
+    headerIcon = "☁️";
+    statusDesc = "Traduzione attiva in <b>Streaming Online</b> (HelloAO). Puoi svuotare la cache dei capitoli o nasconderla dai menu.";
+    actionsHtml = `
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#f57c00; --btn-glow:rgba(245,124,0,0.75); background:linear-gradient(135deg, #e65100, #f57c00);" onclick="closeMyReadModal(); revertCatalogBibleToOnlineOnly('${safeJsId}')">☁️ Svuota cache capitoli di questa Bibbia</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:var(--bg-main);" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', true)">👁️ Nascondi dai menu</button>
+    `;
+  } else if (isLocalEpub && isOffline) {
+    headerIcon = "✔";
+    statusDesc = "Archivio EPUB salvato <b>100% offline</b> sul dispositivo. Nascondendolo dai menu, i 66 libri restano al sicuro in memoria locale.";
+    actionsHtml = `
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:#1565c0;" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', false)">👁️ Nascondi dai menu (conserva offline)</button>
+    `;
+  } else if (isLocalEpub) {
+    headerIcon = "📂";
+    statusDesc = "Attiva nei menu in alto, ma l'archivio EPUB/ZIP non è ancora stato importato sul dispositivo.";
+    actionsHtml = `
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00b0ff; --btn-glow:rgba(0,176,255,0.75); background:#1565c0;" onclick="closeMyReadModal(); openBackupModal()">📂 Importa archivio EPUB / ZIP</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:var(--bg-main);" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', false)">👁️ Nascondi dai menu</button>
+    `;
+  } else if (isOffline) {
+    headerIcon = "✔";
+    statusDesc = "Tutti i 66 libri sono salvati <b>100% offline</b> sul dispositivo.";
+    actionsHtml = `
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#f57c00; --btn-glow:rgba(245,124,0,0.75); background:linear-gradient(135deg, #e65100, #f57c00);" onclick="closeMyReadModal(); revertCatalogBibleToOnlineOnly('${safeJsId}')">☁️ Torna Solo Online (svuota dispositivo)</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#ef5350; --btn-glow:rgba(239,83,80,0.75); background:linear-gradient(135deg, #c62828, #8e0000); border-color:#ff8a80;" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', true)">🗑️ Rimuovi dal menu e libera spazio</button>
+    `;
+  } else {
+    headerIcon = "☁️";
+    statusDesc = "Attiva nei menu in alto in modalità <b>Solo Online</b> (non ancora scaricata sul dispositivo).";
+    actionsHtml = `
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00c853; --btn-glow:rgba(0,200,83,0.75); background:linear-gradient(135deg, #1b5e20, #2e7d32);" onclick="closeMyReadModal(); downloadAndActivateCatalogBible('${safeJsId}')">⬇ Scarica 66 libri Offline</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:var(--bg-main);" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', false)">👁️ Nascondi dai menu</button>
+    `;
+  }
+
+  openDialogModal(`
+    <div style="text-align:center; padding:4px 0 12px 0;">
+      <div style="font-size:30px; margin-bottom:6px;">${headerIcon}</div>
+      <div style="font-size:15.5px; font-weight:900; color:var(--text-main); margin-bottom:6px;">${escapeHtml(meta.name)}</div>
+      <div style="font-size:13px; color:var(--text-muted); line-height:1.48;">${statusDesc}</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      ${actionsHtml}
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#7b1fa2; --btn-glow:rgba(156,39,176,0.7); background:#1a0033; margin-top:4px;" onclick="closeMyReadModal()">Chiudi</button>
+    </div>
+  `);
+}
+async function toggleDownload(id) {
+  if (bmActiveDownloads.has(id)) return;
+  bmHaptic(14);
+  if (state.downloadedBibles.includes(id)) {
+    openCatalogBibleActionModal(id);
+    return;
+  }
+  await downloadAndActivateCatalogBible(id);
 }
 
 function showSearchView(fromBack = false) {
@@ -16966,7 +17171,7 @@ function scrollRpToToday(smooth = false) {
 function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
-    version: "PRO_v18.0.12",
+    version: "PRO_v18.0.14",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -17468,7 +17673,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.12","date":',
+    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.14","date":',
     JSON.stringify(new Date().toISOString())
   ];
   if (includeStudio) {
