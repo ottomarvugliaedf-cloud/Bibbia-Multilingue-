@@ -1,5 +1,5 @@
-// Service Worker — Bibbia Multilingue PRO (v18.0.24 — App Shell 100% Atomica Whitelist, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
-const BM_SW_VERSION = "bm-pro-shell-v18-0-24";
+// Service Worker — Bibbia Multilingue PRO (v18.0.26 — App Shell 100% Atomica Whitelist, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
+const BM_SW_VERSION = "bm-pro-shell-v18-0-26";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_CRITICAL_SHELL = [
@@ -173,7 +173,7 @@ self.addEventListener("fetch", (event) => {
           bgWork = safeCachePut(cache, req, net.clone()).then(() => pruneApiCache(cache));
           return net;
         }
-        if (net && net.status >= 500) {
+        if (net && (net.status >= 500 || net.status === 408 || net.status === 429)) {
           const cached = await cache.match(req);
           if (cached) return cached;
         }
