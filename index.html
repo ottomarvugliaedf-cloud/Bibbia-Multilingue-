@@ -774,7 +774,7 @@
       -webkit-touch-callout: none;
       transition: transform 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
     }
-    button, .tab-btn, .nav-btn, .search-btn, .quick-pill, .verse-num, .tag-badge, .pub-ref-badge {
+    button, .tab-btn, .nav-btn, .search-btn, .quick-pill, .verse-num, .tag-badge, .pub-ref-badge, .modal-title, .bm-trail-current, .bm-trail-item {
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
@@ -3939,6 +3939,16 @@ body.oled-mode .pub-ref-badge {
     .jw-btn:active .jw-circle svg {
       fill: #041a42;
     }
+    body.bm-lp-suppress-select {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.bm-lp-suppress-select input,
+    body.bm-lp-suppress-select textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
   }
 
   @layer bm-reduced-motion {
@@ -6285,29 +6295,149 @@ function safeSaveStorage(key, valueStr, isChapterCache = false) {
   }
 }
 // Helper unico per tutti i pulsanti con azione breve (tap) + azione prolungata (long-press)
+// Scudo anti-selezione/menu Android (Traduci/Copia/Ricerca web) tracciato su pointerId, a costo zero sui tap brevi
+let bmLongPressPointerId = null;
+let bmLongPressFiredInGesture = false;
+let bmLongPressSuppressUntil = 0;
+let bmLongPressPreShieldTimer = null;
+let bmLongPressReleaseTimer = null;
+
+function isBmEditableTarget(target) {
+  return Boolean(target && target.closest && target.closest("input, textarea, [contenteditable]"));
+}
+
+function isBmLongPressGuardActive() {
+  return bmLongPressPointerId !== null || Date.now() < bmLongPressSuppressUntil;
+}
+
+function clearBmNativeSelectionNow() {
+  try {
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (sel && sel.rangeCount > 0) sel.removeAllRanges();
+  } catch (e) { console.debug(e); }
+}
+
+function resetBmLongPressGuard() {
+  bmLongPressPointerId = null;
+  bmLongPressFiredInGesture = false;
+  bmLongPressSuppressUntil = 0;
+  clearTimeout(bmLongPressPreShieldTimer);
+  bmLongPressPreShieldTimer = null;
+  clearTimeout(bmLongPressReleaseTimer);
+  bmLongPressReleaseTimer = null;
+  document.body?.classList.remove("bm-lp-suppress-select");
+}
+
+function armBmLongPressGuard(pointerId, holdMs) {
+  clearTimeout(bmLongPressPreShieldTimer);
+  clearTimeout(bmLongPressReleaseTimer);
+  bmLongPressPreShieldTimer = null;
+  bmLongPressReleaseTimer = null;
+  bmLongPressPointerId = pointerId;
+  bmLongPressFiredInGesture = false;
+  bmLongPressSuppressUntil = 0;
+  const preDelay = Math.min(200, Math.max(80, Math.floor(holdMs * 0.4)));
+  bmLongPressPreShieldTimer = setTimeout(() => {
+    bmLongPressPreShieldTimer = null;
+    if (bmLongPressPointerId !== pointerId) return;
+    document.body?.classList.add("bm-lp-suppress-select");
+    clearBmNativeSelectionNow();
+  }, preDelay);
+}
+
+function markBmLongPressFired(pointerId) {
+  if (bmLongPressPointerId !== pointerId) return;
+  clearTimeout(bmLongPressPreShieldTimer);
+  bmLongPressPreShieldTimer = null;
+  clearTimeout(bmLongPressReleaseTimer);
+  bmLongPressFiredInGesture = true;
+  document.body?.classList.add("bm-lp-suppress-select");
+  clearBmNativeSelectionNow();
+  bmLongPressReleaseTimer = setTimeout(resetBmLongPressGuard, 4000);
+}
+
+function releaseBmLongPressGuard(pointerId, allowTail = false) {
+  if (bmLongPressPointerId === null) return;
+  if (pointerId !== null && bmLongPressPointerId !== -1 && pointerId !== bmLongPressPointerId) return;
+  clearTimeout(bmLongPressPreShieldTimer);
+  bmLongPressPreShieldTimer = null;
+  clearTimeout(bmLongPressReleaseTimer);
+  bmLongPressReleaseTimer = null;
+  const hadFired = bmLongPressFiredInGesture;
+  bmLongPressPointerId = null;
+  bmLongPressFiredInGesture = false;
+  if (allowTail && hadFired) {
+    bmLongPressSuppressUntil = Date.now() + 300;
+    clearBmNativeSelectionNow();
+    bmLongPressReleaseTimer = setTimeout(() => {
+      bmLongPressReleaseTimer = null;
+      if (bmLongPressPointerId === null) {
+        bmLongPressSuppressUntil = 0;
+        document.body?.classList.remove("bm-lp-suppress-select");
+        if (!isBmEditableTarget(document.activeElement)) clearBmNativeSelectionNow();
+      }
+    }, 300);
+  } else {
+    bmLongPressSuppressUntil = 0;
+    document.body?.classList.remove("bm-lp-suppress-select");
+  }
+}
+
+document.addEventListener("contextmenu", (e) => {
+  if (isBmLongPressGuardActive() && !isBmEditableTarget(e.target)) e.preventDefault();
+}, true);
+document.addEventListener("selectstart", (e) => {
+  if (isBmLongPressGuardActive() && !isBmEditableTarget(e.target)) e.preventDefault();
+}, true);
+window.addEventListener("pointerup", (e) => {
+  releaseBmLongPressGuard(typeof e.pointerId === "number" ? e.pointerId : null, true);
+}, { capture: true, passive: true });
+window.addEventListener("pointercancel", (e) => {
+  releaseBmLongPressGuard(typeof e.pointerId === "number" ? e.pointerId : null, false);
+}, { capture: true, passive: true });
+window.addEventListener("blur", resetBmLongPressGuard, { passive: true });
+
 function createLongPressHandlers(onTap, onHold, ms = 550) {
   let timer = null;
   let fired = false;
+  let activePid = null;
   return {
     down(ev) {
+      if (ev && ev.isPrimary === false) return;
       if (ev && ev.button !== undefined && ev.button !== 0) return;
       fired = false;
       clearTimeout(timer);
+      activePid = (ev && typeof ev.pointerId === "number") ? ev.pointerId : -1;
+      armBmLongPressGuard(activePid, ms);
       timer = setTimeout(() => {
+        timer = null;
         fired = true;
-        try { if (window.getSelection) window.getSelection().removeAllRanges(); } catch (e) { console.debug(e); }
+        markBmLongPressFired(activePid);
         onHold();
       }, ms);
     },
     up() {
       clearTimeout(timer);
+      timer = null;
+      if (!fired && activePid !== null) {
+        releaseBmLongPressGuard(activePid, false);
+        activePid = null;
+      }
     },
     click(ev) {
       clearTimeout(timer);
-      if (fired) {
+      timer = null;
+      if (fired && (!ev || ev.detail !== 0)) {
         if (ev) { ev.preventDefault(); ev.stopPropagation(); }
         fired = false;
+        activePid = null;
+        clearBmNativeSelectionNow();
         return;
+      }
+      fired = false;
+      if (activePid !== null) {
+        releaseBmLongPressGuard(activePid, false);
+        activePid = null;
       }
       onTap();
     }
@@ -12134,7 +12264,7 @@ function confirmResetNavHistory() {
 function getBackBtnHtml() {
   if (!navHistory.length) return "";
   const lastNav = navHistory[navHistory.length - 1];
-  return `<button class="nav-btn bm-back-history-btn" onpointerdown="onBackBtnDown(event)" onpointerup="onBackBtnUp()" onpointerleave="onBackBtnUp()" onpointercancel="onBackBtnUp()" oncontextmenu="event.preventDefault()" onclick="onBackBtnClick(event)" title="Tocca per tornare indietro • Tieni premuto per il Filo di Arianna (cronologia studio)">⬅️ ${escapeHtml(lastNav.label)}</button>`;
+  return `<button type="button" class="nav-btn bm-back-history-btn" onpointerdown="onBackBtnDown(event)" onpointerup="onBackBtnUp()" onpointerleave="onBackBtnUp()" onpointercancel="onBackBtnUp()" oncontextmenu="event.preventDefault()" onclick="onBackBtnClick(event)" title="Tocca per tornare indietro • Tieni premuto per il Filo di Arianna (cronologia studio)">⬅️ ${escapeHtml(lastNav.label)}</button>`;
 }
 
 function buildCurrentHistorySnapshot(targetBookId = null, targetCh = null) {
@@ -17865,7 +17995,7 @@ function scrollRpToToday(smooth = false) {
 function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
-    version: "PRO_v18.0.26",
+    version: "PRO_v18.0.28",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -18370,7 +18500,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.26","date":',
+    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.28","date":',
     JSON.stringify(new Date().toISOString())
   ];
   if (includeStudio) {
@@ -19448,6 +19578,7 @@ document.getElementById("splashScreen")?.addEventListener("click", function () {
 setTimeout(dismissSplashScreen, 5200);
 
 function handlePortionTextSelection() {
+  if (isBmLongPressGuardActive()) return;
   if (!currentViewContext || currentViewContext.type !== "bible") return;
   const sel = window.getSelection ? window.getSelection() : null;
   if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
@@ -19472,6 +19603,13 @@ function handlePortionTextSelection() {
 let bmSelChangeTimer = null;
 document.addEventListener("mouseup", handlePortionTextSelection);
 document.addEventListener("selectionchange", () => {
+  if (isBmLongPressGuardActive()) {
+    if (!isBmEditableTarget(document.activeElement)) {
+      clearTimeout(bmSelChangeTimer);
+      clearBmNativeSelectionNow();
+    }
+    return;
+  }
   clearTimeout(bmSelChangeTimer);
   bmSelChangeTimer = setTimeout(handlePortionTextSelection, 220);
 });
@@ -21366,6 +21504,7 @@ function onBmExitChoice(shouldExit, btnEl) {
   document.addEventListener("keydown", armOnUserGesture, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
+      resetBmLongPressGuard();
       pauseStudyMinuteTracker();
       pauseBmAudioSleepTick();
       if (bmExitConfirmOpen || bmExitingApp) closeBmExitModal(false);
