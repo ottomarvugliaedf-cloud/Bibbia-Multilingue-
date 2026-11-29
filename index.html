@@ -86,7 +86,7 @@
       --border-subtle: #1f1f1f;
       --diff-bg: rgba(245, 158, 11, 0.3);
     }
-    /* Root canvas sempre scuro: azzera il flash del rettangolo bianco in fondo su WebView AppsGeyser */
+    /* Root canvas sempre scuro: azzera il flash bianco sul bordo inferiore su Chrome Android PWA */
     html {
       background-color: #041a42;
       height: 100%;
@@ -1345,6 +1345,48 @@
     .badge-btn.active-online { background: linear-gradient(135deg, #e65100, #f57c00); }
     .badge-btn.active-stream { background: linear-gradient(135deg, #006978, #00838f); }
     .badge-btn.downloading { background: #f57c00; opacity: 0.82; cursor: wait; }
+    .bm-cat-leg-green { color: #69f0ae; font-weight: 800; }
+    .bm-cat-leg-orange { color: #ffb74d; font-weight: 800; }
+    .bm-cat-leg-teal { color: #4dd0e1; font-weight: 800; }
+    .bm-cat-leg-blue { color: #64b5f6; font-weight: 800; }
+    .bm-imp-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      text-align: center;
+      cursor: pointer;
+    }
+    .bm-imp-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(27, 94, 32, 0.94);
+      color: #e8f5e9;
+      border: 1px solid rgba(165, 214, 167, 0.88);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bm-imp-badge:empty { display: none; }
+    .bm-parallel-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #ffe082;
+      background: rgba(255, 213, 79, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.55);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
@@ -2560,6 +2602,16 @@ body.oled-mode .pub-ref-badge {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     /* Carta: contrasto garantito in Preferiti/Evidenziati, Appunti, Ricerca/OmniSearch, Cartine e Banner Raggi X (zero !important) */
+    main.bm-paper-reading .bm-cat-leg-green { color: #1b5e20; }
+    main.bm-paper-reading .bm-cat-leg-orange { color: #bf360c; }
+    main.bm-paper-reading .bm-cat-leg-teal { color: #006064; }
+    main.bm-paper-reading .bm-cat-leg-blue { color: #0d47a1; }
+    main.bm-paper-reading .bm-parallel-notice {
+      color: #7c2d12;
+      background: rgba(180, 83, 9, 0.10);
+      border-color: #b45309;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
     main.bm-paper-reading .bm-hl-title { color: #2b2114; }
     main.bm-paper-reading .bm-hl-body { color: #1e1b16; }
     main.bm-paper-reading .bm-hl-remove { color: #8c2d19; }
@@ -5955,6 +6007,19 @@ let PRO_CROSS_REFS = {
     "1 Corinti 15:26"
   ]
 };
+const BM_BASE_STRONG_DICT = { ...PRO_STRONG_DICT };
+const BM_BASE_CROSS_REFS = Object.fromEntries(
+  Object.entries(PRO_CROSS_REFS).map(([k, arr]) => [k, Array.isArray(arr) ? [...arr] : arr])
+);
+function resetStrongDictToBase() {
+  PRO_STRONG_DICT = { ...BM_BASE_STRONG_DICT };
+  rebuildStrongNormMap();
+}
+function resetCrossRefsToBase() {
+  PRO_CROSS_REFS = Object.fromEntries(
+    Object.entries(BM_BASE_CROSS_REFS).map(([k, arr]) => [k, Array.isArray(arr) ? [...arr] : arr])
+  );
+}
 function normalizeForSearch(str) {
   return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’ʼ]/g, "'");
 }
@@ -6013,6 +6078,7 @@ function sanitizeStrongMap(rawObj) {
 }
 async function loadExternalExegeticalModules() {
   try {
+    resetStrongDictToBase();
     const extStrong = await idbGet("bm:strong_ext");
     if (extStrong && typeof extStrong === "object") {
       const safeStrong = sanitizeStrongMap(extStrong);
@@ -6021,6 +6087,7 @@ async function loadExternalExegeticalModules() {
         rebuildStrongNormMap();
       }
     }
+    resetCrossRefsToBase();
     const extXrefs = await idbGet("bm:xrefs_ext");
     if (extXrefs && typeof extXrefs === "object") {
       const safeXrefs = sanitizeXrefsMap(extXrefs);
@@ -6048,6 +6115,7 @@ async function importStrongExtJson(event) {
         throw new Error("Formato JSON non valido. Atteso oggetto { termine: { code, orig, def } } con almeno una voce valida.");
       }
       await idbPut("bm:strong_ext", mapObj);
+      resetStrongDictToBase();
       Object.assign(PRO_STRONG_DICT, mapObj);
       rebuildStrongNormMap();
       setStatus(`✔ Lessico Strong esteso salvato (${validCount.toLocaleString("it-IT")} voci validate)!`);
@@ -6085,6 +6153,7 @@ async function importXrefsExtJson(event) {
         throw new Error("Formato JSON non valido. Atteso oggetto { \"bookId_ch_v\": [\"Libro c:v\", ...] } con almeno un riferimento valido.");
       }
       await idbPut("bm:xrefs_ext", mapObj);
+      resetCrossRefsToBase();
       Object.keys(mapObj).forEach(k => {
         const base = Array.isArray(PRO_CROSS_REFS[k]) ? PRO_CROSS_REFS[k] : [];
         PRO_CROSS_REFS[k] = [...new Set([...mapObj[k], ...base])];
@@ -6113,7 +6182,7 @@ function escapeJsStr(str) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "\\x3c")
     .replace(/>/g, "\\x3e")
-    .replace(/\r?\n/g, " ");
+    .replace(/\r\n|\r|\n|\u2028|\u2029/g, " ");
 }
 function safeJsonParse(key, fallback) {
   try {
@@ -6244,6 +6313,8 @@ let siSearchReqId = 0;
 let mapsSearchReqId = 0;
 let dailySearchReqId = 0;
 let bmScrollHighlightTimer = null;
+let lastScrollSaveTimer = null;
+let bmBibleChapterRendered = false;
 
 function getLocalIsoDateStr(d = new Date()) {
   const y = d.getFullYear();
@@ -6380,6 +6451,7 @@ async function idbPut(key, value) {
       tx.objectStore("bibles").put(value, key);
       tx.oncomplete = () => {
         if (typeof key === "string" && key) bmCachedOfflineBibleKeys.add(key);
+        syncBackupModalInstalledBadges();
         res();
       };
       tx.onerror = () => rej(tx.error || new Error("Errore di scrittura"));
@@ -6417,6 +6489,7 @@ async function idbPutBatch(entries) {
           const it = entries[i];
           if (it && typeof it.key === "string" && it.key) bmCachedOfflineBibleKeys.add(it.key);
         }
+        syncBackupModalInstalledBadges();
         res();
       };
       tx.onerror = () => rej(tx.error || new Error("Errore di scrittura batch"));
@@ -6439,6 +6512,7 @@ async function idbDelete(key) {
         tx.objectStore("bibles").delete(key);
         tx.oncomplete = () => {
           if (typeof key === "string" && key) bmCachedOfflineBibleKeys.delete(key);
+          syncBackupModalInstalledBadges();
           res();
         };
         tx.onerror = () => rej(tx.error || new Error("Errore di cancellazione"));
@@ -6454,6 +6528,39 @@ async function idbDelete(key) {
   } catch (e) {
     console.debug(e);
     dbInstancePromise = null;
+  }
+}
+async function idbDeleteBatch(keys) {
+  if (!Array.isArray(keys) || !keys.length) return true;
+  const cleanKeys = [...new Set(keys.filter(k => typeof k === "string" && k))];
+  if (!cleanKeys.length) return true;
+  try {
+    const db = await openDB();
+    await new Promise((res, rej) => {
+      try {
+        const tx = db.transaction("bibles", "readwrite");
+        const store = tx.objectStore("bibles");
+        for (const k of cleanKeys) store.delete(k);
+        tx.oncomplete = () => {
+          for (const k of cleanKeys) bmCachedOfflineBibleKeys.delete(k);
+          syncBackupModalInstalledBadges();
+          res();
+        };
+        tx.onerror = () => rej(tx.error || new Error("Errore di cancellazione batch"));
+        tx.onabort = () => {
+          dbInstancePromise = null;
+          rej(tx.error || new Error("Cancellazione batch annullata"));
+        };
+      } catch (e) {
+        dbInstancePromise = null;
+        rej(e);
+      }
+    });
+    return true;
+  } catch (e) {
+    console.debug(e);
+    dbInstancePromise = null;
+    return false;
   }
 }
 async function idbGetAllKeys() {
@@ -6509,6 +6616,47 @@ async function saveOfflineBible(id, data) {
   }
   if (BM_STUDY_BIBLE_REGISTRY[id]) resetStudyBibleCaches();
 }
+function isProtectedSwCatalogUrl(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    const h = u.hostname.toLowerCase();
+    if ((h === "api.getbible.net" || h.endsWith(".api.getbible.net")) && /^\/v2\/translations\.json$/i.test(u.pathname)) {
+      return true;
+    }
+    if ((h === "bible.helloao.org" || h.endsWith(".bible.helloao.org")) && /^\/api\/available_translations\.json$/i.test(u.pathname)) {
+      return true;
+    }
+  } catch (_e) {}
+  return false;
+}
+async function clearAllSwApiChapterCaches() {
+  if (typeof caches === "undefined" || typeof caches.has !== "function") return;
+  try {
+    const hasApiCache = await caches.has("bm-pro-api-v1");
+    if (!hasApiCache) return;
+    const apiCache = await caches.open("bm-pro-api-v1");
+    const keys = await apiCache.keys();
+    const chapterReqs = keys.filter(req => !isProtectedSwCatalogUrl(req.url));
+    if (chapterReqs.length) {
+      await Promise.all(chapterReqs.map(req => apiCache.delete(req)));
+    }
+  } catch (e) { console.debug(e); }
+}
+async function clearAllOnlineChapterCaches() {
+  bmHaptic(14);
+  closeSettingsDrawer();
+  const reqId = ++peekReqId;
+  clearChapterCacheOnly();
+  clearXRayChapterCache();
+  bmSearchNormCache.clear();
+  clearAllSearchViewCaches();
+  await clearAllSwApiChapterCaches();
+  if (reqId !== peekReqId) return;
+  showBlueInfoModal(
+    "🧹 Cache Capitoli Pulita",
+    `La cache temporanea dei capitoli online (memoria rapida e rete) è stata svuotata.<br><span style="font-size:12.5px; color:var(--text-muted);">Le tue Bibbie offline/EPUB, i cataloghi e le note sono intatti.</span>`
+  );
+}
 async function clearSwApiCacheForBible(transId) {
   if (!transId || typeof caches === "undefined" || typeof caches.has !== "function") return;
   try {
@@ -6539,16 +6687,36 @@ async function clearSwApiCacheForBible(transId) {
   } catch (e) { console.debug(e); }
 }
 async function removeOfflineBible(id) {
-  await idbDelete(id);
+  const isStudy = Boolean(BM_STUDY_BIBLE_REGISTRY[id]);
+  const isLocalEpub = LOCAL_EPUB_IDS.includes(id);
+  const keysToDelete = [id];
+  if (isStudy) {
+    keysToDelete.push(`bm:nwtsty_docs:${id}`, `bm:nwtsty_xrefs:${id}`, `bm:nwtsty_status:${id}`);
+    const allKeys = await idbGetAllKeys();
+    const hasOtherStudy = Object.keys(BM_STUDY_BIBLE_REGISTRY).some(otherId =>
+      otherId !== id && (allKeys.includes(otherId) || allKeys.includes(`bm:nwtsty_docs:${otherId}`))
+    );
+    if (!hasOtherStudy) {
+      allKeys.forEach(k => {
+        if (k.startsWith(BM_STUDY_IMG_PREFIX)) keysToDelete.push(k);
+      });
+    }
+  }
+  if (isLocalEpub) {
+    keysToDelete.push(BM_MESSIANIC_CACHE_KEY);
+  }
+  await idbDeleteBatch(keysToDelete);
   bumpBibleDataVersion(id);
   memoryBibleCache.delete(id);
   bmSearchNormCache.delete(id);
   clearXRayChapterCache(id);
   clearBibleChapterCacheForId(id);
-  if (!LOCAL_EPUB_IDS.includes(id)) {
+  if (!isLocalEpub) {
     await clearSwApiCacheForBible(id);
   }
-  if (BM_STUDY_BIBLE_REGISTRY[id]) resetStudyBibleCaches();
+  if (isLocalEpub) await invalidateMessianicEnrichmentCache(false);
+  if (isStudy) resetStudyBibleCaches();
+  clearAllSearchViewCaches();
 }
 function fetchWithTimeout(url, ms = 3500) {
   if (typeof AbortController === "undefined") return fetch(url);
@@ -6602,8 +6770,16 @@ async function loadFullGlobalCatalog() {
     } catch (e) { console.debug(e); }
   }
   dynamicCatalog = Array.from(map.values());
-  if (netSuccess) catalogLoaded = true;
+  if (netSuccess) {
+    catalogLoaded = true;
+    safeSaveStorage("bm_catalog_count_v1", String(dynamicCatalog.length));
+  }
   return dynamicCatalog;
+}
+function getKnownCatalogCount() {
+  if (catalogLoaded && dynamicCatalog.length > CORE_BIBLES.length) return dynamicCatalog.length;
+  const saved = Number(safeGetStorage("bm_catalog_count_v1")) || 0;
+  return saved > CORE_BIBLES.length ? saved : 0;
 }
 
 function renderBibleSelectOptionsOnly() {
@@ -6630,21 +6806,30 @@ function renderBibleSelectOptionsOnly() {
   if (s1) s1.innerHTML = optHtml;
   if (s2) s2.innerHTML = optHtml;
   if (s3) s3.innerHTML = optHtml;
+  const pickReadyFallbackId = (excludeIds = []) => {
+    const pool = activeList.filter(b => !excludeIds.includes(b.id));
+    const list = pool.length ? pool : activeList;
+    const readyOffline = list.find(b => !b.id.startsWith("helloao:") && isBibleReadyOffline(b.id));
+    if (readyOffline) return readyOffline.id;
+    const readyOnline = list.find(b => !LOCAL_EPUB_IDS.includes(b.id));
+    if (readyOnline) return readyOnline.id;
+    return list[0].id;
+  };
   if (activeList.some(b => b.id === state.trans1)) { if (s1) s1.value = state.trans1; }
   else if (!(!catalogLoaded && state.downloadedBibles.includes(state.trans1))) {
-    state.trans1 = activeList[0].id;
+    state.trans1 = pickReadyFallbackId();
     safeSaveStorage("bm_trans1", state.trans1);
     if (s1) s1.value = state.trans1;
   }
   if (activeList.some(b => b.id === state.trans2)) { if (s2) s2.value = state.trans2; }
   else if (!(!catalogLoaded && state.downloadedBibles.includes(state.trans2))) {
-    state.trans2 = (activeList[1] || activeList[0]).id;
+    state.trans2 = pickReadyFallbackId([state.trans1]);
     safeSaveStorage("bm_trans2", state.trans2);
     if (s2) s2.value = state.trans2;
   }
   if (activeList.some(b => b.id === state.trans3)) { if (s3) s3.value = state.trans3; }
   else if (!(!catalogLoaded && state.downloadedBibles.includes(state.trans3))) {
-    state.trans3 = (activeList[2] || activeList[0]).id;
+    state.trans3 = pickReadyFallbackId([state.trans1, state.trans2]);
     safeSaveStorage("bm_trans3", state.trans3);
     if (s3) s3.value = state.trans3;
   }
@@ -6860,18 +7045,17 @@ function extractHelloAOVerseText(contentArr) {
   }).join(" ").replace(/\s+/g, " ").trim();
 }
 async function fetchChapterData(transId, bookId, chapter) {
+  const isLocalEpub = LOCAL_EPUB_IDS.includes(transId);
   const fullOffline = await getOfflineBible(transId);
-  if (fullOffline && fullOffline.books) {
+  if (fullOffline && Array.isArray(fullOffline.books) && fullOffline.books.length > 0) {
     const bObj = fullOffline.books.find(b => Number(b.nr) === Number(bookId));
     if (bObj && bObj.chapters && bObj.chapters.length > 0) {
       const cObj = bObj.chapters.find(c => Number(c.chapter) === Number(chapter));
       if (cObj && cObj.verses && cObj.verses.length > 0) return cObj.verses;
     }
-    if (LOCAL_EPUB_IDS.includes(transId)) {
-      throw new Error("EPUB_NOT_IMPORTED");
-    }
+    throw new Error(isLocalEpub ? "EPUB_NOT_IMPORTED" : "Capitolo non disponibile in questa edizione");
   }
-  if (LOCAL_EPUB_IDS.includes(transId)) {
+  if (isLocalEpub) {
     throw new Error("EPUB_NOT_IMPORTED");
   }
   const cacheKey = `bm_ch_${transId}_${bookId}_${chapter}`;
@@ -7785,6 +7969,11 @@ async function loadChapterView(preserveAudio = false) {
 }
 async function renderChapterView(preserveAudio = false) {
   const reqId = ++currentViewReqId;
+  bmBibleChapterRendered = false;
+  clearTimeout(lastScrollSaveTimer);
+  lastScrollSaveTimer = null;
+  clearTimeout(bmScrollHighlightTimer);
+  bmScrollHighlightTimer = null;
   if (!preserveAudio && (bmAudioPlaying || bmAudioPaused)) {
     stopAllAudio();
   }
@@ -7807,9 +7996,13 @@ async function renderChapterView(preserveAudio = false) {
   const main = document.getElementById("mainContainer");
   main.innerHTML = `<div class="loader">Caricamento di <b>${escapeHtml(book.name)} ${state.chapter}</b>...</div>`;
   syncBmPaperMode();
+  main.scrollTop = 0;
   try {
     const activeStudyBibleId = getActiveStudyBibleId();
-    const [data1, footnotes1, outline1, studyExtras1, studyDocsData1, data2, data3] = await Promise.all([
+    const fetchParallelCol = (tId) => fetchChapterData(tId, state.bookId, state.chapter)
+      .then(verses => ({ verses: Array.isArray(verses) ? verses : [], error: null }))
+      .catch(error => ({ verses: [], error }));
+    const [data1, footnotes1, outline1, studyExtras1, studyDocsData1, col2Res, col3Res] = await Promise.all([
       fetchChapterData(state.trans1, state.bookId, state.chapter),
       fetchChapterFootnotes(state.trans1, state.bookId, state.chapter).catch(() => ({})),
       bmSettings.showOutlines !== false
@@ -7822,13 +8015,34 @@ async function renderChapterView(preserveAudio = false) {
         ? getStudyBibleDocsData(activeStudyBibleId).catch(() => null)
         : Promise.resolve(null),
       state.parallelCount >= 2
-        ? fetchChapterData(state.trans2, state.bookId, state.chapter).catch(() => [])
-        : Promise.resolve([]),
+        ? fetchParallelCol(state.trans2)
+        : Promise.resolve({ verses: [], error: null }),
       state.parallelCount === 3
-        ? fetchChapterData(state.trans3, state.bookId, state.chapter).catch(() => [])
-        : Promise.resolve([])
+        ? fetchParallelCol(state.trans3)
+        : Promise.resolve({ verses: [], error: null })
     ]);
     if (reqId !== currentViewReqId) return false;
+    const data2 = col2Res.verses;
+    const data3 = col3Res.verses;
+    const buildParallelColNotice = (colNum, transId, colRes) => {
+      if (colRes.verses.length > 0) return "";
+      const bMeta = getCatalogBibleEntryMeta(transId);
+      const isEpubMissing = Boolean(colRes.error && colRes.error.message === "EPUB_NOT_IMPORTED");
+      const isNetMissing = !isEpubMissing && !isBibleReadyOffline(transId) && (
+        navigator.onLine === false
+        || (colRes.error && (colRes.error.name === "AbortError" || (colRes.error.name === "TypeError" && /fetch|network/i.test(colRes.error.message || ""))))
+      );
+      if (isEpubMissing) {
+        return `<div class="bm-parallel-notice"><span>📂 <b>Colonna ${colNum}</b> (${escapeHtml(bMeta.name)}): archivio locale non ancora importato.</span><button type="button" class="nav-btn" style="padding:4px 9px; font-size:12px;" onclick="openBackupModal()">📂 Importa</button></div>`;
+      }
+      if (isNetMissing) {
+        return `<div class="bm-parallel-notice"><span>📡 <b>Colonna ${colNum}</b> (${escapeHtml(bMeta.name)}): sei offline e questa versione non è scaricata.</span><button type="button" class="nav-btn" style="padding:4px 9px; font-size:12px;" onclick="showCatalogView()">⬇️ Catalogo</button></div>`;
+      }
+      return `<div class="bm-parallel-notice"><span>ℹ️ <b>Colonna ${colNum}</b> (${escapeHtml(bMeta.name)}): capitolo non presente in questa edizione.</span></div>`;
+    };
+    const parallelNoticesHtml =
+      (state.parallelCount >= 2 ? buildParallelColNotice(2, state.trans2, col2Res) : "") +
+      (state.parallelCount === 3 ? buildParallelColNotice(3, state.trans3, col3Res) : "");
     const rtl1 = isRtlBible(state.trans1);
     const rtl2 = state.parallelCount >= 2 && isRtlBible(state.trans2);
     const rtl3 = state.parallelCount === 3 && isRtlBible(state.trans3);
@@ -7950,6 +8164,7 @@ async function renderChapterView(preserveAudio = false) {
       ${studyRibbonHtml}
       ${jwOrgStudyPillsHtml}
       ${outlineHtml}
+      ${parallelNoticesHtml}
       <div>${versesHtml}</div>
       ${renderChapterReadingPlanFooterHtml(state.bookId, state.chapter)}
       <div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:12px; border-top:1px solid var(--border-color);">
@@ -7977,6 +8192,9 @@ async function renderChapterView(preserveAudio = false) {
       }
     }
     main.scrollTop = 0;
+    clearTimeout(lastScrollSaveTimer);
+    lastScrollSaveTimer = null;
+    bmBibleChapterRendered = true;
     return true;
   } catch (err) {
     if (reqId !== currentViewReqId) return false;
@@ -7986,35 +8204,41 @@ async function renderChapterView(preserveAudio = false) {
       const isStudy = Boolean(BM_STUDY_BIBLE_REGISTRY[state.trans1]);
       main.innerHTML = `
         <div class="loader">
-          ${isStudy ? "🎓" : "📘"} <b>${escapeHtml(bTitle)}</b><br><br>
+          ${isStudy ? "🎓" : "📂"} <b>${escapeHtml(bTitle)}</b><br><br>
           ${isStudy
             ? "Per leggere la Bibbia per lo Studio con note, immagini, mappe e appendici offline, importa i pacchetti <b>.zip</b> (Parte 1 e Parte 2) dal telefono:"
             : "Per leggere questo libro offline, importa una sola volta il relativo file <b>.epub</b> (VT e/o NT) dal telefono:"}<br><br>
-          <button class="search-btn" onclick="openBackupModal()">${isStudy ? "🎓 Apri Importazione TNM Studio" : "📘 Apri Importazione EPUB"}</button>
+          <button type="button" class="search-btn" onclick="openBackupModal()">${isStudy ? "🎓 Apri Importazione TNM Studio" : "📂 Apri Importazione EPUB"}</button>
         </div>`;
       syncBmPaperMode();
+      main.scrollTop = 0;
       return false;
     }
-    const isOfflineErr = (typeof navigator !== "undefined" && navigator.onLine === false) || (err && err.name === "TypeError" && /fetch|network/i.test(err.message || ""));
+    const isOfflineErr = !isBibleReadyOffline(state.trans1) && (
+      (typeof navigator !== "undefined" && navigator.onLine === false)
+      || (err && (err.name === "AbortError" || (err.name === "TypeError" && /fetch|network/i.test(err.message || ""))))
+    );
     if (isOfflineErr) {
       main.innerHTML = `
         <div class="loader">
           📡 <b>Sei offline</b>: impossibile scaricare <b>${escapeHtml(book.name)} ${state.chapter}</b> senza connessione.<br><br>
           Scarica questa traduzione dal Catalogo per leggerla sempre offline oppure seleziona una Bibbia già scaricata in alto.<br><br>
-          <button class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo Offline</button>
-          <button class="nav-btn" onclick="showBooksView()">Scegli Libro</button>
+          <button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo Offline</button>
+          <button type="button" class="nav-btn" onclick="showBooksView()">Scegli Libro</button>
         </div>`;
       syncBmPaperMode();
+      main.scrollTop = 0;
       return false;
     }
     const isNT = state.bookId >= 40;
     main.innerHTML = `
       <div class="loader">
         <b>${escapeHtml(book.name)} ${state.chapter}</b> non è presente in questa specifica edizione (ad es. le versioni in <b>Greco NT</b> contengono solo i libri da Matteo a Rivelazione, mentre l'<b>Ebraico WLC</b> contiene solo i libri da Genesi a Malachia).<br><br>
-        <button class="search-btn" onclick="openRef(${isNT ? 1 : 40}, 1)">Vai a ${isNT ? 'Genesi 1 (AT)' : 'Matteo 1 (NT)'}</button>
-        <button class="nav-btn" onclick="showBooksView()">Scegli Libro</button>
+        <button type="button" class="search-btn" onclick="openRef(${isNT ? 1 : 40}, 1)">Vai a ${isNT ? 'Genesi 1 (AT)' : 'Matteo 1 (NT)'}</button>
+        <button type="button" class="nav-btn" onclick="showBooksView()">Scegli Libro</button>
       </div>`;
     syncBmPaperMode();
+    main.scrollTop = 0;
     return false;
   }
 }
@@ -8334,6 +8558,8 @@ function renderSettingsDrawerContent() {
   const openId = bmSettings.openCard || "";
   const rates = [0.85, 1.0, 1.15, 1.3];
   const bkRem = getBackupReminderInfo();
+  const knownCatCount = getKnownCatalogCount();
+  const catCountStr = knownCatCount > 0 ? knownCatCount.toLocaleString("it-IT") : "";
   const bkDotHtml = bkRem.due ? '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd54f;box-shadow:0 0 8px #ffd54f;margin-left:6px;vertical-align:middle;" title="Consigliato un nuovo backup"></span>' : "";
   const bkAlertHtml = bkRem.due ? `<div style="font-size:12px; color:#ffe082; background:rgba(255,213,79,0.12); border:1px solid rgba(255,213,79,0.55); border-radius:8px; padding:7px 10px; line-height:1.4;">🛡️ ${bkRem.neverBackedUp ? `Hai dati di studio attivi da ${bkRem.daysAgo} giorni senza un backup esportato.` : `Sono passati ${bkRem.daysAgo} giorni dall'ultimo backup e hai nuove note o evidenziazioni.`} Ti consigliamo un export rapido.</div>` : "";
 
@@ -8440,7 +8666,7 @@ function renderSettingsDrawerContent() {
             📥 Importa File di Backup (.json)
             <input type="file" accept=".json,application/json" style="display:none;" onchange="closeSettingsDrawer(); importBackupJson(event)">
           </label>
-          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1e88e5; --btn-glow:rgba(30,136,229,0.75); background:#0a367e;" onclick="closeSettingsDrawer(); clearChapterCacheOnly(); showBlueInfoModal('🧹 Cache Capitoli Pulita', 'La cache temporanea dei capitoli online è stata svuotata (le tue Bibbie EPUB e le note sono intatte).');">
+          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1e88e5; --btn-glow:rgba(30,136,229,0.75); background:#0a367e;" onclick="clearAllOnlineChapterCaches()">
             🧹 Svuota Cache Capitoli Online
           </button>
           <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(41,182,246,0.75); background:var(--primary-dark);" onclick="checkBmPwaUpdates()">
@@ -8578,13 +8804,13 @@ function renderSettingsDrawerContent() {
       </div>
     </div>
 
-    <!-- SCHEDA 6: MODULI & +1398 BIBBIE -->
+    <!-- SCHEDA 6: MODULI & CATALOGO BIBBIE -->
     <div class="bm-acc-card ${openId === 'moduli' ? 'open' : ''}" data-card="moduli">
       <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('moduli')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">📚</span>
           <div>
-            <div class="bm-acc-label">Moduli & +1398 Bibbie</div>
+            <div class="bm-acc-label">${catCountStr ? `Moduli & ${catCountStr} Bibbie` : "Moduli & Catalogo Bibbie"}</div>
             <div class="bm-acc-sub">Catalogo globale, EPUB, Perspicacia, Cartine</div>
           </div>
         </div>
@@ -8593,7 +8819,7 @@ function renderSettingsDrawerContent() {
       <div class="bm-acc-content">
         <div style="display:flex; flex-direction:column; gap:8px; padding-top:6px;">
           <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00b0ff; --btn-glow:rgba(0,176,255,0.75); background:#1565c0;" onclick="closeSettingsDrawer(); showCatalogView();">
-            ⬇️ Catalogo +1398 Bibbie / Lingue (${state.downloadedBibles.length} attive)
+            ⬇️ ${catCountStr ? `Catalogo ${catCountStr} Bibbie / Lingue` : "Catalogo Globale Bibbie / Lingue"} (${state.downloadedBibles.length} attive)
           </button>
           <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#2e7d32; --btn-glow:rgba(76,175,80,0.75); background:#2e7d32;" onclick="closeSettingsDrawer(); openBackupModal();">
             📗 Importa Moduli Offline (.epub / .zip / .json)
@@ -9039,7 +9265,11 @@ function saveNoteFromModal() {
     tags: tags.length ? tags : ["appunto"],
     date: new Date().toLocaleDateString("it-IT")
   };
-  if (existingIdx > -1) state.notes[existingIdx] = noteObj;
+  const wasInNotesView = currentViewContext.type === "notes";
+  const wasEditingExisting = existingIdx > -1;
+  const mainEl = document.getElementById("mainContainer");
+  const prevScroll = (wasInNotesView && wasEditingExisting && mainEl) ? mainEl.scrollTop : 0;
+  if (wasEditingExisting) state.notes[existingIdx] = noteObj;
   else state.notes.unshift(noteObj);
   safeSaveStorage("bm_notes", JSON.stringify(state.notes));
   recordStudioDataEditedNow();
@@ -9050,7 +9280,10 @@ function saveNoteFromModal() {
     state.selectedVerse = activeNoteTarget.verse;
   }
   closeNoteModal();
-  showNotesView();
+  showNotesView(wasInNotesView);
+  if (wasInNotesView && wasEditingExisting && mainEl && prevScroll > 0) {
+    mainEl.scrollTop = prevScroll;
+  }
 }
 const SI_ABBR_MAP = {
   // Italiano (completo + sigle ufficiali nwtsty IT)
@@ -9845,8 +10078,8 @@ function showNotesView(fromBack = false) {
   const headerActions = `
     <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
       ${getBackBtnHtml()}
-      <button class="search-btn" style="flex:1;" onclick="openNewFreeNoteModal()">➕ Scrivi Nuova Nota Libera</button>
-      <button class="nav-btn" onclick="openNoteModalForVerse(null, null, ${targetVerse})">📝 Nota su ${escapeHtml(curBook.name)} ${state.chapter}:${targetVerse}</button>
+      <button type="button" class="search-btn" style="flex:1;" onclick="openNewFreeNoteModal()">➕ Scrivi Nuova Nota Libera</button>
+      <button type="button" class="nav-btn" onclick="openNoteModalForVerse(null, null, ${targetVerse})">📝 Nota su ${escapeHtml(curBook.name)} ${state.chapter}:${targetVerse}</button>
     </div>
   `;
   if (!state.notes.length) {
@@ -9858,6 +10091,7 @@ function showNotesView(fromBack = false) {
         • Premi <b>📝</b> su qualsiasi versetto (o il pulsante blu qui sopra) per scrivere e organizzare le tue note di studio con Tag e Link automatici!
       </div>`;
     syncBmPaperMode();
+    main.scrollTop = 0;
     return;
   }
   const allTags = new Set();
@@ -9884,6 +10118,7 @@ function showNotesView(fromBack = false) {
     `<div id="bmNotesListWrap"></div>`;
   renderNotesListOnly();
   syncBmPaperMode(true);
+  main.scrollTop = 0;
 }
 function isDialogModalOpen() {
   const modal = document.getElementById("myReadModal");
@@ -9951,7 +10186,16 @@ function deleteNoteById(noteId, refFallback) {
         safeSaveStorage("bm_notes", JSON.stringify(state.notes));
         recordStudioDataEditedNow();
       }
-      showNotesView();
+      if (!state.notes.length) {
+        notesSearchQuery = "";
+        state.activeTagFilter = null;
+      }
+      if (currentViewContext.type === "notes") {
+        const main = document.getElementById("mainContainer");
+        const prevScroll = main && state.notes.length ? main.scrollTop : 0;
+        showNotesView(true);
+        if (main && prevScroll > 0) main.scrollTop = prevScroll;
+      }
     }
   );
 }
@@ -9980,8 +10224,10 @@ async function showCatalogView() {
   currentViewContext = { type: "catalog" };
   setActiveTab("");
   const main = document.getElementById("mainContainer");
-  main.innerHTML = `<div class="loader">Caricamento catalogo globale (oltre 1.350 versioni + edizioni Strong)...</div>`;
+  const knownCount = getKnownCatalogCount();
+  main.innerHTML = `<div class="loader">Caricamento catalogo globale${knownCount > 0 ? ` (${knownCount.toLocaleString("it-IT")} traduzioni + edizioni Strong)` : " (traduzioni mondiali + edizioni Strong)"}...</div>`;
   syncBmPaperMode();
+  main.scrollTop = 0;
   await Promise.all([
     loadFullGlobalCatalog(),
     bmCachedOfflineKeysLoaded ? Promise.resolve() : refreshOfflineBibleKeysCache()
@@ -9989,8 +10235,8 @@ async function showCatalogView() {
   if (reqId !== currentViewReqId) return;
   const langs = ["Tutte le lingue", ...new Set(dynamicCatalog.map(b => b.lang))];
   main.innerHTML = `
-    <div class="section-title"><span>Catalogo Globale Traduzioni & Strong</span><span>${dynamicCatalog.length} Edizioni</span></div>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.45;"><b>Verde</b> (✔ Offline) = salvata sul dispositivo • <b>Arancione</b> (⬇ Attiva / 📂 Attiva) = attiva nei menu ma solo online o da importare • <b>Ottanio</b> (☁️ Online) = streaming • <b>Blu</b> = aggiungi ai menu.</div>
+    <div class="section-title"><span>Catalogo Globale Traduzioni & Strong</span><span>${dynamicCatalog.length.toLocaleString("it-IT")} Edizioni</span></div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.48;"><span class="bm-cat-leg-green">Verde</span> (✔ Offline) = salvata sul dispositivo • <span class="bm-cat-leg-orange">Arancione</span> (⬇ Scarica / 📂 Importa) = nei menu ma ancora da scaricare o importare • <span class="bm-cat-leg-teal">Ottanio</span> (☁️ Online) = streaming • <span class="bm-cat-leg-blue">Blu</span> (⬇ Scarica / Aggiungi) = fuori dai menu.</div>
     <div class="search-box">
       <input type="text" id="catFilter" class="search-input" placeholder="🔍Cerca lingua, Strong, Berean, Greco, Ebraico..." oninput="filterCatalogList()">
       <select id="catLangFilter" class="trans-select" style="max-width:155px;" onchange="filterCatalogList()">
@@ -10001,6 +10247,7 @@ async function showCatalogView() {
   `;
   syncBmPaperMode(true);
   renderCatalogItems(dynamicCatalog);
+  main.scrollTop = 0;
 }
 const bmActiveDownloads = new Set();
 function getCatalogBibleEntryMeta(id) {
@@ -10025,7 +10272,7 @@ function renderCatalogItems(list) {
     let modeTag;
     if (isBusy) {
       const needsNetDownload = !isHelloAo && !isLocalEpub && !isOffline;
-      btnLabel = needsNetDownload ? "⏳ Scarico..." : (isActive ? "⏳ Aggiorno..." : "⏳ Attivo...");
+      btnLabel = needsNetDownload ? "⏳ Scarico..." : (isActive ? "⏳ Aggiorno..." : "⏳ Aggiungo...");
       btnClass = "downloading";
       modeTag = isHelloAo ? " • Streaming Online" : (isLocalEpub ? " • EPUB Locale" : " • Offline JSON");
     } else if (isActive && isHelloAo) {
@@ -10037,14 +10284,14 @@ function renderCatalogItems(list) {
       btnClass = "downloaded";
       modeTag = isLocalEpub ? " • EPUB Offline" : " • Scaricata Offline";
     } else if (isActive) {
-      btnLabel = isLocalEpub ? "📂 Attiva" : "⬇ Attiva";
+      btnLabel = isLocalEpub ? "📂 Importa" : "⬇ Scarica";
       btnClass = "active-online";
       modeTag = isLocalEpub ? " • EPUB da importare" : " • Solo Online (da scaricare)";
     } else {
       btnLabel = isHelloAo
-        ? "☁️ Attiva"
+        ? "☁️ Aggiungi"
         : (isLocalEpub
-          ? (isOffline ? "📂 Riattiva" : "📂 Attiva")
+          ? (isOffline ? "📂 Riattiva" : "📂 Aggiungi")
           : (isOffline ? "⬇ Riattiva" : "⬇ Scarica"));
       btnClass = "";
       modeTag = isHelloAo
@@ -10086,7 +10333,7 @@ async function downloadAndActivateCatalogBible(id) {
   bmActiveDownloads.add(id);
   if (btn) {
     btn.disabled = true;
-    btn.textContent = needsNetDownload ? "⏳ Scarico..." : "⏳ Attivo...";
+    btn.textContent = needsNetDownload ? "⏳ Scarico..." : "⏳ Aggiungo...";
     btn.classList.remove("downloaded", "active-online", "active-stream");
     btn.classList.add("downloading");
   }
@@ -10143,7 +10390,7 @@ async function revertCatalogBibleToOnlineOnly(id) {
   } else {
     showBlueInfoModal(
       "☁️ Bibbia Solo Online",
-      `I 66 libri e la cache capitoli di <b>${escapeHtml(meta.name)}</b> sono stati rimossi dal dispositivo.<br><span style="font-size:12.5px; color:var(--text-muted);">Resta attiva nei menu in alto in modalità Solo Online (tasto arancione nel Catalogo).</span>`
+      `I 66 libri e la cache capitoli di <b>${escapeHtml(meta.name)}</b> sono stati rimossi dal dispositivo.<br><span style="font-size:12.5px; color:var(--text-muted);">Resta attiva nei menu in alto in modalità Solo Online (tasto arancione ⬇ Scarica nel Catalogo).</span>`
     );
   }
 }
@@ -10153,18 +10400,100 @@ async function deactivateCatalogBible(id, purgeLocalData = false) {
     showBlueInfoModal("⚠️ Attenzione", "Devi mantenere almeno una traduzione attiva!");
     return;
   }
+  const meta = getCatalogBibleEntryMeta(id);
+  const isHelloAo = id.startsWith("helloao:");
+  const shouldPurge = purgeLocalData && !LOCAL_EPUB_IDS.includes(id);
+  const reqId = ++peekReqId;
   bmActiveDownloads.add(id);
+  let purgeFailed = false;
   try {
-    state.downloadedBibles = state.downloadedBibles.filter(item => item !== id);
-    if (purgeLocalData && !LOCAL_EPUB_IDS.includes(id)) {
+    if (shouldPurge) {
       await removeOfflineBible(id);
+      if (!isHelloAo && isBibleReadyOffline(id)) {
+        purgeFailed = true;
+      }
     }
-    safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
-    await populateSelects();
+    if (!purgeFailed) {
+      state.downloadedBibles = state.downloadedBibles.filter(item => item !== id);
+      safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
+      await populateSelects();
+    }
   } finally {
     bmActiveDownloads.delete(id);
     filterCatalogList();
   }
+  if (reqId !== peekReqId) return;
+  if (purgeFailed) {
+    showBlueInfoModal(
+      "⚠️ Rimozione Non Completata",
+      `Impossibile rimuovere completamente <b>${escapeHtml(meta.name)}</b> dal database offline (archivio temporaneamente bloccato). Riprova tra un istante.`
+    );
+  } else if (shouldPurge && !isHelloAo) {
+    showBlueInfoModal(
+      "🗑️ Bibbia Rimossa",
+      `<b>${escapeHtml(meta.name)}</b> è stata rimossa dai menu e i 66 libri sono stati eliminati dal dispositivo.`
+    );
+  }
+}
+async function deleteOfflineEpubCatalogBible(id) {
+  if (bmActiveDownloads.has(id)) return;
+  const meta = getCatalogBibleEntryMeta(id);
+  const reqId = ++peekReqId;
+  bmActiveDownloads.add(id);
+  let removedFromMenus = false;
+  try {
+    await removeOfflineBible(id);
+    if (!isBibleReadyOffline(id) && state.downloadedBibles.length > 1) {
+      state.downloadedBibles = state.downloadedBibles.filter(item => item !== id);
+      safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
+      removedFromMenus = true;
+      await populateSelects();
+    }
+  } finally {
+    bmActiveDownloads.delete(id);
+    filterCatalogList();
+  }
+  if (reqId !== peekReqId) return;
+  if (isBibleReadyOffline(id)) {
+    showBlueInfoModal(
+      "⚠️ Eliminazione Non Completata",
+      `Impossibile eliminare completamente <b>${escapeHtml(meta.name)}</b> dal database offline (archivio temporaneamente bloccato). Riprova tra un istante.`
+    );
+    return;
+  }
+  showBlueInfoModal(
+    "🗑️ Archivio Eliminato",
+    `L'archivio offline di <b>${escapeHtml(meta.name)}</b> è stato eliminato dal dispositivo.${removedFromMenus ? "" : `<br><span style="font-size:12.5px; color:var(--text-muted);">Resta nei menu come unica traduzione attiva (tasto arancione 📂 Importa).</span>`}`
+  );
+}
+function confirmDeleteCatalogBible(id) {
+  if (bmActiveDownloads.has(id)) return;
+  const meta = getCatalogBibleEntryMeta(id);
+  const isLocalEpub = LOCAL_EPUB_IDS.includes(id);
+  const isStudy = Boolean(BM_STUDY_BIBLE_REGISTRY[id]);
+  if (!isLocalEpub && state.downloadedBibles.length <= 1) {
+    showBlueInfoModal(
+      "⚠️ Attenzione",
+      "Devi mantenere almeno una traduzione attiva nei menu.<br><span style="font-size:12.5px; color:var(--text-muted);">Usa <b>☁️ Torna Solo Online</b> per svuotare il dispositivo mantenendola nei menu.</span>"
+    );
+    return;
+  }
+  if (isLocalEpub) {
+    const descHtml = isStudy
+      ? `Vuoi eliminare definitivamente <b>${escapeHtml(meta.name)}</b> dal dispositivo (66 libri, note di studio, documenti e appendici)?<br><span style="font-size:12.5px; color:var(--text-muted);">Le immagini condivise restano intatte se hai altre edizioni Studio installate. Per riaverla dovrai reimportare i file .zip/.json.</span>`
+      : `Vuoi eliminare definitivamente l'archivio offline di <b>${escapeHtml(meta.name)}</b> (66 libri) dal dispositivo?<br><span style="font-size:12.5px; color:var(--text-muted);">Per riaverla offline dovrai reimportare il file .epub.</span>`;
+    showBlueDeleteConfirmModal("Elimina Archivio Offline", descHtml, () => {
+      deleteOfflineEpubCatalogBible(id);
+    });
+    return;
+  }
+  showBlueDeleteConfirmModal(
+    "Rimuovi Bibbia Offline",
+    `Vuoi rimuovere <b>${escapeHtml(meta.name)}</b> dai menu ed eliminare tutti i 66 libri e la cache capitoli dal dispositivo?<br><span style="font-size:12.5px; color:var(--text-muted);">Potrai scaricarla di nuovo dal Catalogo in qualsiasi momento.</span>`,
+    () => {
+      deactivateCatalogBible(id, true);
+    }
+  );
 }
 function openCatalogBibleActionModal(id) {
   const meta = getCatalogBibleEntryMeta(id);
@@ -10185,13 +10514,14 @@ function openCatalogBibleActionModal(id) {
     `;
   } else if (isLocalEpub && isOffline) {
     headerIcon = "✔";
-    statusDesc = "Archivio EPUB salvato <b>100% offline</b> sul dispositivo. Nascondendolo dai menu, i 66 libri restano al sicuro in memoria locale.";
+    statusDesc = "Archivio locale salvato <b>100% offline</b> sul dispositivo. Puoi nasconderlo dai menu (conservando i dati) oppure eliminarlo definitivamente.";
     actionsHtml = `
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:#1565c0;" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', false)">👁️ Nascondi dai menu (conserva offline)</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#ef5350; --btn-glow:rgba(239,83,80,0.75); background:linear-gradient(135deg, #c62828, #8e0000); border-color:#ff8a80;" onclick="confirmDeleteCatalogBible('${safeJsId}')">🗑️ Elimina archivio dal dispositivo</button>
     `;
   } else if (isLocalEpub) {
     headerIcon = "📂";
-    statusDesc = "Attiva nei menu in alto, ma l'archivio EPUB/ZIP non è ancora stato importato sul dispositivo.";
+    statusDesc = "Presente nei menu in alto, ma l'archivio EPUB/ZIP non è ancora stato importato sul dispositivo.";
     actionsHtml = `
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00b0ff; --btn-glow:rgba(0,176,255,0.75); background:#1565c0;" onclick="closeMyReadModal(); openBackupModal()">📂 Importa archivio EPUB / ZIP</button>
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:var(--bg-main);" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', false)">👁️ Nascondi dai menu</button>
@@ -10201,11 +10531,11 @@ function openCatalogBibleActionModal(id) {
     statusDesc = "Tutti i 66 libri sono salvati <b>100% offline</b> sul dispositivo.";
     actionsHtml = `
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#f57c00; --btn-glow:rgba(245,124,0,0.75); background:linear-gradient(135deg, #e65100, #f57c00);" onclick="closeMyReadModal(); revertCatalogBibleToOnlineOnly('${safeJsId}')">☁️ Torna Solo Online (svuota dispositivo)</button>
-      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#ef5350; --btn-glow:rgba(239,83,80,0.75); background:linear-gradient(135deg, #c62828, #8e0000); border-color:#ff8a80;" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', true)">🗑️ Rimuovi dal menu e libera spazio</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#ef5350; --btn-glow:rgba(239,83,80,0.75); background:linear-gradient(135deg, #c62828, #8e0000); border-color:#ff8a80;" onclick="confirmDeleteCatalogBible('${safeJsId}')">🗑️ Rimuovi dal menu e libera spazio</button>
     `;
   } else {
     headerIcon = "☁️";
-    statusDesc = "Attiva nei menu in alto in modalità <b>Solo Online</b> (non ancora scaricata sul dispositivo).";
+    statusDesc = "Presente nei menu in alto in modalità <b>Solo Online</b> (non ancora scaricata sul dispositivo).";
     actionsHtml = `
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00c853; --btn-glow:rgba(0,200,83,0.75); background:linear-gradient(135deg, #1b5e20, #2e7d32);" onclick="closeMyReadModal(); downloadAndActivateCatalogBible('${safeJsId}')">⬇ Scarica 66 libri Offline</button>
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.65); background:var(--bg-main);" onclick="closeMyReadModal(); deactivateCatalogBible('${safeJsId}', false)">👁️ Nascondi dai menu</button>
@@ -10236,26 +10566,32 @@ async function toggleDownload(id) {
 
 function showSearchView(fromBack = false) {
   currentViewReqId++;
+  searchReqId++;
+  omniReqId++;
   if (!fromBack && currentViewContext.type !== "search") saveCurrentPositionToHistory();
   closeActionBar();
   clearSpeechContext();
   currentViewContext = { type: "search" };
   setActiveTab("tabSearch");
   const main = document.getElementById("mainContainer");
-  const defaultSearchBible = (state.trans1 && !state.trans1.startsWith("helloao:"))
-    ? state.trans1
-    : (state.downloadedBibles.find(id => id && !id.startsWith("helloao:")) || "gb:riveduta");
   const searchableMap = new Map();
   dynamicCatalog.filter(b => state.downloadedBibles.includes(b.id) && !b.id.startsWith("helloao:")).forEach(b => searchableMap.set(b.id, b));
   state.downloadedBibles.forEach(id => {
     if (id && !id.startsWith("helloao:") && !searchableMap.has(id)) {
-      const shortCode = String(id).includes(":") ? String(id).split(":")[1] : String(id);
-      searchableMap.set(id, { id, name: `🌐 ${shortCode}`, lang: "Global" });
+      searchableMap.set(id, getCatalogBibleEntryMeta(id));
     }
   });
-  CORE_BIBLES.forEach(b => { if (!searchableMap.has(b.id)) searchableMap.set(b.id, b); });
+  if (searchableMap.size === 0) {
+    const fallbackId = CORE_BIBLES.find(b => isBibleReadyOffline(b.id))?.id || "gb:riveduta";
+    searchableMap.set(fallbackId, getCatalogBibleEntryMeta(fallbackId));
+  }
   const searchableList = Array.from(searchableMap.values());
-  const resolvedDefault = searchableMap.has(defaultSearchBible) ? defaultSearchBible : (searchableList[0]?.id || "gb:riveduta");
+  const canUseTrans1 = state.trans1 && searchableMap.has(state.trans1) && (isBibleReadyOffline(state.trans1) || !LOCAL_EPUB_IDS.includes(state.trans1));
+  const resolvedDefault = canUseTrans1
+    ? state.trans1
+    : (searchableList.find(b => isBibleReadyOffline(b.id))?.id
+      || searchableList.find(b => !LOCAL_EPUB_IDS.includes(b.id))?.id
+      || searchableList[0].id);
   const bibleOptionsHtml = searchableList.map(b =>
     `<option value="${escapeHtml(b.id)}" ${b.id === resolvedDefault ? "selected" : ""}>Cerca in: ${escapeHtml(b.name)}</option>`
   ).join("");
@@ -10306,6 +10642,7 @@ function showSearchView(fromBack = false) {
     renderSearchResultsPage(true);
   }
   syncBmPaperMode(true);
+  main.scrollTop = 0;
 }
 const JW_TOWER_SVG = `<svg class="jw-tower-svg" viewBox="0 0 1000 1000" aria-hidden="true"><path d="M200 200H334V267H367V200H434V267H467V200H534V267H566V200H633V267H666V200H800V433H767V467H734V800H266V467H233V433H200Z"/></svg>`;
 const JW_ORG_LOGO_DATA_URI = "data:image/webp;base64,UklGRiQOAABXRUJQVlA4TBcOAAAvf8AfAFVh2bZ/lWw5X3MYDsPGw8zMzMzMzMzMzMzMIKpW9cxVa0iNOnJa7pGzvsBw+B+QWwVaJhIH5bRMyeQrMHMqIM+RHVltj42c/QUiT8tgy6CskbtkGCwzpwJyRyYyum3Ls2XkCpwS4aTCHBu7vkLs2W5d4+oqGWYmO7rlOXLslrXllM1XKLUCFuVsmy2nZBgsWnrN/skwrPCxR87vC4SZmVNhOteWWTI29h9m2jbM2KGv0HK3nFhmZvgHZF9HnpZHOAwAIGn8/8JNujssbJEgAGAZyZKmtq1BbSupDv2fgKYIXvS1zTEgomYI+hARNUfg/KWIiJohoDN9o6NncPc83l64T3BI5iYQemEv3Cu4iiCVUoHJPtEZ9rxwn/CUumINQLYZQ1Q1Q4iqRhR9uhmGVn9ku8uqGUJcNZnNmiAYWN/wSN9hugk6ApHpYdhQdY1rVA3Dx7TUEdUHPIcXw5HDC8A85dPT+LTAwOoXbwd9GIBDO9o/2QoygNoByDoYm7t1o3wA1NN4L1o9ABhTNb2BS+jKsGI8/EMO78ghHbVnT98wiV7Avdaq2mWHdeSI/hpNtb3BS2jJvuCx+SE0HPDhh3zotD7uZbxIy+kdnBvust1g7/5QLfFey/pyZH/hsAHBHOkbJuoJPHPnD2wbM4cwTBoqNiwfjhheSGGtVTOERlMMrf7wts9LIIJ1NjUk9En0Cq9xdIWUjRUXy9Oi8KwxhJ1Bu2OshD8nOYpsccSARDBn+rqkTzI7EF0P/DAcPiDY9uIKrOk03ghMZDCeLkPCH4VnCiHsHEZXTVzoE6s+4bHFIcDGwR86KJ2z0o/M/tVBHcMXwMbi1XVJw1tpMRFFu2OshE6Ru+Tkwk5hXFOFhB+qnMqlMPEFGWx/shZrWttfLKJYvylxwXpVOYXLYNr4d5f8GautOmwAMIfjQ0z5qPTgbG5AFPOmt0t6pWLXtGHj+0PCJ2G9Wjvk7IM7ChuzxDBMPiI0oS1hpjC2quJCr7gphGqXi4aNXW7GyfuI0PimhI1tT27x6qIM6zWlV3gLH3IXLAGi2P/FOxSkbpGx+qLDRmRoPsYUM1N46clBAxav7giih4kDXmxAuvaFDsnMTnyDJuPQAcXGTUo6rF/h2eIPtolJbW4QM7Pc5aZh42uz7WBjIlsYgjlhPczeD4EoFiiBS/olGkeXDXIRLFI8l5idxlFliwzadXDXWDUc2hEsM9lhYnaSI4sOuQz+MCT0Sxba7/sRiOBGGh1mcufPARqw2qLHQ9P5GFHsfDPMzOTNEGJEcNrJWalf7CQ33iVEcOLDWAmW6a1OHlF0DhWGYuOhHUUuN5Lseoenw+StsFgow2aHGFOsY+QuXH1E8AUjyr7EUbFh+BDJ4bSByVLhpD8ZZZgrflxiLmx3cijDItVzSc+EMbHJYdqY1iceUXiWEKI11m1qSJC7cPHRGk+cdFS6WwNMTGiKkNAzlR6CTa0RwTKzHSYnvkGTcWhHMYOPPBLxsXQNE281CFuyLRAIXRUmrjYonbNSz5it4xDFlodQLbKD0OXAjgENpWmVsB7mREQwucuMfvDuPgfKsOUppCXrGnkrziaieM8nyhudcRVsskslDjMZq686WmPFxfSK4xs0Ga2xRHVd0ru7hJ3DmKqOhVZddDRg9vRziZm8YxHF7jdVX+gX7yfisAHFpDY3dM4pGUl0X/AFEXz7ecen/d4vgZT9JDHFrKqf+ipIYQzVnGd8RlEdcmi4eFrpW6K2zZ4vhSju9Rz/vxPoAhFsffJ3KJmZ5R1udQo4tKN4k7P8/s0cQ5Rhm5OvSLC+segNnL+GKHa6mX9+ADRg/hy45EPuH6IMWx38uf/PyouBBiw9O2HSoeHEAETwrhrkzpfeiKJhcDptd3Ewc6OINun4iPjYqkYGrbudgSg6G/rjJD8FX2BjxhBpiNB4ukQGmC8FB3cM2PFm8+w3YT3M3g8JE/OV9z4PAUSfuk94KJ1wAhDG5DaDaWISmxvCj8z+QCvk8P2wsXh1XfLDZJwEG/t/uJnC9hfXBELWSVnCQqMF3t2OOGxAkDu1d3g5flimPxkmgBSeMC40vOlCDBuAjeVnyyN9kBUvy433rXyE1S/Z28HEHg/VEu017J/CHWEjl8LP1tewf/V+Q/ExCuRgYxqX6IRKdzM3bPKQfOoJ3LGEINE3hF2Wmy2YNm7TIy1vKp/CBGwsN9seabC8wzNgArA7xZQuUPcVZhN45MWqd80Ko/Ke218PGZgYTbWNjoaKDSsGE0AGE5oiJLTIXbj4sJHCCayPTvIeEX1oINN2jU0/c/1NfgmkEMVJIcHaebHrTSOVw74vcYyV0BK9wmtsXSMFGysvhke6oNKdzgAiUfg1U1FcvX2FDEAYj/kFtp27V4NYO2E9z94viYyN6UOsE+yU5/99v48AEG3dUGYD+NPScsEBkvulOKIjOXSuDITJeExkgOHFUO7oAzsc/oFr73gxKfjd4WKPopjgQEV8dNVGW0dOOrlCBuRN6+PIR0VOEHnWTcqG5QtNbIuq2eP3lz5jBNlLrwmCDgd+BfHUT/3Ug9G5hgPPt8DgqU9/6pesYR1VxH2A0/DCYaOcKcFFrq6uznJR89XV1VnWWSWIiBw+XyqlVJFYKSX15iKBinydgJSjqWTRFPk6eiKcPuBZ6YZdr1yKANLJ3uGZ9C2JWYICE061EXZdL8mU0AuKJ4dm45QunTe/Fy3eAjk49tR0SEg/CWtINt3X5d7Nd0TRv/7zxHsBFztaCRFPnj6Zy4/6+HnS+8xRZCu9vNAFyZUvvG5TPwq+kU0P8f9DNcqH6lZbDWhe5WfXbtpULq0pF/5U3njCL20F3y84btYYOiGlA5LfYJHqAXj6V7zBJrt0rwA+5woF5WfVxcBhHbV9TQC4jU6NwkdZ1tLVBvBWbTfdxW1Obr8PB/CnY6v6DqUONK40m8B+Lz5r/A1Elup4rD+yTeOTnwU22JVCPuGzymJgz4ccnvdPPTQfX//1h+HDPc6Zvl2Bkx415jDLmiYQ3jJw3aO61casz/ir6wCLVdcQQUfe3OmDL9jpYh61+9sroayexrvDtwLLznad8LfbQzeDINkHOmOxWOM/0xqrDmyyi+WSWYQeELhOafc7ZMUVnvXkGzQ5xkGvYlVXMdt1CxVLZpb15f2SfbebyuAJ48LPzz7PFRyllKjPFo7LYVTVNjpkTGFTZK4+AN3i9YqZ5X1bJWzJoCNvxcUEpvbpPxez/3pvAl0CGzep0fHXpjbBvvXuzCEEZo8/977zapeHyaXG0ZVXz/6lw5KDXWYHpst7fsFxBcnaIrnpIcHu8gZOEUT8CYFFq+e2MX4SuEEdsZ5S5SnAQ7kUAHnHAke5VKSxVQ38odsSg9Bam5bD+LoMCX0JLzU7yI0q26QTgKo+vQFrbpohilDc/Q+AaX1SKfsh+99hr4d8mNqErjiNGzYZ1x2QrhUyAL6Cs/PFoK3Ffl5NNieAiOi+P6UlAT0yVxuUzYXYL5koiwv2lZpBx1ZbnKCuwIGqN3hT/Oxt1TbHsO4BsdtDpXser17gbRiVYWMoPr0isGAJvOLQuLoCXitMPvmsZtBdQZ2AthYHLOLrbQr2foj+8Wbdd90Dot0pk5psMpt17HjKHOn79I8MrLbqWSbjAYBFqu8Ss9MHuu7pEr5b7fzWJ7/5IQ5C5qwKsmYIPALuoLYot4zjX82677oXQQ7aPWYJYaxGCmNim2v1Bu/7guYQdEwHWaLiDOz60PU1AanqD0JXqqG6F8GhH9qja4+db+ZoRB9hXF09j9cMAcniU8bWNbDcbHnEnCjcW2lp6Y9MbrOVFjNz4IcPTqdgE/H1moJWd3qHKpAmCBb/LD6oWlHdA+JnP6w5BPVEWx88Wo3Ae6OYmVXsXmw8WaPDzGx5nvcpZ/n9n9bHaBV05C4+ecB4pgqJAJw36GLjXbzmGPgpfvsmGMrQKLIzcf0rMDMnatscjb1e8nlqE8zMRNSS7L2C61p6YEzmcmDJ6rgUALlzxC9QqtGmNsH1N7vE5AILZv+fW6CdmUVo7U3NYXxThoQPM1P4zXRAZk8+4MNxyZ+rlVqy8KRf0GpQtmRVALK2freHTh3a0S4lgpm8qXwKrLspBukKk7fSYgLz5+A841OsUdx9eh8DD1hJHACTMZEtgA+KSWauqb/FFG7bLdaovFaQ1VRUVOSdWKeoWTaGarrXO8ysir3Xfwkz2inmBMRkrLFqwKnu7TCTVwrz+Dutq3cSzLLNef/PdC7GaUEkQh23ufgtT+G7x9VVvNibJ39g7/cRY+u6e0kTBDkf6z68GD4nhbny1yMOTN3hD7xE5rTB2dwnPBxmJ/6YSF1sJNmfFzwltcxZ7wrfaEaHpGOf4AwaCs8cQwA/aVAzBBrfBbCXnuwRRV9cQ1XP0Qr4trhin1VmI/c5/vh23JlCCKzbVMNhlrW8QZOBhpsZSXRtauRLHrvjxQJdH8YKoplihBw+wxCSS64dAfA5bbuaQHS+/E6y9PPa2PMlNViVb7aLQKlHzE6hsFh1IwD2uMk/fYS3ArDmqg1EljtUHDTGKT2u1+Nrf1+wlN4/n3k8fC955oii86Rkn17B+VrffwdaoqTL8Q96/Q4FyazY++flZvti8D36AcfRVWNWcRBLIYRkXyox2o+umhecxiWdx1BNB6Oc2H/+lgYka/90Y21Vccw7nNymhpk5QSWVP3e5iUzxghPbYhTZ9Uc241McxUGdz+fZvyMKjXVeZbwgHNa23r4QAEurkK1h/w7VlhiVRtISgnVUCiISkgNNSBkISyk5wIQjSDiSLwpaAA==";
@@ -10346,7 +10683,10 @@ async function copyTextWithButtonFeedback(txt, btnEl, successLabel = "✔ Copiat
       if (btnEl && btnEl.isConnected && btnEl.dataset.origLabel) {
         btnEl.textContent = btnEl.dataset.origLabel;
       }
-      if (btnEl) btnEl._copyResetTimer = null;
+      if (btnEl) {
+        delete btnEl.dataset.origLabel;
+        btnEl._copyResetTimer = null;
+      }
     }, 1800);
   }
   return ok;
@@ -10688,24 +11028,32 @@ async function executeSearch(page = 1) {
     await new Promise(r => setTimeout(r, 30));
     if (reqId !== searchReqId || currentViewContext.type !== "search") return;
     const matchLogic = buildMatcher(rawQuery);
+    const isLocalEpubTarget = LOCAL_EPUB_IDS.includes(searchTransId);
+    const isStudyTarget = Boolean(BM_STUDY_BIBLE_REGISTRY[searchTransId]);
+    const selectedBibleMeta = getCatalogBibleEntryMeta(searchTransId);
+    const bibleLabel = selectedBibleMeta.name || searchTransId;
     try {
-      let fullBible = await getOfflineBible(searchTransId);
-      if (!fullBible && !LOCAL_EPUB_IDS.includes(searchTransId)) {
-        const code = resolveGetBibleApiCode(searchTransId);
-        const res = await fetchWithTimeout(`https://api.getbible.net/v2/${code}.json`, 45000);
-        if (res.ok) {
-          const downloaded = await res.json();
-          if (downloaded && Array.isArray(downloaded.books) && downloaded.books.length > 0) {
-            fullBible = downloaded;
-            await saveOfflineBible(searchTransId, fullBible);
+      const curVer = bmBibleDataVersion.get(searchTransId) || 0;
+      let normIndex = bmSearchNormCache.get(searchTransId);
+      if (!normIndex || normIndex.ver !== curVer) {
+        let fullBible = await getOfflineBible(searchTransId);
+        if (!fullBible && !isLocalEpubTarget) {
+          if (navigator.onLine === false) {
+            if (reqId !== searchReqId || currentViewContext.type !== "search") return;
+            resDiv.innerHTML = `<div class="loader">📡 <b>Sei offline</b>: <b>${escapeHtml(bibleLabel)}</b> non è scaricata sul dispositivo.<br><br>Scegli qui sopra una Bibbia già <b>Offline</b> oppure scaricala dal Catalogo quando tornerai connesso.<br><br><button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`;
+            return;
+          }
+          const code = resolveGetBibleApiCode(searchTransId);
+          const res = await fetchWithTimeout(`https://api.getbible.net/v2/${code}.json`, 45000);
+          if (res.ok) {
+            const downloaded = await res.json();
+            if (downloaded && Array.isArray(downloaded.books) && downloaded.books.length > 0) {
+              fullBible = downloaded;
+            }
           }
         }
-      }
-      if (reqId !== searchReqId || currentViewContext.type !== "search") return;
-      if (fullBible && fullBible.books && fullBible.books.some(b => b.chapters && b.chapters.length > 0)) {
-        const curVer = bmBibleDataVersion.get(searchTransId) || 0;
-        let normIndex = bmSearchNormCache.get(searchTransId);
-        if (!normIndex || normIndex.ver !== curVer) {
+        if (reqId !== searchReqId || currentViewContext.type !== "search") return;
+        if (fullBible && fullBible.books && fullBible.books.some(b => b.chapters && b.chapters.length > 0)) {
           const rows = [];
           let indexedCount = 0;
           for (const b of fullBible.books) {
@@ -10729,38 +11077,45 @@ async function executeSearch(page = 1) {
           }
           normIndex = { ver: curVer, rows };
           bmSearchNormCache.set(searchTransId, normIndex);
-        }
-        const allMatches = [];
-        const rows = normIndex.rows;
-        for (let ri = 0; ri < rows.length; ri++) {
-          if (ri > 0 && ri % 6000 === 0) {
-            await new Promise(r => setTimeout(r, 0));
-            if (reqId !== searchReqId || currentViewContext.type !== "search") return;
+        } else {
+          if (isStudyTarget) {
+            resDiv.innerHTML = `<div class="loader">Per cercare in <b>${escapeHtml(bibleLabel)}</b> importa prima i pacchetti <b>.zip</b> (o <b>.json</b>) da 💾 Backup:<br><br><button type="button" class="search-btn" onclick="openBackupModal()">🎓 Apri Importazione Studio</button></div>`;
+          } else if (isLocalEpubTarget) {
+            resDiv.innerHTML = `<div class="loader">Per cercare in <b>${escapeHtml(bibleLabel)}</b> importa prima il relativo file <b>.epub</b> dalla sezione 💾 Backup:<br><br><button type="button" class="search-btn" onclick="openBackupModal()">📂 Apri Importazione EPUB</button></div>`;
+          } else {
+            resDiv.innerHTML = `<div class="loader">📡 Impossibile caricare <b>${escapeHtml(bibleLabel)}</b> per la ricerca online.<br><br>Riprova tra un istante oppure scaricala dal Catalogo per cercarci sempre offline.<br><br><button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`;
           }
-          const r = rows[ri];
-          const bNum = r.bookId;
-          if (scope === "ot" && bNum >= 40) continue;
-          if (scope === "nt" && bNum < 40) continue;
-          if (scope === "pent" && bNum > 5) continue;
-          if (scope === "gosp" && (bNum < 40 || bNum > 44)) continue;
-          if (matchLogic(r.norm)) {
-            allMatches.push({ bookId: bNum, bookName: r.bookName, ch: r.ch, v: r.v, text: r.text });
-          }
+          return;
         }
-        cachedSearchMatches = allMatches;
-        searchBookFacetId = 0;
-        lastSearchKind = "bible";
-        cachedSearchMeta = { query: rawQuery, total: allMatches.length, transId: searchTransId, scope, mode, queryWords: hlTermsList };
-      } else {
-        const selectedBibleObj = dynamicCatalog.find(b => b.id === searchTransId) || CORE_BIBLES.find(b => b.id === searchTransId);
-        const bibleLabel = selectedBibleObj ? selectedBibleObj.name : searchTransId;
-        resDiv.innerHTML = `<div class="loader">Per cercare in <b>${escapeHtml(bibleLabel)}</b> importa prima il relativo file <b>.epub</b> dalla sezione 💾 Backup:<br><br><button class="search-btn" onclick="openBackupModal()">📘 Apri Importazione EPUB</button></div>`;
-        return;
       }
+      const allMatches = [];
+      const rows = normIndex.rows;
+      for (let ri = 0; ri < rows.length; ri++) {
+        if (ri > 0 && ri % 6000 === 0) {
+          await new Promise(r => setTimeout(r, 0));
+          if (reqId !== searchReqId || currentViewContext.type !== "search") return;
+        }
+        const r = rows[ri];
+        const bNum = r.bookId;
+        if (scope === "ot" && bNum >= 40) continue;
+        if (scope === "nt" && bNum < 40) continue;
+        if (scope === "pent" && bNum > 5) continue;
+        if (scope === "gosp" && (bNum < 40 || bNum > 44)) continue;
+        if (matchLogic(r.norm)) {
+          allMatches.push({ bookId: bNum, bookName: r.bookName, ch: r.ch, v: r.v, text: r.text });
+        }
+      }
+      cachedSearchMatches = allMatches;
+      searchBookFacetId = 0;
+      lastSearchKind = "bible";
+      cachedSearchMeta = { query: rawQuery, total: allMatches.length, transId: searchTransId, scope, mode, queryWords: hlTermsList };
     } catch (e) {
       console.debug(e);
       if (reqId !== searchReqId || currentViewContext.type !== "search") return;
-      resDiv.innerHTML = `<div class="loader">Errore durante la ricerca.</div>`;
+      const isNetErr = navigator.onLine === false || (e && (e.name === "AbortError" || e.name === "TypeError"));
+      resDiv.innerHTML = isNetErr
+        ? `<div class="loader">📡 Impossibile caricare <b>${escapeHtml(bibleLabel)}</b> (connessione assente o timeout).<br><br>Scegli qui sopra una Bibbia già <b>Offline</b> oppure riprova quando sei online.</div>`
+        : `<div class="loader">Errore durante la ricerca.</div>`;
       return;
     }
   }
@@ -11349,12 +11704,47 @@ function filterSavedByColor(colorCode) {
   renderSavedListsOnly();
 }
 
+function updateSavedViewInPlaceOrReload() {
+  const hasAnySaved = state.bookmarks.length > 0 || (bmSavedViewState.hlItems || []).length > 0;
+  if (!hasAnySaved) {
+    savedSearchQuery = "";
+    if (currentViewContext.type === "saved") showSavedView(true);
+    return;
+  }
+  if (!document.getElementById("bmSavedHighlightsWrap")) {
+    if (currentViewContext.type === "saved") showSavedView(true);
+    return;
+  }
+  const main = document.getElementById("mainContainer");
+  const prevScroll = main ? main.scrollTop : 0;
+  renderSavedListsOnly();
+  if (main) main.scrollTop = prevScroll;
+}
+
 function removeSingleHighlightFromSaved(hlKey) {
+  if (!hlKey || !state.highlights || !Object.prototype.hasOwnProperty.call(state.highlights, hlKey)) return;
   bmHaptic(14);
-  delete state.highlights[hlKey];
-  safeSaveStorage("bm_hl", JSON.stringify(state.highlights));
-  recordStudioDataEditedNow();
-  showSavedView(true);
+  const existingItem = (bmSavedViewState.hlItems || []).find(h => h.key === hlKey);
+  let targetRef = existingItem ? existingItem.fullRef : "";
+  if (!targetRef) {
+    const [bId, ch, v] = String(hlKey).split("_").map(Number);
+    targetRef = (bId >= 1 && bId <= 66 && ch >= 1 && v >= 1)
+      ? `${getBook(bId).name} ${ch}:${v}`
+      : "questo versetto";
+  }
+  showBlueDeleteConfirmModal(
+    "Rimuovi Evidenziazione",
+    `Vuoi rimuovere l'evidenziazione da <b>${escapeHtml(targetRef)}</b>?`,
+    () => {
+      if (state.highlights && Object.prototype.hasOwnProperty.call(state.highlights, hlKey)) {
+        delete state.highlights[hlKey];
+        safeSaveStorage("bm_hl", JSON.stringify(state.highlights));
+        recordStudioDataEditedNow();
+      }
+      bmSavedViewState.hlItems = (bmSavedViewState.hlItems || []).filter(h => h.key !== hlKey);
+      updateSavedViewInPlaceOrReload();
+    }
+  );
 }
 
 async function copyFilteredHighlightsDossier(btnEl) {
@@ -11405,6 +11795,18 @@ function renderSavedListsOnly() {
     : `<div class="loader" style="padding:14px;">${qTokens.length ? "Nessun preferito corrisponde alla ricerca." : "Nessun preferito salvato col tasto 🔖."}</div>`;
 
   const allHl = bmSavedViewState.hlItems || [];
+  const pillsBar = document.getElementById("bmSavedColorPills");
+  if (pillsBar) {
+    pillsBar.querySelectorAll(".bm-color-pill").forEach(pill => {
+      const cId = pill.getAttribute("data-color") || "ALL";
+      const lbl = pill.getAttribute("data-color-label") || "";
+      const txtEl = pill.querySelector(".bm-color-pill-txt");
+      if (txtEl && lbl) {
+        const cnt = cId === "ALL" ? allHl.length : allHl.filter(h => h.cls === cId).length;
+        txtEl.textContent = `${lbl} (${cnt})`;
+      }
+    });
+  }
   const filteredHl = allHl.filter(h =>
     (savedColorFilter === "ALL" || h.cls === savedColorFilter) &&
     matchesQ(h.fullRef, h.vTxt)
@@ -11412,6 +11814,11 @@ function renderSavedListsOnly() {
   if (hlCntEl) hlCntEl.textContent = `${filteredHl.length} ${qTokens.length ? "trovati" : "mostrati"} · ${allHl.length} totali`;
   const copyHlBtn = document.getElementById("bmSavedCopyHlBtn");
   if (copyHlBtn) {
+    if (copyHlBtn._copyResetTimer) {
+      clearTimeout(copyHlBtn._copyResetTimer);
+      copyHlBtn._copyResetTimer = null;
+    }
+    delete copyHlBtn.dataset.origLabel;
     copyHlBtn.style.display = filteredHl.length > 0 ? "" : "none";
     copyHlBtn.textContent = `📋 Copia (${filteredHl.length})`;
   }
@@ -11495,13 +11902,13 @@ async function showSavedView(fromBack = false) {
         ${colorMeta.map(c => {
           const cnt = c.id === "ALL" ? hlEntries.length : hlEntries.filter(x => x.cls === c.id).length;
           const isAct = savedColorFilter === c.id;
-          return `<span class="tag-badge bm-color-pill ${isAct ? 'active' : ''}" data-color="${c.id}" onclick="filterSavedByColor('${c.id}')">
+          return `<span class="tag-badge bm-color-pill ${isAct ? 'active' : ''}" data-color="${c.id}" data-color-label="${c.label}" onclick="filterSavedByColor('${c.id}')">
             <span style="width:10px; height:10px; border-radius:50%; background:${c.dot}; display:inline-block;"></span>
-            <span>${c.label} (${cnt})</span>
+            <span class="bm-color-pill-txt">${c.label} (${cnt})</span>
           </span>`;
         }).join("")}
       </div>
-      ${hlEntries.length > 0 ? `<button id="bmSavedCopyHlBtn" class="nav-btn bm-copy-hl-btn"${filteredColorCount === 0 ? ' style="display:none;"' : ""} onclick="copyFilteredHighlightsDossier(this)">📋 Copia (${filteredColorCount})</button>` : ""}
+      ${hlEntries.length > 0 ? `<button type="button" id="bmSavedCopyHlBtn" class="nav-btn bm-copy-hl-btn"${filteredColorCount === 0 ? ' style="display:none;"' : ""} onclick="copyFilteredHighlightsDossier(this)">📋 Copia (${filteredColorCount})</button>` : ""}
     </div>
   `;
 
@@ -11527,6 +11934,7 @@ async function showSavedView(fromBack = false) {
   `;
   renderSavedListsOnly();
   syncBmPaperMode(true);
+  main.scrollTop = 0;
 }
 function deleteBookmark(idx) {
   const item = state.bookmarks[idx];
@@ -11542,7 +11950,7 @@ function deleteBookmark(idx) {
         safeSaveStorage("bm_bm", JSON.stringify(state.bookmarks));
         recordStudioDataEditedNow();
       }
-      showSavedView(true);
+      updateSavedViewInPlaceOrReload();
     }
   );
 }
@@ -11699,9 +12107,11 @@ function clearPersistentVerseHighlight() {
 function scrollToVerseAndHighlight(vSpec) {
   const verses = parseVerseSpecToArray(vSpec);
   if (!verses.length) return;
+  const targetViewReqId = currentViewReqId;
   clearTimeout(bmScrollHighlightTimer);
   bmScrollHighlightTimer = setTimeout(() => {
-    if (!currentViewContext || currentViewContext.type !== "bible") return;
+    bmScrollHighlightTimer = null;
+    if (targetViewReqId !== currentViewReqId || !currentViewContext || currentViewContext.type !== "bible") return;
     clearPersistentVerseHighlight();
     const firstEl = document.getElementById(`v_${verses[0]}`);
     if (firstEl) {
@@ -11806,6 +12216,7 @@ function getHistoryEntryDisplayText(item) {
 }
 
 function saveNavHistoryTrailAsNote(btnEl) {
+  if (btnEl && btnEl.disabled) return;
   bmChimeHaptic();
   const curSnap = buildCurrentHistorySnapshot();
   const steps = [...navHistory];
@@ -11836,7 +12247,13 @@ function saveNavHistoryTrailAsNote(btnEl) {
   });
   safeSaveStorage("bm_notes", JSON.stringify(state.notes));
   recordStudioDataEditedNow();
-  if (btnEl) btnEl.textContent = "✔ Percorso salvato in Appunti!";
+  if (currentViewContext.type === "notes") showNotesView(true);
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "✔ Percorso salvato in Appunti!";
+    btnEl.style.opacity = "0.78";
+    btnEl.style.cursor = "default";
+  }
 }
 
 function requestClearNavHistoryFromTrail() {
@@ -12708,15 +13125,80 @@ function shouldPreserveAudioOnChapterReload() {
 let bmSleepMode = "off"; // "off" | "chapter" | "15" | "30"
 let bmSleepEndTs = 0;
 let bmSleepTimerId = null;
-let bmSleepTickInterval = null;
+let bmSleepTickTimerId = null;
+
+function pauseBmAudioSleepTick() {
+  if (bmSleepTickTimerId) {
+    clearTimeout(bmSleepTickTimerId);
+    bmSleepTickTimerId = null;
+  }
+}
 
 function clearBmAudioSleepTimer(resetMode = true) {
   clearTimeout(bmSleepTimerId);
-  clearInterval(bmSleepTickInterval);
   bmSleepTimerId = null;
-  bmSleepTickInterval = null;
+  pauseBmAudioSleepTick();
   bmSleepEndTs = 0;
   if (resetMode) bmSleepMode = "off";
+}
+
+function checkBmAudioSleepExpiration() {
+  if ((bmSleepMode !== "15" && bmSleepMode !== "30") || !bmSleepEndTs) return false;
+  if (Date.now() < bmSleepEndTs) return false;
+  if (bmAudioPlaying || bmAudioPaused) stopAllAudio();
+  else clearBmAudioSleepTimer(true);
+  return true;
+}
+
+function armBmAudioSleepTimeout() {
+  clearTimeout(bmSleepTimerId);
+  bmSleepTimerId = null;
+  if ((bmSleepMode !== "15" && bmSleepMode !== "30") || !bmSleepEndTs) return;
+  const remMs = bmSleepEndTs - Date.now();
+  if (remMs <= 0) {
+    checkBmAudioSleepExpiration();
+    return;
+  }
+  bmSleepTimerId = setTimeout(() => {
+    bmSleepTimerId = null;
+    checkBmAudioSleepExpiration();
+  }, remMs);
+}
+
+function scheduleBmAudioSleepTick() {
+  if (bmSleepTickTimerId || document.visibilityState !== "visible") return;
+  if ((bmSleepMode !== "15" && bmSleepMode !== "30") || !bmSleepEndTs) return;
+  if (!bmAudioPlaying && !bmAudioPaused) {
+    clearBmAudioSleepTimer(true);
+    return;
+  }
+  if (checkBmAudioSleepExpiration()) return;
+  const remMs = bmSleepEndTs - Date.now();
+  const delay = Math.min(15000, Math.max(1000, remMs));
+  bmSleepTickTimerId = setTimeout(() => {
+    bmSleepTickTimerId = null;
+    if (document.visibilityState !== "visible") return;
+    if (!bmAudioPlaying && !bmAudioPaused) {
+      clearBmAudioSleepTimer(true);
+      return;
+    }
+    if (checkBmAudioSleepExpiration()) return;
+    updateAudioMiniPlayerUI();
+    scheduleBmAudioSleepTick();
+  }, delay);
+}
+
+function syncBmAudioSleepOnVisible() {
+  if (checkBmAudioSleepExpiration()) return true;
+  if ((bmSleepMode === "15" || bmSleepMode === "30") && bmSleepEndTs) {
+    if (bmAudioPlaying || bmAudioPaused) {
+      armBmAudioSleepTimeout();
+      scheduleBmAudioSleepTick();
+    } else {
+      clearBmAudioSleepTimer(true);
+    }
+  }
+  return false;
 }
 
 function updateAudioMiniPlayerUI() {
@@ -12726,6 +13208,7 @@ function updateAudioMiniPlayerUI() {
   bar.classList.toggle("visible", isVisible);
   document.body.classList.toggle("bm-miniplayer-open", isVisible);
   if (!isVisible) return;
+  if (checkBmAudioSleepExpiration()) return;
 
   const isChapterNav = currentViewContext.type === "bible" && isActiveBibleChapterAudio();
   const prevBtn = document.getElementById("bmMpPrevBtn");
@@ -12779,22 +13262,15 @@ function cycleMiniPlayerSleepTimer() {
   if (nextMode === "15" || nextMode === "30") {
     const mins = Number(nextMode);
     bmSleepEndTs = Date.now() + mins * 60000;
-    bmSleepTimerId = setTimeout(() => {
-      stopAllAudio();
-    }, mins * 60000);
-    bmSleepTickInterval = setInterval(() => {
-      if (!bmAudioPlaying && !bmAudioPaused) {
-        clearBmAudioSleepTimer(true);
-        return;
-      }
-      if (document.visibilityState === "visible") updateAudioMiniPlayerUI();
-    }, 15000);
+    armBmAudioSleepTimeout();
+    scheduleBmAudioSleepTick();
   }
   updateAudioMiniPlayerUI();
 }
 
 function cycleMiniPlayerRate() {
   bmHaptic(12);
+  if (checkBmAudioSleepExpiration()) return;
   const rates = [0.85, 1.0, 1.15, 1.3];
   const curIdx = rates.findIndex(r => Math.abs(r - bmTtsRate) < 0.03);
   const nextRate = rates[(curIdx + 1) % rates.length];
@@ -12877,6 +13353,7 @@ function resumeAudioFromCurrentPosition() {
 
 function toggleMiniPlayerPauseResume() {
   bmHaptic(12);
+  if (checkBmAudioSleepExpiration()) return;
   if (bmAudioPaused) {
     bmAudioPaused = false;
     resumeAudioFromCurrentPosition();
@@ -12905,6 +13382,7 @@ function toggleMiniPlayerPauseResume() {
 
 function stepMiniPlayerVerse(delta) {
   bmHaptic(12);
+  if (checkBmAudioSleepExpiration()) return;
   if (currentViewContext.type !== "bible" || !isActiveBibleChapterAudio()) return;
   const rows = [...document.querySelectorAll(".verse-row, .parallel-row, .parallel-row-3")];
   if (!rows.length) return;
@@ -12974,6 +13452,7 @@ function updateMediaSessionMetadata(titleStr, subtitleStr, playbackState) {
     navigator.mediaSession.setActionHandler("stop", () => { stopAllAudio(); });
     navigator.mediaSession.setActionHandler("previoustrack", () => {
       if (currentViewContext.type === "bible") {
+        if (checkBmAudioSleepExpiration()) return;
         stopAllAudio(true);
         const sid = bmSessionId;
         prevChapter().then(ok => {
@@ -12989,6 +13468,7 @@ function updateMediaSessionMetadata(titleStr, subtitleStr, playbackState) {
     });
     navigator.mediaSession.setActionHandler("nexttrack", () => {
       if (currentViewContext.type === "bible") {
+        if (checkBmAudioSleepExpiration()) return;
         stopAllAudio(true);
         const sid = bmSessionId;
         nextChapter().then(ok => {
@@ -13022,6 +13502,8 @@ function stopAllAudio(preserveSleep = false) {
     bmCurrentSpokenLangTag = "";
     bmCurrentSpokenIdx = 0;
     bmAudioMediaMeta = { title: "", sub: "", autoNext: false, kind: "text", bookId: null, chapter: null, locale: "", tl: "", studyKey: "", bilingual: false, colSig: "" };
+  } else {
+    pauseBmAudioSleepTick();
   }
   syncStudyModalSpeakBtnUI();
   teardownBmAudioPlayer();
@@ -13060,6 +13542,7 @@ function onSpeechFinishedSession(sessionId) {
     stopAllAudio();
     return;
   }
+  if (checkBmAudioSleepExpiration()) return;
   if (bmAutoNextChapter && bmTtsAutoNextPref && !bmUserStopped && currentViewContext.type === "bible") {
     const book = getBook(state.bookId);
     if (state.chapter < book.ch) {
@@ -13093,6 +13576,7 @@ function onSpeechFinishedSession(sessionId) {
 
 function playWebViewStreamQueue(queueItems, idx, sessionId, consecutiveErrors = 0) {
   if (bmUserStopped || !bmAudioPlaying || sessionId !== bmSessionId) return;
+  if (checkBmAudioSleepExpiration()) return;
   if (navigator.onLine === false) {
     stopAllAudio();
     showBlueInfoModal("🔇 Sintesi Vocale Non Disponibile Offline", "La voce di sistema offline non ha risposto e il fallback audio online richiede una connessione internet.");
@@ -13187,8 +13671,15 @@ function playWebViewStreamQueue(queueItems, idx, sessionId, consecutiveErrors = 
 }
 
 function startQueueSpeech(queueItems, updateMainBtn = true, autoNext = false, mediaTitle = "", mediaSub = "", sourceKind = "text", preserveSleep = false, sourceBookId = null, sourceChapter = null, lockedLangPair = null, studyKey = "") {
+  if (preserveSleep && (bmSleepMode === "15" || bmSleepMode === "30") && bmSleepEndTs && Date.now() >= bmSleepEndTs) {
+    stopAllAudio(false);
+    return;
+  }
   stopAllAudio(preserveSleep);
-  if (!queueItems || !queueItems.length) return;
+  if (!queueItems || !queueItems.length) {
+    if (preserveSleep) clearBmAudioSleepTimer(true);
+    return;
+  }
   activeTtsQueue = queueItems;
   bmCurrentSpokenIdx = 0;
   bmAudioPaused = false;
@@ -13217,6 +13708,7 @@ function startQueueSpeech(queueItems, updateMainBtn = true, autoNext = false, me
   bmAudioPlaying = true;
   bmAutoNextChapter = bmQueueSupportsAutoNext && bmTtsAutoNextPref;
   requestAudioWakeLock();
+  if (preserveSleep) scheduleBmAudioSleepTick();
   updateMediaSessionMetadata(mediaTitle, mediaSub, true);
   updateAudioMiniPlayerUI();
   syncStudyModalSpeakBtnUI();
@@ -13243,6 +13735,7 @@ function startQueueSpeech(queueItems, updateMainBtn = true, autoNext = false, me
     const speakNextNative = () => {
       clearStallWatchdog();
       if (bmUserStopped || !bmAudioPlaying || mySession !== bmSessionId) return;
+      if (checkBmAudioSleepExpiration()) return;
       if (idx >= activeTtsQueue.length) {
         onSpeechFinishedSession(mySession);
         return;
@@ -13757,100 +14250,116 @@ function downloadCanvasCard() {
 // ============================================================================
 // IMPORTATORE UNIVERSALE MULTI-EPUB (TNM 2017, TNM 1987 bi12, NR, CEI 2008, TILC)
 // ============================================================================
-function openBackupModal() {
-  openProModal("💾 Backup & Importazione EPUB Offline", `
+function isBackupModuleInstalled(key) {
+  if (!key) return false;
+  if (bmCachedOfflineBibleKeys.has(key) || memoryBibleCache.has(key)) return true;
+  if (BM_STUDY_BIBLE_REGISTRY[key] && bmCachedOfflineBibleKeys.has(`bm:nwtsty_docs:${key}`)) return true;
+  return false;
+}
+function syncBackupModalInstalledBadges() {
+  const modal = document.getElementById("proModal");
+  if (!modal || modal.style.display !== "flex") return;
+  modal.querySelectorAll("[data-imp-badge-key]").forEach(el => {
+    const key = el.getAttribute("data-imp-badge-key") || "";
+    el.textContent = isBackupModuleInstalled(key) ? "✔ Offline" : "";
+  });
+}
+async function openBackupModal() {
+  const sid = ++proModalSessionId;
+  const impBadge = (key) => `<span class="bm-imp-badge" data-imp-badge-key="${escapeHtml(key)}">${isBackupModuleInstalled(key) ? "✔ Offline" : ""}</span>`;
+  if (!openProModal("💾 Backup & Importazione Moduli Offline", `
     <div class="epub-import-status bm-backup-status-sticky" role="status" aria-live="polite"></div>
-    <div class="section-title"><span>📗 Importa Bibbie Offline da file EPUB</span></div>
+    <div class="section-title"><span>📗 Importa Moduli & Bibbie Offline</span></div>
     <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.45;">
-      Seleziona il file <b>.epub</b> corrispondente dal tuo dispositivo. L'app estrarrà e salverà offline tutti i 66 libri:
+      Seleziona il file corrispondente dal dispositivo. I moduli già salvati mostrano <b>✔ Offline</b> (puoi gestirli o eliminarli da <b>📦 Migra / Gestisci Libreria Offline</b>):
     </p>
     <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
-      <label class="search-btn" style="text-align:center; padding:10px; cursor:pointer; background:linear-gradient(135deg, #e65100, #f57c00);">
-      ☀️ Carica Scrittura del Giorno (.epub Universale)
-      <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importDailyTextEpub(event)">
+      <label class="search-btn bm-imp-btn" style="padding:10px; background:linear-gradient(135deg, #e65100, #f57c00);">
+        <span>☀️ Carica Scrittura del Giorno (.epub Universale)</span>${impBadge("bm:daily_text")}
+        <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importDailyTextEpub(event)">
       </label>
-      <label class="search-btn" style="text-align:center; padding:10px; cursor:pointer; background:linear-gradient(135deg, #2e7d32, #43a047);">
-      📚 Carica Perspicacia — it_I (.zip / .rtf / .epub)
-      <input type="file" accept=".zip,.epub,.rtf,application/zip,application/epub+zip" multiple style="display:none;" onchange="importInsightFiles(event)">
+      <label class="search-btn bm-imp-btn" style="padding:10px; background:linear-gradient(135deg, #2e7d32, #43a047);">
+        <span>📚 Carica Perspicacia — it_I (.zip / .rtf / .epub)</span>${impBadge("bm:insight_it")}
+        <input type="file" accept=".zip,.epub,.rtf,application/zip,application/epub+zip" multiple style="display:none;" onchange="importInsightFiles(event)">
       </label>
-      <label class="search-btn" style="text-align:center; padding:10px; cursor:pointer; background:linear-gradient(135deg, #2e7d32, #43a047);">
-      📘 Carica Tutta la Scrittura (.json)
-      <input type="file" accept=".json,application/json" style="display:none;" onchange="importSiFile(event)">
+      <label class="search-btn bm-imp-btn" style="padding:10px; background:linear-gradient(135deg, #2e7d32, #43a047);">
+        <span>📘 Carica Tutta la Scrittura (.json)</span>${impBadge("bm:si_it")}
+        <input type="file" accept=".json,application/json" style="display:none;" onchange="importSiFile(event)">
       </label>
-      <label class="search-btn" style="text-align:center; padding:10px; cursor:pointer; background:linear-gradient(135deg, #00695c, #00897b);">
-      🗺️ Carica Cartine Bibliche (vedete_il_buon_paese.json)
-      <input type="file" accept=".json,application/json" style="display:none;" onchange="importMapsArchive(event)">
+      <label class="search-btn bm-imp-btn" style="padding:10px; background:linear-gradient(135deg, #00695c, #00897b);">
+        <span>🗺️ Carica Cartine Bibliche (vedete_il_buon_paese.json)</span>${impBadge(BP_DB_META)}
+        <input type="file" accept=".json,application/json" style="display:none;" onchange="importMapsArchive(event)">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#1565c0;">
-        🎓🇮🇹 Carica TNM Studio (.zip Parte 1/2 o .json)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#1565c0;">
+        <span>🎓🇮🇹 Carica TNM Studio (.zip Parte 1/2 o .json)</span>${impBadge("gb:nwtsty")}
         <input type="file" accept=".zip,.json,application/zip,application/json" multiple style="display:none;" onchange="importStudyBibleArchive(event, 'gb:nwtsty')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0d47a1;">
-        🇮🇹 Carica EPUB TNM 2017 (nwt_I.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0d47a1;">
+        <span>🇮🇹 Carica EPUB TNM 2017 (nwt_I.epub)</span>${impBadge("gb:nwt")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:nwt', 'TNM 2017 (IT)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0a367e;">
-        🇮🇹 Carica EPUB TNM 1987 (bi12_I.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0a367e;">
+        <span>🇮🇹 Carica EPUB TNM 1987 (bi12_I.epub)</span>${impBadge("gb:bi12")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:bi12', 'TNM 1987 (IT)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#1565c0;">
-        🎓🇬🇧 Carica NWT Study Edition (.zip Parte 1/2 o .json)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#1565c0;">
+        <span>🎓🇬🇧 Carica NWT Study Edition (.zip Parte 1/2 o .json)</span>${impBadge("gb:nwtsty_e")}
         <input type="file" accept=".zip,.json,application/zip,application/json" multiple style="display:none;" onchange="importStudyBibleArchive(event, 'gb:nwtsty_e')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0d47a1;">
-        🇬🇧 Carica EPUB NWT 2013 English (nwt_E.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0d47a1;">
+        <span>🇬🇧 Carica EPUB NWT 2013 English (nwt_E.epub)</span>${impBadge("gb:nwt_e")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:nwt_e', 'NWT 2013 (EN)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0a367e;">
-        🇬🇧 Carica EPUB NWT 1984 English (bi12_E.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0a367e;">
+        <span>🇬🇧 Carica EPUB NWT 1984 English (bi12_E.epub)</span>${impBadge("gb:bi12_e")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:bi12_e', 'NWT 1984 (EN)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#1565c0;">
-        🎓🇪🇸 Carica TNM Edición de Estudio (.zip Parte 1/2 o .json)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#1565c0;">
+        <span>🎓🇪🇸 Carica TNM Edición de Estudio (.zip Parte 1/2 o .json)</span>${impBadge("gb:nwtsty_s")}
         <input type="file" accept=".zip,.json,application/zip,application/json" multiple style="display:none;" onchange="importStudyBibleArchive(event, 'gb:nwtsty_s')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0d47a1;">
-        🇪🇸 Carica EPUB TNM 2019 Español (nwt_S.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0d47a1;">
+        <span>🇪🇸 Carica EPUB TNM 2019 Español (nwt_S.epub)</span>${impBadge("gb:nwt_s")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:nwt_s', 'TNM 2019 (ES)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0a367e;">
-        🇪🇸 Carica EPUB TNM 1987 Español (bi12_S.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0a367e;">
+        <span>🇪🇸 Carica EPUB TNM 1987 Español (bi12_S.epub)</span>${impBadge("gb:bi12_s")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:bi12_s', 'TNM 1987 (ES)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#00897b;">
-        🎓🇵🇹🇧🇷 Carica TNM Edição de Estudo (.zip Parte 1/2 o .json)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#00897b;">
+        <span>🎓🇵🇹🇧🇷 Carica TNM Edição de Estudo (.zip Parte 1/2 o .json)</span>${impBadge("gb:nwtsty_tpo")}
         <input type="file" accept=".zip,.json,application/zip,application/json" multiple style="display:none;" onchange="importStudyBibleArchive(event, 'gb:nwtsty_tpo')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#00695c;">
-        🇵🇹🇧🇷 Carica EPUB TNM Português (nwt_TPO.epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#00695c;">
+        <span>🇵🇹🇧🇷 Carica EPUB TNM Português (nwt_TPO.epub)</span>${impBadge("gb:nwt_tpo")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:nwt_tpo', 'TNM (PT)')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0277bd;">
-        📗 Carica Nuova Riveduta (.epub completo)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0277bd;">
+        <span>📗 Carica Nuova Riveduta (.epub completo)</span>${impBadge("epub:nr")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:nr', 'Nuova Riveduta')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0277bd;">
-        📘 Carica Nuova Diodati (.epub completo)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0277bd;">
+        <span>📘 Carica Nuova Diodati (.epub completo)</span>${impBadge("epub:nd")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:nd', 'Nuova Diodati')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#0277bd;">
-        📙 Carica Bibbia CEI 2008 (Seleziona VT e/o NT .epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#0277bd;">
+        <span>📙 Carica Bibbia CEI 2008 (Seleziona VT e/o NT .epub)</span>${impBadge("epub:cei")}
         <input type="file" accept=".epub,application/epub+zip" multiple style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:cei', 'CEI 2008')">
       </label>
-      <label class="search-btn" style="text-align:center; padding:9px; cursor:pointer; background:#00838f;">
-        📕 Carica Parola del Signore TILC (Seleziona VT e/o NT .epub)
+      <label class="search-btn bm-imp-btn" style="padding:9px; background:#00838f;">
+        <span>📕 Carica Parola del Signore TILC (Seleziona VT e/o NT .epub)</span>${impBadge("epub:tilc")}
         <input type="file" accept=".epub,application/epub+zip" multiple style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:tilc', 'Parola del Signore (TILC)')">
       </label>
       <div style="display:flex; gap:6px;">
-        <label class="search-btn" style="flex:1; text-align:center; padding:9px; cursor:pointer; background:linear-gradient(135deg, #6a1b9a, #8e24aa);">
-          🏺 Carica Lessico Strong Esteso (.json)
+        <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; background:linear-gradient(135deg, #6a1b9a, #8e24aa);">
+          <span>🏺 Carica Lessico Strong Esteso (.json)</span>${impBadge("bm:strong_ext")}
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importStrongExtJson(event)">
         </label>
         <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('strong')" title="Mostra esempio formato JSON compatibile">ℹ️</button>
       </div>
       <div style="display:flex; gap:6px;">
-        <label class="search-btn" style="flex:1; text-align:center; padding:9px; cursor:pointer; background:linear-gradient(135deg, #4527a0, #5e35b1);">
-          🔗 Carica Riferimenti Incrociati Estesi (.json)
+        <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; background:linear-gradient(135deg, #4527a0, #5e35b1);">
+          <span>🔗 Carica Riferimenti Incrociati Estesi (.json)</span>${impBadge("bm:xrefs_ext")}
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importXrefsExtJson(event)">
         </label>
         <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('xrefs')" title="Mostra esempio formato JSON compatibile">ℹ️</button>
@@ -13858,15 +14367,20 @@ function openBackupModal() {
     </div>
     <div class="section-title"><span>💾 Backup & Migrazione Completa</span></div>
     <div style="display:flex; flex-direction:column; gap:10px;">
-      <button class="search-btn" style="background:linear-gradient(135deg, #1b5e20, #2e7d32);" onclick="openLibraryMigrationModal()">📦 Migra Libreria Offline (Bibbie, Moduli & Studio)</button>
-      <button class="search-btn" style="background:linear-gradient(135deg, #0a367e, #1565c0);" onclick="setAsMyReading()">🕯️ Fissa il capitolo attuale come "Mia lettura"</button>
-      <button class="search-btn" onclick="exportBackupJson()">📤 Esporta / Condividi File di Backup (.json)</button>
+      <button type="button" class="search-btn" style="background:linear-gradient(135deg, #1b5e20, #2e7d32);" onclick="openLibraryMigrationModal()">📦 Migra / Gestisci Libreria Offline (Bibbie, Moduli & Studio)</button>
+      <button type="button" class="search-btn" style="background:linear-gradient(135deg, #0a367e, #1565c0);" onclick="setAsMyReading()">🕯️ Fissa il capitolo attuale come "Mia lettura"</button>
+      <button type="button" class="search-btn" onclick="exportBackupJson()">📤 Esporta / Condividi File di Backup (.json)</button>
       <label class="nav-btn" style="text-align:center; padding:10px; cursor:pointer;">
         📥 Importa File di Backup (.json)
         <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
       </label>
     </div>
-  `);
+  `, sid)) return;
+  if (!bmCachedOfflineKeysLoaded) {
+    await refreshOfflineBibleKeysCache();
+    if (!isProModalSessionActive(sid)) return;
+    syncBackupModalInstalledBadges();
+  }
 }
 function getExegeticalSchemaSample(kind) {
   return kind === "strong"
@@ -15065,7 +15579,7 @@ async function renderDailySearchResults(rawQ) {
     return;
   }
   const savedDaily = await getOfflineBible("bm:daily_text");
-  if (reqId !== dailySearchReqId || !savedDaily || !savedDaily.days) return;
+  if (reqId !== dailySearchReqId || !box.isConnected || !savedDaily || !savedDaily.days) return;
   const hits = [];
   const keys = Object.keys(savedDaily.days).sort();
   for (const k of keys) {
@@ -15158,6 +15672,7 @@ async function showDailyTextView(dayOffset = 0, fromBack = false) {
       })}
     `;
     syncBmPaperMode();
+    main.scrollTop = 0;
     return;
   }
   const entry = resolvedEntry;
@@ -15400,10 +15915,8 @@ async function importInsightFiles(event) {
     insightMemCache = payload;
     insightTitleIndexMap = null;
     resetInsightLookupCaches();
-    bmDynamicCatalogEnriched = false;
-    bmEnrichPromise = null;
     safeSaveStorage("bm_insight_ts", String(payload.updated || 0));
-    await idbDelete("bm:messianic_enriched_v1");
+    await invalidateMessianicEnrichmentCache(true);
     cachedOmniQuery = "";
     cachedOmniHtml = "";
     setStatus(`✔ Perspicacia salvata offline (${entries.length} voci pronte)!`);
@@ -15601,6 +16114,7 @@ async function showInsightView(selectedIndex = null, fromBack = false) {
       })}
     `;
     syncBmPaperMode();
+    main.scrollTop = 0;
     return;
   }
   if (selectedIndex !== null && data.entries[selectedIndex]) {
@@ -15643,7 +16157,7 @@ async function showInsightView(selectedIndex = null, fromBack = false) {
     `;
     syncBmPaperMode(true);
     if (hitCount > 0) {
-      setTimeout(() => jumpToInsightHit(0), 80);
+      setTimeout(() => { if (reqId === currentViewReqId) jumpToInsightHit(0); }, 80);
     } else {
       main.scrollTop = 0;
     }
@@ -15678,7 +16192,7 @@ async function renderInsightFilteredList() {
   const container = document.getElementById("insightListContainer");
   if (!container) return;
   const data = await getInsightData();
-  if (reqId !== insightSearchReqId || !data || !Array.isArray(data.entries)) return;
+  if (reqId !== insightSearchReqId || !container.isConnected || !data || !Array.isArray(data.entries)) return;
   const rawQ = insightSearchQuery.trim();
   const q = normalizeForSearch(rawQ);
   const entries = data.entries;
@@ -15849,10 +16363,8 @@ async function importSiFile(event) {
     setStatus(`💾 Salvataggio di ${books.length} libri nel database offline...`);
     await idbPut("bm:si_it", payload);
     siMemCache = payload;
-    bmDynamicCatalogEnriched = false;
-    bmEnrichPromise = null;
     safeSaveStorage("bm_si_ts", String(payload.updated || 0));
-    await idbDelete("bm:messianic_enriched_v1");
+    await invalidateMessianicEnrichmentCache(true);
     cachedOmniQuery = "";
     cachedOmniHtml = "";
     setStatus(`✔ Tutta la Scrittura salvata offline (${books.length} libri pronti)!`);
@@ -15890,7 +16402,7 @@ async function renderSiIndexContent() {
   const container = document.getElementById("siContentContainer");
   if (!container) return;
   const data = await getSiData();
-  if (reqId !== siSearchReqId || !data || !Array.isArray(data.books)) return;
+  if (reqId !== siSearchReqId || !container.isConnected || !data || !Array.isArray(data.books)) return;
   const rawQ = siSearchQuery.trim();
   const q = normalizeForSearch(rawQ);
   const extras = siExtraItems(data);
@@ -16019,6 +16531,7 @@ async function showSiView(fromBack = false) {
       })}
     `;
     syncBmPaperMode();
+    main.scrollTop = 0;
     return;
   }
   main.innerHTML = `
@@ -16222,9 +16735,13 @@ async function showSiReader(kind, i, ci, fromBack = false, scrollToSectionIdx = 
     `;
     syncBmPaperMode(true);
     if (hitCount > 0) {
-      setTimeout(() => jumpToInsightHit(0), 80);
+      setTimeout(() => { if (reqId === currentViewReqId) jumpToInsightHit(0); }, 80);
     } else if (typeof scrollToSectionIdx === "number" && scrollToSectionIdx > 0) {
-      setTimeout(() => document.getElementById(`si_sec_${scrollToSectionIdx}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setTimeout(() => {
+        if (reqId === currentViewReqId) {
+          document.getElementById(`si_sec_${scrollToSectionIdx}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 80);
     } else {
       main.scrollTop = 0;
     }
@@ -16310,7 +16827,7 @@ async function showSiReader(kind, i, ci, fromBack = false, scrollToSectionIdx = 
   `;
   syncBmPaperMode(true);
   if (hitCount > 0) {
-    setTimeout(() => jumpToInsightHit(0), 80);
+    setTimeout(() => { if (reqId === currentViewReqId) jumpToInsightHit(0); }, 80);
   } else {
     main.scrollTop = 0;
   }
@@ -16449,6 +16966,7 @@ async function showMapsView(selectedIdx = null, fromBack = false) {
         padding: 12
       })}`;
     syncBmPaperMode();
+    main.scrollTop = 0;
     return;
   }
   currentInsightSpeechText = `Cartine bibliche. ${meta.maps.map(m => m.title).join(". ")}.`;
@@ -16471,7 +16989,7 @@ async function renderMapsGridList() {
   const container = document.getElementById("mapsGridContainer");
   if (!container) return;
   const meta = await bpGetMeta();
-  if (reqId !== mapsSearchReqId || !meta) return;
+  if (reqId !== mapsSearchReqId || !container.isConnected || !meta) return;
   bpUi.mapScore = new Map(); bpUi.mapBest = 0;
   const q = normalizeForSearch((mapsSearchQuery || "").trim());
   const filtered = meta.maps.filter(m => !q || normalizeForSearch(`${m.title} ${m.chapterTitle}`).includes(q));
@@ -17171,7 +17689,7 @@ function scrollRpToToday(smooth = false) {
 function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
-    version: "PRO_v18.0.14",
+    version: "PRO_v18.0.23",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -17473,7 +17991,7 @@ function confirmImportBackupNow() {
       if (parsed.studioBackup && isValidStudioBackupObject(parsed.studioBackup)) {
         applyStudioBackupObject(parsed.studioBackup);
         closeProModal();
-        populateSelects().finally(() => loadChapterView());
+        populateSelects().catch(() => {}).then(() => loadChapterView()).catch(() => {});
         showBlueInfoModal(
           "✔ Dati Studio Ripristinati dal Pacchetto Migrazione",
           "Questo file è un <b>Pacchetto di Migrazione Libreria</b>: sono stati ripristinati appunti, preferiti, colori, impostazioni e segnalibro.<br><br>Per importare anche Bibbie e Moduli offline usa <b>📦 Migra Libreria Offline</b>."
@@ -17491,7 +18009,7 @@ function confirmImportBackupNow() {
     }
     applyStudioBackupObject(parsed);
     closeProModal();
-    populateSelects().finally(() => loadChapterView());
+    populateSelects().catch(() => {}).then(() => loadChapterView()).catch(() => {});
     showBlueInfoModal("✔ Backup Ripristinato", "Tutti i tuoi dati di studio, impostazioni e il segnalibro Mia Lettura sono stati ripristinati!");
   } catch (err) {
     showBlueInfoModal("❌ File Non Valido", "Il file selezionato non è un backup valido di Bibbia Multilingue PRO (.json).");
@@ -17499,7 +18017,7 @@ function confirmImportBackupNow() {
 }
 
 // ============================================================================
-// 📦 MODULO MIGRAZIONE LIBRERIA OFFLINE (AppsGeyser ➔ Chrome PWA in 1 tocco)
+// 📦 MODULO MIGRAZIONE & GESTIONE LIBRERIA OFFLINE (Esportazione, Importazione & Rimozione)
 // Esporta e re-importa Bibbie EPUB, Perspicacia, Tutta la Scrittura, Giorno, Cartine HD e Dati Studio
 // ============================================================================
 let bmMigrationModulesCache = [];
@@ -17633,13 +18151,16 @@ async function openLibraryMigrationModal() {
           <div style="min-width:0; flex:1;">
             <div style="font-size:13px; font-weight:800; color:var(--text-main); word-break:break-word;">${m.icon} ${escapeHtml(m.title)}</div>
           </div>
-          <button type="button" class="badge-btn" style="background:#1565c0; flex-shrink:0;" onclick="exportSingleLibraryModule(${idx})">📤 Esporta</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button type="button" class="badge-btn" style="background:#1565c0;" onclick="exportSingleLibraryModule(${idx})">📤 Esporta</button>
+            <button type="button" class="badge-btn" style="background:linear-gradient(135deg, #c62828, #8e0000); padding:7px 9px;" title="Elimina modulo dal dispositivo" aria-label="Elimina ${escapeHtml(m.title)}" onclick="confirmDeleteLibraryModule(${idx})">🗑️</button>
+          </div>
         </div>`).join("")
-    : `<div class="loader" style="padding:14px;">Nessun modulo offline salvato in questa istanza dell'app.<br><span style="font-size:12px;">Usa il pulsante verde qui sopra per importare i file esportati da AppsGeyser!</span></div>`;
+    : `<div class="loader" style="padding:14px;">Nessun modulo offline salvato in questa istanza dell'app.<br><span style="font-size:12px;">Usa il pulsante verde qui sopra per importare un pacchetto di migrazione (.json) da un altro dispositivo o browser.</span></div>`;
 
   body.innerHTML = `
     <div style="font-size:12.5px; color:var(--text-muted); line-height:1.45; margin-bottom:8px;">
-      Trasferisci <b>tutto</b> (Bibbie EPUB, Tutta la Scrittura, Perspicacia, Giorno, Cartine HD e Dati Studio) da AppsGeyser alla PWA di Chrome senza riconvertire nessun file.
+      Esporta, trasferisci o elimina i moduli offline salvati (Bibbie EPUB/scaricate, Tutta la Scrittura, Perspicacia, Giorno, Cartine HD e Dati Studio) tra dispositivi o browser senza riconvertire nessun file.
     </div>
     ${storageHtml}
     <div id="bmMigrationStatus" style="display:none; font-size:13px; font-weight:800; color:#84ffff; background:var(--bg-main); border:1px solid #00e5ff; border-radius:8px; padding:8px 10px; margin-bottom:10px; text-align:center;"></div>
@@ -17656,7 +18177,7 @@ async function openLibraryMigrationModal() {
     </div>
     <div class="section-title">
       <span>Moduli Salvati in Memoria (${totalCount})</span>
-      <span style="font-size:11px; opacity:0.85;">Esporta singolarmente se serve</span>
+      <span style="font-size:11px; opacity:0.85;">Esporta o elimina singolarmente</span>
     </div>
     <div style="max-height:42vh; overflow-y:auto; padding-right:2px;">
       ${listHtml}
@@ -17673,7 +18194,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.14","date":',
+    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.23","date":',
     JSON.stringify(new Date().toISOString())
   ];
   if (includeStudio) {
@@ -17704,6 +18225,105 @@ async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, s
   }
 }
 
+function confirmDeleteLibraryModule(modIdx) {
+  bmHaptic(14);
+  const mod = bmMigrationModulesCache[Number(modIdx)];
+  if (!mod) return;
+  if (bmActiveDownloads.has(mod.id)) {
+    setMigrationStatus("⏳ Download o aggiornamento già in corso per questa traduzione. Attendi il completamento.");
+    return;
+  }
+  const isStudyBible = Boolean(BM_STUDY_BIBLE_REGISTRY[mod.id]);
+  const extraHint = isStudyBible
+    ? "Verranno rimossi i 66 libri, note di studio, documenti e appendici (le immagini condivise restano intatte se hai altre edizioni Studio installate)."
+    : "I tuoi appunti, preferiti, evidenziazioni e segnalibri personali restano al sicuro. Potrai reimportare il modulo in qualsiasi momento.";
+  showBlueDeleteConfirmModal(
+    "Elimina Modulo Offline",
+    `Vuoi eliminare definitivamente <b>${escapeHtml(mod.title)}</b> dal dispositivo?<br><span style="font-size:12.5px; color:var(--text-muted);">${extraHint}</span>`,
+    () => {
+      deleteSingleLibraryModule(mod.id, mod.keys, mod.title);
+    }
+  );
+}
+
+async function deleteSingleLibraryModule(modId, modKeys, modTitle) {
+  await runExclusiveImport(null, async ({ startSid }) => {
+    if (bmActiveDownloads.has(modId)) {
+      setMigrationStatus("⏳ Download o aggiornamento già in corso per questa traduzione. Attendi il completamento.");
+      return;
+    }
+    setMigrationStatus(`⏳ Eliminazione di <b>${escapeHtml(modTitle)}</b> in corso...`);
+    const isBibleId = Boolean(
+      BM_STUDY_BIBLE_REGISTRY[modId]
+      || LOCAL_EPUB_IDS.includes(modId)
+      || modId.startsWith("gb:")
+      || modId.startsWith("epub:")
+      || modId.startsWith("helloao:")
+    );
+    let deletedOk = false;
+    if (isBibleId) {
+      bmActiveDownloads.add(modId);
+      try {
+        await removeOfflineBible(modId);
+        deletedOk = !isBibleReadyOffline(modId);
+        if (deletedOk && state.downloadedBibles.includes(modId) && state.downloadedBibles.length > 1) {
+          state.downloadedBibles = state.downloadedBibles.filter(item => item !== modId);
+          safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
+          await populateSelects();
+        }
+      } finally {
+        bmActiveDownloads.delete(modId);
+      }
+    } else {
+      deletedOk = await idbDeleteBatch(modKeys);
+      if (deletedOk) {
+        if (modId === "bm:insight_it") {
+          insightMemCache = null;
+          insightTitleIndexMap = null;
+          resetInsightLookupCaches();
+          try { localStorage.removeItem("bm_insight_ts"); } catch (_e) {}
+          await invalidateMessianicEnrichmentCache(true);
+        } else if (modId === "bm:si_it") {
+          siMemCache = null;
+          try { localStorage.removeItem("bm_si_ts"); } catch (_e) {}
+          await invalidateMessianicEnrichmentCache(true);
+        } else if (modId === "bm:daily_text") {
+          memoryBibleCache.delete("bm:daily_text");
+        } else if (modId === "bm:maps_bundle") {
+          bpMeta = null;
+          bpPlaceMap = null;
+          bpMaxKeyWords = 1;
+          bpClearHighlights();
+        } else if (modId === "bm:strong_ext") {
+          resetStrongDictToBase();
+        } else if (modId === "bm:xrefs_ext") {
+          resetCrossRefsToBase();
+        } else if (
+          modId.startsWith("bm:nwtsty_docs:")
+          || modId.startsWith("bm:nwtsty_xrefs:")
+          || modId.startsWith("bm:nwtsty_status:")
+          || modId === "bm:nwtsty_media_bundle"
+          || modId.startsWith("bm:nwtsty_media_part:")
+        ) {
+          resetStudyBibleCaches();
+          await recomputeAllStudyBibleStatuses();
+        }
+        clearAllSearchViewCaches();
+      }
+    }
+    if (!deletedOk) {
+      if (isProModalSessionActive(startSid)) {
+        setMigrationStatus(`⚠️ Impossibile eliminare <b>${escapeHtml(modTitle)}</b> (archivio temporaneamente bloccato). Riprova tra un istante.`);
+      }
+      return;
+    }
+    await refreshActiveViewAfterDataChange();
+    if (!isProModalSessionActive(startSid)) return;
+    await openLibraryMigrationModal();
+    setMigrationStatus(`✔ Modulo <b>${escapeHtml(modTitle)}</b> eliminato dal dispositivo.`);
+  }, setMigrationStatus);
+}
+
 async function exportSingleLibraryModule(modIdx) {
   bmHaptic(14);
   const mod = bmMigrationModulesCache[Number(modIdx)];
@@ -17725,7 +18345,7 @@ async function exportFullLibraryBundle() {
     const fileName = `BM_PRO_Migrazione_Completa_${getLocalIsoDateStr()}.json`;
     await buildAndDeliverLibraryBundle(allKeys, true, fileName, "Migrazione Completa Bibbia Multilingue PRO");
   } catch (err) {
-    setMigrationStatus(`❌ File troppo grande per questa WebView (${escapeHtml(err.message || "memoria")}). Usa i pulsanti 📤 Esporta dei singoli moduli qui sotto!`);
+    setMigrationStatus(`❌ File troppo grande per la memoria del browser (${escapeHtml(err.message || "memoria")}). Usa i pulsanti 📤 Esporta dei singoli moduli qui sotto!`);
   }
 }
 
@@ -17740,6 +18360,7 @@ async function refreshActiveViewAfterDataChange() {
       case "maps":    await showMapsView(null, true); break;
       case "saved":   await showSavedView(true); break;
       case "notes":   showNotesView(true); break;
+      case "search":  showSearchView(true); break;
       case "catalog": await showCatalogView(); break;
       default: break;
     }
@@ -17749,6 +18370,7 @@ async function refreshActiveViewAfterDataChange() {
 async function recomputeAllStudyBibleStatuses() {
   try {
     const allKeys = await idbGetAllKeys();
+    const keySet = new Set(allKeys);
     const imgFileSet = new Set(
       allKeys
         .filter(k => k.startsWith(BM_STUDY_IMG_PREFIX))
@@ -17759,23 +18381,61 @@ async function recomputeAllStudyBibleStatuses() {
       const targetId = sk.slice("bm:nwtsty_status:".length);
       const prevStatus = await idbGet(sk);
       if (!prevStatus || typeof prevStatus !== "object") continue;
+      const hasApp = keySet.has(targetId);
       let requiredImgFiles = [];
-      try {
-        const bibleObj = await getOfflineBible(targetId);
-        if (bibleObj && bibleObj.mediaById && typeof bibleObj.mediaById === "object") {
-          const reqSet = new Set();
-          Object.values(bibleObj.mediaById).forEach(m => {
-            if (m && m.file && m.mime && m.mime.startsWith("image/")) reqSet.add(m.file);
-          });
-          requiredImgFiles = [...reqSet];
-        }
-      } catch (e) { console.debug(e); }
+      if (hasApp) {
+        try {
+          const bibleObj = await getOfflineBible(targetId);
+          if (bibleObj && bibleObj.mediaById && typeof bibleObj.mediaById === "object") {
+            const reqSet = new Set();
+            Object.values(bibleObj.mediaById).forEach(m => {
+              if (m && m.file && m.mime && m.mime.startsWith("image/")) reqSet.add(m.file);
+            });
+            requiredImgFiles = [...reqSet];
+          }
+        } catch (e) { console.debug(e); }
+      }
+      let docsCount = 0;
+      if (keySet.has(`bm:nwtsty_docs:${targetId}`)) {
+        try {
+          const docsObj = await idbGet(`bm:nwtsty_docs:${targetId}`);
+          if (docsObj && Array.isArray(docsObj.documents)) docsCount = docsObj.documents.length;
+        } catch (e) { console.debug(e); }
+      }
+      let xrefsCount = 0;
+      if (keySet.has(`bm:nwtsty_xrefs:${targetId}`)) {
+        try {
+          const xrefsObj = await idbGet(`bm:nwtsty_xrefs:${targetId}`);
+          if (xrefsObj && typeof xrefsObj === "object" && !Array.isArray(xrefsObj)) {
+            xrefsCount = Object.keys(xrefsObj).length;
+          }
+        } catch (e) { console.debug(e); }
+      }
       const imgTotal = requiredImgFiles.length || Number(prevStatus.imgTotal) || 744;
       const imgCount = requiredImgFiles.length
         ? requiredImgFiles.filter(fn => imgFileSet.has(fn)).length
         : Math.min(imgTotal, imgFileSet.size);
-      if (imgCount !== prevStatus.imgCount || imgTotal !== prevStatus.imgTotal) {
-        await idbPut(sk, { ...prevStatus, imgCount, imgTotal, updated: Date.now() });
+      const prevParts = Array.isArray(prevStatus.mediaParts) ? prevStatus.mediaParts : [];
+      const mediaParts = imgCount === 0 ? [] : prevParts;
+      const changed = (
+        Boolean(prevStatus.hasApp) !== hasApp
+        || Number(prevStatus.docsCount || 0) !== docsCount
+        || Number(prevStatus.xrefsCount || 0) !== xrefsCount
+        || Number(prevStatus.imgCount || 0) !== imgCount
+        || Number(prevStatus.imgTotal || 0) !== imgTotal
+        || prevParts.length !== mediaParts.length
+      );
+      if (changed) {
+        await idbPut(sk, {
+          ...prevStatus,
+          hasApp,
+          docsCount,
+          xrefsCount,
+          imgCount,
+          imgTotal,
+          mediaParts,
+          updated: Date.now()
+        });
       }
     }
   } catch (e) { console.debug(e); }
@@ -17785,7 +18445,7 @@ async function importLibraryMigrationFiles(event) {
   const inputEl = event.target;
   const files = Array.from((inputEl && inputEl.files) || []);
   if (!files.length) return;
-  await runExclusiveImport(inputEl, async () => {
+  await runExclusiveImport(inputEl, async ({ startSid }) => {
   let importedBlocks = 0;
   let restoredStudio = false;
   const importedBibleIds = [];
@@ -17865,9 +18525,9 @@ async function importLibraryMigrationFiles(event) {
       siMemCache = null;
       bpMeta = null;
       bpPlaceMap = null;
-      bmDynamicCatalogEnriched = false;
-      bmEnrichPromise = null;
-      try { await idbDelete("bm:messianic_enriched_v1"); } catch (e) { console.debug(e); }
+      bpMaxKeyWords = 1;
+      bpClearHighlights();
+      await invalidateMessianicEnrichmentCache(true);
       clearAllSearchViewCaches();
       if (importedBlocks > 0) await recomputeAllStudyBibleStatuses();
       try { await loadExternalExegeticalModules(); } catch (e) { console.debug(e); }
@@ -17877,6 +18537,7 @@ async function importLibraryMigrationFiles(event) {
       await refreshActiveViewAfterDataChange();
     }
   }
+  if (!isProModalSessionActive(startSid)) return;
   if (importError) {
     if (importedBlocks > 0 || restoredStudio) await openLibraryMigrationModal();
     setMigrationStatus(`❌ Errore importazione: ${escapeHtml(importError.message || String(importError))}`);
@@ -18609,7 +19270,6 @@ document.getElementById("splashScreen")?.addEventListener("click", function () {
 });
 // Fallback di sicurezza nel caso la rete o il DB tardino
 setTimeout(dismissSplashScreen, 5200);
-let lastScrollSaveTimer = null;
 
 function handlePortionTextSelection() {
   if (!currentViewContext || currentViewContext.type !== "bible") return;
@@ -18876,8 +19536,8 @@ function openResetMyReadingModal() {
       </div>
     </div>
     <div style="display:flex; gap:10px;" oncontextmenu="event.preventDefault()">
-      <button class="myread-action-btn btn-color-anim" style="--btn-bg:#062356; --btn-glow:rgba(41,182,246,0.6); background:var(--bg-main); flex:1;" oncontextmenu="event.preventDefault()" onclick="closeMyReadModal()">Annulla</button>
-      <button class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(21,101,192,0.7); background:#1565c0; flex:1.3;" oncontextmenu="event.preventDefault()" onclick="confirmResetMyReading()">🗑️ Azzera memoria</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#062356; --btn-glow:rgba(41,182,246,0.6); background:var(--bg-main); flex:1;" oncontextmenu="event.preventDefault()" onclick="closeMyReadModal()">Annulla</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(21,101,192,0.7); background:#1565c0; flex:1.3;" oncontextmenu="event.preventDefault()" onclick="confirmResetMyReading()">🗑️ Azzera memoria</button>
     </div>
   `);
 }
@@ -18914,7 +19574,7 @@ function showBlueConfirmToast(savedBookName, savedCh) {
         <b style="font-size:16.5px; color:var(--text-main);">📖 ${escapeHtml(savedBookName)} ${savedCh}</b>
       </div>
     </div>
-    <button class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(21,101,192,0.7); background:#1565c0;" onclick="closeMyReadModal()">OK</button>
+    <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(21,101,192,0.7); background:#1565c0;" onclick="closeMyReadModal()">OK</button>
   `);
 }
 
@@ -18938,6 +19598,7 @@ function confirmMyReadingSelection() {
 function goToMyPersonalReadingNow() {
   closeMyReadModal();
   const pers = getPersonalReadingState();
+  const savedScroll = Number(safeGetStorage("bm_pers_scroll")) || 0;
   saveCurrentPositionToHistory(pers.bookId, pers.chapter);
   state.bookId = pers.bookId;
   state.chapter = pers.chapter;
@@ -18945,7 +19606,6 @@ function goToMyPersonalReadingNow() {
     if (!ok) return;
     const viewReqId = currentViewReqId;
     const main = document.getElementById("mainContainer");
-    const savedScroll = Number(safeGetStorage("bm_pers_scroll")) || 0;
     if (main && savedScroll > 0) {
       setTimeout(() => {
         if (viewReqId === currentViewReqId && currentViewContext.type === "bible" && state.bookId === pers.bookId && state.chapter === pers.chapter) {
@@ -19068,18 +19728,18 @@ function bmGetBibleOptionStatusBadgeHtml(selectId, optValue) {
     return "";
   }
   if (bmCachedOfflineBibleKeys.has(optValue) || memoryBibleCache.has(optValue)) {
-    return `<span class="bm-opt-status offline" title="Disponibile 100% offline">💾 Offline</span>`;
+    return `<span class="bm-opt-status offline" title="Disponibile 100% offline">✔ Offline</span>`;
   }
   if (!bmCachedOfflineKeysLoaded) {
     return "";
   }
   if (LOCAL_EPUB_IDS.includes(optValue) || optValue.startsWith("epub:")) {
-    return `<span class="bm-opt-status import" title="Archivio locale da importare da ⚙️ ➔ Moduli / Backup">📥 Da importare</span>`;
+    return `<span class="bm-opt-status import" title="Archivio locale da importare da ⚙️ ➔ Moduli / Backup">📂 Da importare</span>`;
   }
   if (navigator.onLine === false) {
     return `<span class="bm-opt-status online-warn" title="Richiede connessione per lettura online o download">📡 Solo Online</span>`;
   }
-  return `<span class="bm-opt-status online" title="Caricata online o scaricabile dal Catalogo">📡 Online</span>`;
+  return `<span class="bm-opt-status online" title="Caricata online o scaricabile dal Catalogo">☁️ Online</span>`;
 }
 
 function closeBmSelectModal() {
@@ -20518,6 +21178,7 @@ function onBmExitChoice(shouldExit, btnEl) {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       pauseStudyMinuteTracker();
+      pauseBmAudioSleepTick();
       if (bmExitConfirmOpen || bmExitingApp) closeBmExitModal(false);
       clearTimeout(bmHapticSuspendTimer);
       bmHapticSuspendTimer = null;
@@ -20528,19 +21189,28 @@ function onBmExitChoice(shouldExit, btnEl) {
       bmExitingApp = false;
       markBmUserActive();
       scheduleStudyMinuteTick();
-      if (bmAudioPlaying) requestAudioWakeLock();
-      if (bmAudioPlaying || bmAudioPaused) updateAudioMiniPlayerUI();
+      const sleepExpired = syncBmAudioSleepOnVisible();
+      if (!sleepExpired) {
+        if (bmAudioPlaying) requestAudioWakeLock();
+        if (bmAudioPlaying || bmAudioPaused) updateAudioMiniPlayerUI();
+      }
       if (bmSwReg && navigator.onLine !== false && (Date.now() - bmLastSwCheckAt) > 21600000) {
         bmLastSwCheckAt = Date.now();
         bmSwReg.update().catch(() => {});
       }
     }
   });
-  window.addEventListener("pagehide", pauseStudyMinuteTracker, { passive: true });
+  window.addEventListener("pagehide", () => {
+    pauseStudyMinuteTracker();
+    pauseBmAudioSleepTick();
+  }, { passive: true });
   window.addEventListener("pageshow", (e) => {
     if (e.persisted && document.visibilityState === "visible") {
       markBmUserActive();
       scheduleStudyMinuteTick();
+      if (!syncBmAudioSleepOnVisible() && (bmAudioPlaying || bmAudioPaused)) {
+        updateAudioMiniPlayerUI();
+      }
     }
   }, { passive: true });
 
@@ -20932,6 +21602,7 @@ async function copyXRayComparisonDossier(btnEl) {
 }
 
 function saveXRayDossierAsNote(btnEl) {
+  if (btnEl && btnEl.disabled) return;
   bmChimeHaptic();
   const d = lastXRayDossier;
   if (!d) return;
@@ -20961,7 +21632,13 @@ function saveXRayDossierAsNote(btnEl) {
   else state.notes.unshift(noteObj);
   safeSaveStorage("bm_notes", JSON.stringify(state.notes));
   recordStudioDataEditedNow();
-  if (btnEl) btnEl.textContent = "✔ Salvato in Appunti!";
+  if (currentViewContext.type === "notes") showNotesView(true);
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "✔ Salvato in Appunti!";
+    btnEl.style.opacity = "0.78";
+    btnEl.style.cursor = "default";
+  }
 }
 
 let bmXRayChapterCache = { key: "", idbKeys: null, entries: new Map() };
@@ -21202,15 +21879,23 @@ document.getElementById("mainContainer")?.addEventListener("scroll", function() 
   markBmUserActive();
   scheduleBmReadProgressUpdate();
   clearTimeout(lastScrollSaveTimer);
+  if (currentViewContext.type !== "bible" || !bmBibleChapterRendered) {
+    lastScrollSaveTimer = null;
+    return;
+  }
+  const scrollViewReqId = currentViewReqId;
+  const scrollBookId = state.bookId;
+  const scrollCh = state.chapter;
   lastScrollSaveTimer = setTimeout(() => {
-    if (currentViewContext.type === "bible") {
-      const scrollPx = String(Math.round(el.scrollTop));
-      safeSaveStorage("bm_last_scroll", scrollPx);
-      safeSaveStorage("bm_last_scroll_ref", `${state.bookId}_${state.chapter}`);
-      if (Number(safeGetStorage("bm_pers_book")) === Number(state.bookId) &&
-          Number(safeGetStorage("bm_pers_ch")) === Number(state.chapter)) {
-        safeSaveStorage("bm_pers_scroll", scrollPx);
-      }
+    lastScrollSaveTimer = null;
+    if (scrollViewReqId !== currentViewReqId || currentViewContext.type !== "bible" || !bmBibleChapterRendered) return;
+    if (Number(state.bookId) !== Number(scrollBookId) || Number(state.chapter) !== Number(scrollCh)) return;
+    const scrollPx = String(Math.round(el.scrollTop));
+    safeSaveStorage("bm_last_scroll", scrollPx);
+    safeSaveStorage("bm_last_scroll_ref", `${scrollBookId}_${scrollCh}`);
+    if (Number(safeGetStorage("bm_pers_book")) === Number(scrollBookId) &&
+        Number(safeGetStorage("bm_pers_ch")) === Number(scrollCh)) {
+      safeSaveStorage("bm_pers_scroll", scrollPx);
     }
   }, 300);
 }, { passive: true });
@@ -21623,153 +22308,171 @@ function getFirstVerseNumFromSpec(vSpec) {
 // Auto-Arricchimento che conserva SEMPRE il testo INTEGRALE (fullDesc) oltre all'anteprima breve (desc)
 const BM_MESSIANIC_CACHE_KEY = "bm:messianic_enriched_v1";
 const BM_MESSIANIC_SCHEMA_VER = 2;
+let bmEnrichGen = 0;
+async function invalidateMessianicEnrichmentCache(deleteFromIdb = true) {
+  bmEnrichGen++;
+  bmDynamicCatalogEnriched = false;
+  bmEnrichPromise = null;
+  bmProphecyList = CORE_MESSIANIC_PROPHECIES.map(p => ({ ...p, isCurated: true }));
+  if (deleteFromIdb) {
+    try { await idbDelete(BM_MESSIANIC_CACHE_KEY); } catch (e) { console.debug(e); }
+  }
+}
 async function enrichMessianicPropheciesFromOfflineDB() {
   if (bmDynamicCatalogEnriched) return bmProphecyList;
   if (bmEnrichPromise) return bmEnrichPromise;
-  bmEnrichPromise = (async () => {
+  const gen = bmEnrichGen;
+  const task = (async () => {
     try {
-      const cached = await idbGet(BM_MESSIANIC_CACHE_KEY);
-      const curItTs = Number(insightMemCache?.updated) || Number(safeGetStorage("bm_insight_ts")) || 0;
-      const curSiTs = Number(siMemCache?.updated) || Number(safeGetStorage("bm_si_ts")) || 0;
-      if (
-        cached &&
-        cached.schemaVer === BM_MESSIANIC_SCHEMA_VER &&
-        cached.coreLen === CORE_MESSIANIC_PROPHECIES.length &&
-        Number(cached.itUpdated || 0) === curItTs &&
-        Number(cached.siUpdated || 0) === curSiTs &&
-        Array.isArray(cached.list) &&
-        cached.list.length >= CORE_MESSIANIC_PROPHECIES.length
-      ) {
-        bmProphecyList = cached.list;
-        bmDynamicCatalogEnriched = true;
-        return bmProphecyList;
-      }
-    } catch (e) { console.debug(e); }
-    const builtList = CORE_MESSIANIC_PROPHECIES.map(p => ({ ...p, isCurated: true }));
-    const seenKeys = new Set(builtList.map(p => `${p.b}_${p.c}_${getFirstVerseNumFromSpec(p.v)}`));
+      try {
+        const cached = await idbGet(BM_MESSIANIC_CACHE_KEY);
+        if (gen !== bmEnrichGen) return bmProphecyList;
+        const curItTs = Number(insightMemCache?.updated) || Number(safeGetStorage("bm_insight_ts")) || 0;
+        const curSiTs = Number(siMemCache?.updated) || Number(safeGetStorage("bm_si_ts")) || 0;
+        if (
+          cached &&
+          cached.schemaVer === BM_MESSIANIC_SCHEMA_VER &&
+          cached.coreLen === CORE_MESSIANIC_PROPHECIES.length &&
+          Number(cached.itUpdated || 0) === curItTs &&
+          Number(cached.siUpdated || 0) === curSiTs &&
+          Array.isArray(cached.list) &&
+          cached.list.length >= CORE_MESSIANIC_PROPHECIES.length
+        ) {
+          bmProphecyList = cached.list;
+          bmDynamicCatalogEnriched = true;
+          return bmProphecyList;
+        }
+      } catch (e) { console.debug(e); }
 
-  const addDiscoveredProphecy = (bId, chNum, vSpec, fullParagraphText, ntArr = [], catStr = "Profezia", sourceMeta = null) => {
-    const firstV = getFirstVerseNumFromSpec(vSpec);
-    if (!isValidMessianicOtCoordinate(bId, chNum, firstV)) return;
-    const key = `${bId}_${chNum}_${firstV}`;
-    if (seenKeys.has(key)) return;
-    seenKeys.add(key);
+      if (gen !== bmEnrichGen) return bmProphecyList;
+      const builtList = CORE_MESSIANIC_PROPHECIES.map(p => ({ ...p, isCurated: true }));
+      const seenKeys = new Set(builtList.map(p => `${p.b}_${p.c}_${getFirstVerseNumFromSpec(p.v)}`));
 
-    const cleanFull = String(fullParagraphText || "")
-      .replace(/\[[a-z]{1,2}\]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    const isLong = cleanFull.length > 165;
-    const shortPreview = isLong ? (cleanFull.slice(0, 160).trim() + "…") : cleanFull;
+      const addDiscoveredProphecy = (bId, chNum, vSpec, fullParagraphText, ntArr = [], catStr = "Profezia", sourceMeta = null) => {
+        const firstV = getFirstVerseNumFromSpec(vSpec);
+        if (!isValidMessianicOtCoordinate(bId, chNum, firstV)) return;
+        const key = `${bId}_${chNum}_${firstV}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
 
-    builtList.push({
-      b: Number(bId),
-      c: Number(chNum),
-      v: String(vSpec || firstV),
-      cat: catStr,
-      desc: shortPreview || "Profezia messianica e relativo adempimento scritturale.",
-      fullDesc: cleanFull || shortPreview,
-      isTruncated: isLong,
-      isCurated: false,
-      sourceMeta: sourceMeta,
-      nt: ntArr,
-      ntCited: ntArr.length > 0
-    });
-  };
+        const cleanFull = String(fullParagraphText || "")
+          .replace(/\[[a-z]{1,2}\]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const isLong = cleanFull.length > 165;
+        const shortPreview = isLong ? (cleanFull.slice(0, 160).trim() + "…") : cleanFull;
 
-  try {
-    // 1. Perspicacia (voci Messia, Gesù Cristo, Profezia, Seme, Cristo, Unto)
-    const ins = await getInsightData();
-    if (ins && Array.isArray(ins.entries)) {
-      ins.entries.forEach((art, artIdx) => {
-        if (!/^(?:MESSIA|GES[ÙU]\s+CRISTO|PROFEZIA|SEME|CRISTO|UNTO)\b/i.test(art.title || "")) return;
-        const lines = String(art.body || "").split(/\n+/);
-        lines.forEach(line => {
-          if (line.length < 15 || !/\d+:\d+/.test(line)) return;
-          const refs = bpCitedRefs(line, null, "it");
-          if (refs.length >= 2) {
-            const parsedRefs = refs.map(r => ({ raw: r, t: parseRefStringToTarget(r, false, "it") })).filter(x => x.t);
-            const otRefs = parsedRefs.filter(x => isValidMessianicOtCoordinate(x.t.bookId, x.t.chapter, getFirstVerseNumFromSpec(x.t.vSpec)));
-            const ntRefs = parsedRefs.filter(x => x.t.bookId >= 40 && x.t.bookId <= 66).map(x => `${x.t.book.name} ${x.t.chapter}${x.t.vSpec ? ":" + x.t.vSpec : ""}`);
-            if (otRefs.length > 0 && otRefs.length <= 4 && ntRefs.length > 0) {
-              otRefs.forEach(ot => {
-                addDiscoveredProphecy(
-                  ot.t.bookId,
-                  ot.t.chapter,
-                  ot.t.vSpec || "1",
-                  line,
-                  ntRefs.slice(0, 6),
-                  "Adempimento",
-                  { type: "insight", idx: artIdx, label: `📚 Perspicacia: ${art.title}` }
-                );
-              });
-            }
-          }
+        builtList.push({
+          b: Number(bId),
+          c: Number(chNum),
+          v: String(vSpec || firstV),
+          cat: catStr,
+          desc: shortPreview || "Profezia messianica e relativo adempimento scritturale.",
+          fullDesc: cleanFull || shortPreview,
+          isTruncated: isLong,
+          isCurated: false,
+          sourceMeta: sourceMeta,
+          nt: ntArr,
+          ntCited: ntArr.length > 0
         });
-      });
-    }
+      };
 
-
-    // 2. Tutta la Scrittura (si_I) — conserva l'intero paragrafo + coordinate per aprire il capitolo SI
-    const si = await getSiData();
-    if (si && Array.isArray(si.books)) {
-      si.books.forEach((bObj, bi) => {
-        const bNum = Number(bObj.bookNumber);
-        if (bNum < 1 || bNum > 39) return;
-        (bObj.chapters || []).forEach((chObj, ci) => {
-          const paras = String(chObj.content || "").split(/\n{2,}/);
-          paras.forEach(p => {
-            if (!/\d+:\d+/.test(p)) return;
-            if (!/(?:\b(?:messia\w*|ademp\w*|profetizz\w*|profezi\w*|prefigur\w*)\b)/i.test(p) || !/(?:\b(?:ges[ùu]|cristo|messia\w*)\b)/i.test(p)) return;
-            const refs = bpCitedRefs(p, null, "it");
-            const parsedRefs = refs.map(r => ({ raw: r, t: parseRefStringToTarget(r, false, "it") })).filter(x => x.t);
-            const otRefs = parsedRefs.filter(x => isValidMessianicOtCoordinate(x.t.bookId, x.t.chapter, getFirstVerseNumFromSpec(x.t.vSpec)));
-            const ntRefs = parsedRefs.filter(x => x.t.bookId >= 40 && x.t.bookId <= 66).map(x => `${x.t.book.name} ${x.t.chapter}${x.t.vSpec ? ":" + x.t.vSpec : ""}`);
-            if (otRefs.length > 0 && otRefs.length <= 4 && ntRefs.length > 0) {
-              otRefs.forEach(ot => {
-                addDiscoveredProphecy(
-                  ot.t.bookId,
-                  ot.t.chapter,
-                  ot.t.vSpec || "1",
-                  p,
-                  ntRefs.slice(0, 6),
-                  "Scritture",
-                  { type: "si", bi, ci, label: `📘 Tutta la Scrittura: ${getBook(bNum).name}` }
-                );
-              });
+      // 1. Perspicacia (voci Messia, Gesù Cristo, Profezia, Seme, Cristo, Unto)
+      const ins = await getInsightData();
+      if (gen !== bmEnrichGen) return bmProphecyList;
+      if (ins && Array.isArray(ins.entries)) {
+        ins.entries.forEach((art, artIdx) => {
+          if (!/^(?:MESSIA|GES[ÙU]\s+CRISTO|PROFEZIA|SEME|CRISTO|UNTO)\b/i.test(art.title || "")) return;
+          const lines = String(art.body || "").split(/\n+/);
+          lines.forEach(line => {
+            if (line.length < 15 || !/\d+:\d+/.test(line)) return;
+            const refs = bpCitedRefs(line, null, "it");
+            if (refs.length >= 2) {
+              const parsedRefs = refs.map(r => ({ raw: r, t: parseRefStringToTarget(r, false, "it") })).filter(x => x.t);
+              const otRefs = parsedRefs.filter(x => isValidMessianicOtCoordinate(x.t.bookId, x.t.chapter, getFirstVerseNumFromSpec(x.t.vSpec)));
+              const ntRefs = parsedRefs.filter(x => x.t.bookId >= 40 && x.t.bookId <= 66).map(x => `${x.t.book.name} ${x.t.chapter}${x.t.vSpec ? ":" + x.t.vSpec : ""}`);
+              if (otRefs.length > 0 && otRefs.length <= 4 && ntRefs.length > 0) {
+                otRefs.forEach(ot => {
+                  addDiscoveredProphecy(
+                    ot.t.bookId,
+                    ot.t.chapter,
+                    ot.t.vSpec || "1",
+                    line,
+                    ntRefs.slice(0, 6),
+                    "Adempimento",
+                    { type: "insight", idx: artIdx, label: `📚 Perspicacia: ${art.title}` }
+                  );
+                });
+              }
             }
           });
         });
-      });
-    }
+      }
 
-    builtList.sort((a, b) => {
-      if (a.b !== b.b) return a.b - b.b;
-      if (a.c !== b.c) return a.c - b.c;
-      return getFirstVerseNumFromSpec(a.v) - getFirstVerseNumFromSpec(b.v);
-    });
-    const itUpdated = Number(ins?.updated) || 0;
-    const siUpdated = Number(si?.updated) || 0;
-    safeSaveStorage("bm_insight_ts", String(itUpdated));
-    safeSaveStorage("bm_si_ts", String(siUpdated));
-    bmProphecyList = builtList;
-    bmDynamicCatalogEnriched = true;
-    idbPut(BM_MESSIANIC_CACHE_KEY, {
-      schemaVer: BM_MESSIANIC_SCHEMA_VER,
-      coreLen: CORE_MESSIANIC_PROPHECIES.length,
-      itUpdated,
-      siUpdated,
-      updated: Date.now(),
-      list: builtList
-    }).catch(() => {});
-    return bmProphecyList;
-  } catch (e) {
-    bmEnrichPromise = null;
-    console.debug(e);
-    return bmProphecyList;
-  }
+      // 2. Tutta la Scrittura (si_I) — conserva l'intero paragrafo + coordinate per aprire il capitolo SI
+      const si = await getSiData();
+      if (gen !== bmEnrichGen) return bmProphecyList;
+      if (si && Array.isArray(si.books)) {
+        si.books.forEach((bObj, bi) => {
+          const bNum = Number(bObj.bookNumber);
+          if (bNum < 1 || bNum > 39) return;
+          (bObj.chapters || []).forEach((chObj, ci) => {
+            const paras = String(chObj.content || "").split(/\n{2,}/);
+            paras.forEach(p => {
+              if (!/\d+:\d+/.test(p)) return;
+              if (!/(?:\b(?:messia\w*|ademp\w*|profetizz\w*|profezi\w*|prefigur\w*)\b)/i.test(p) || !/(?:\b(?:ges[ùu]|cristo|messia\w*)\b)/i.test(p)) return;
+              const refs = bpCitedRefs(p, null, "it");
+              const parsedRefs = refs.map(r => ({ raw: r, t: parseRefStringToTarget(r, false, "it") })).filter(x => x.t);
+              const otRefs = parsedRefs.filter(x => isValidMessianicOtCoordinate(x.t.bookId, x.t.chapter, getFirstVerseNumFromSpec(x.t.vSpec)));
+              const ntRefs = parsedRefs.filter(x => x.t.bookId >= 40 && x.t.bookId <= 66).map(x => `${x.t.book.name} ${x.t.chapter}${x.t.vSpec ? ":" + x.t.vSpec : ""}`);
+              if (otRefs.length > 0 && otRefs.length <= 4 && ntRefs.length > 0) {
+                otRefs.forEach(ot => {
+                  addDiscoveredProphecy(
+                    ot.t.bookId,
+                    ot.t.chapter,
+                    ot.t.vSpec || "1",
+                    p,
+                    ntRefs.slice(0, 6),
+                    "Scritture",
+                    { type: "si", bi, ci, label: `📘 Tutta la Scrittura: ${getBook(bNum).name}` }
+                  );
+                });
+              }
+            });
+          });
+        });
+      }
+
+      builtList.sort((a, b) => {
+        if (a.b !== b.b) return a.b - b.b;
+        if (a.c !== b.c) return a.c - b.c;
+        return getFirstVerseNumFromSpec(a.v) - getFirstVerseNumFromSpec(b.v);
+      });
+      if (gen !== bmEnrichGen) return bmProphecyList;
+      const itUpdated = Number(ins?.updated) || 0;
+      const siUpdated = Number(si?.updated) || 0;
+      safeSaveStorage("bm_insight_ts", String(itUpdated));
+      safeSaveStorage("bm_si_ts", String(siUpdated));
+      bmProphecyList = builtList;
+      bmDynamicCatalogEnriched = true;
+      idbPut(BM_MESSIANIC_CACHE_KEY, {
+        schemaVer: BM_MESSIANIC_SCHEMA_VER,
+        coreLen: CORE_MESSIANIC_PROPHECIES.length,
+        itUpdated,
+        siUpdated,
+        updated: Date.now(),
+        list: builtList
+      }).catch(() => {});
+      return bmProphecyList;
+    } catch (e) {
+      console.debug(e);
+      return bmProphecyList;
+    } finally {
+      if (bmEnrichPromise === task) bmEnrichPromise = null;
+    }
   })();
-  return bmEnrichPromise;
+  bmEnrichPromise = task;
+  return task;
 }
 
 function recordDailyStartingProphecyIfNeeded(prophecyIdx) {
@@ -22663,6 +23366,7 @@ async function copyChapterDossierText(btnEl) {
 }
 
 function saveChapterDossierAsNote(btnEl) {
+  if (btnEl && btnEl.disabled) return;
   bmChimeHaptic();
   const d = lastChapterDossier;
   if (!d) return;
@@ -22684,7 +23388,13 @@ function saveChapterDossierAsNote(btnEl) {
   else state.notes.unshift(noteObj);
   safeSaveStorage("bm_notes", JSON.stringify(state.notes));
   recordStudioDataEditedNow();
-  if (btnEl) btnEl.textContent = "✔ Salvato in Appunti!";
+  if (currentViewContext.type === "notes") showNotesView(true);
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "✔ Salvato in Appunti!";
+    btnEl.style.opacity = "0.78";
+    btnEl.style.cursor = "default";
+  }
 }
 // ============================================================================
 // 🎓 MODULO BIBBIA PER LO STUDIO (nwtsty — Importatore Multi-ZIP/JSON,
@@ -23461,7 +24171,7 @@ async function importStudyBibleArchive(event, targetId = "gb:nwtsty") {
 
     resetStudyBibleCaches();
     clearAllSearchViewCaches();
-    try { await idbDelete("bm:messianic_enriched_v1"); } catch (e) { console.debug(e); }
+    await invalidateMessianicEnrichmentCache(true);
     await populateSelects();
     await refreshActiveViewAfterDataChange();
 
@@ -23982,6 +24692,7 @@ async function showStudyDocsView(selectedDocId = null, fromBack = false, forcedB
         <button type="button" class="nav-btn" style="width:100%;" onclick="openBibleTabFromMenu()">📖 Torna alla Bibbia</button>
       </div>`;
     syncBmPaperMode(true);
+    main.scrollTop = 0;
     return;
   }
 
@@ -24662,11 +25373,11 @@ async function handleLaunchMode(launchMode, isHotLaunch = false) {
   if (mode === "myread") {
     if (hasSavedPersonalReading()) {
       const pers = getPersonalReadingState();
+      const savedScroll = Number(safeGetStorage("bm_pers_scroll")) || 0;
       state.bookId = pers.bookId;
       state.chapter = pers.chapter;
       const ok = await loadChapterView();
       if (!ok) return;
-      const savedScroll = Number(safeGetStorage("bm_pers_scroll")) || 0;
       const mainEl = document.getElementById("mainContainer");
       if (mainEl && savedScroll > 20) mainEl.scrollTop = savedScroll;
     } else {
