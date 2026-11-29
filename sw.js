@@ -1,5 +1,5 @@
-// Service Worker — Bibbia Multilingue PRO (v18.0.28 — App Shell 100% Atomica Whitelist, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
-const BM_SW_VERSION = "bm-pro-shell-v18-0-28";
+// Service Worker — Bibbia Multilingue PRO (v19.0.0 — App Shell 100% Atomica Whitelist, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
+const BM_SW_VERSION = "bm-pro-shell-v19-0-0";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_CRITICAL_SHELL = [
