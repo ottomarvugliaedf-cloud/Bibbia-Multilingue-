@@ -10474,7 +10474,7 @@ function confirmDeleteCatalogBible(id) {
   if (!isLocalEpub && state.downloadedBibles.length <= 1) {
     showBlueInfoModal(
       "⚠️ Attenzione",
-      "Devi mantenere almeno una traduzione attiva nei menu.<br><span style="font-size:12.5px; color:var(--text-muted);">Usa <b>☁️ Torna Solo Online</b> per svuotare il dispositivo mantenendola nei menu.</span>"
+      `Devi mantenere almeno una traduzione attiva nei menu.<br><span style="font-size:12.5px; color:var(--text-muted);">Usa <b>☁️ Torna Solo Online</b> per svuotare il dispositivo mantenendola nei menu.</span>`
     );
     return;
   }
@@ -17689,7 +17689,7 @@ function scrollRpToToday(smooth = false) {
 function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
-    version: "PRO_v18.0.23",
+    version: "PRO_v18.0.24",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -18194,7 +18194,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.23","date":',
+    '{"app":"BibbiaMultilingue_PRO","bmLibraryBundle":true,"version":"PRO_v18.0.24","date":',
     JSON.stringify(new Date().toISOString())
   ];
   if (includeStudio) {
