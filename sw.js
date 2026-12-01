@@ -1,7 +1,8 @@
-// Service Worker — Bibbia Multilingue PRO (v19.0.0 — App Shell 100% Atomica Whitelist, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
-const BM_SW_VERSION = "bm-pro-shell-v19-0-0";
+// Service Worker — Bibbia Multilingue PRO (v19.0.3 — App Shell 100% Atomica Whitelist, Timeout API Adattivo 3.2s su Cache, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
+const BM_SW_VERSION = "bm-pro-shell-v19-0-3";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
+const BM_API_NET_TIMEOUT_MS = 3200;
 const BM_CRITICAL_SHELL = [
   "./index.html",
   "./jszip.min.js",
@@ -57,6 +58,13 @@ function isBulkGetBibleJson(url) {
   return isExactOrSubHost(url.hostname, "api.getbible.net")
     && /^\/v2\/[^/]+\.json$/i.test(url.pathname)
     && !/^\/v2\/translations\.json$/i.test(url.pathname);
+}
+
+function fetchWithSwTimeout(req, ms = BM_API_NET_TIMEOUT_MS) {
+  if (typeof AbortController === "undefined") return fetch(req);
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(tid));
 }
 
 function safeCachePut(cache, key, res) {
@@ -156,6 +164,7 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+  if (req.cache === "only-if-cached" && req.mode !== "same-origin") return;
   const url = new URL(req.url);
 
   if (!url.protocol.startsWith("http")) return;
@@ -167,19 +176,20 @@ self.addEventListener("fetch", (event) => {
     let bgWork = Promise.resolve();
     const resPromise = (async () => {
       const cache = await caches.open(BM_API_CACHE);
+      const cached = await cache.match(req);
       try {
-        const net = await fetch(req);
+        const net = cached
+          ? await fetchWithSwTimeout(req, BM_API_NET_TIMEOUT_MS)
+          : await fetch(req);
         if (net && net.ok && !net.redirected) {
           bgWork = safeCachePut(cache, req, net.clone()).then(() => pruneApiCache(cache));
           return net;
         }
-        if (net && (net.status >= 500 || net.status === 408 || net.status === 429)) {
-          const cached = await cache.match(req);
-          if (cached) return cached;
+        if (net && cached && (net.status >= 500 || net.status === 408 || net.status === 429)) {
+          return cached;
         }
         return net;
       } catch (_e) {
-        const cached = await cache.match(req);
         if (cached) return cached;
         throw _e;
       }
