@@ -4749,8 +4749,91 @@ body.oled-mode .pub-ref-badge {
     color: #ffd54f;
     margin-bottom: 3px;
   }
+  .bm-morph-src-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: rgba(105, 240, 174, 0.14);
+    border: 1px solid rgba(105, 240, 174, 0.55);
+    color: #69f0ae;
+  }
+  .bm-il-list {
+    max-height: 52vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+  }
+  .bm-morph-nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .bm-morph-nav-pos {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+  .bm-il-row {
+    background: rgba(6, 35, 86, 0.72);
+    border: 1px solid rgba(41, 182, 246, 0.36);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+  }
+  .bm-il-row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bm-il-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bm-il-word {
+    font-family: Georgia, "Times New Roman", "SBL Greek", "SBL Hebrew", serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .bm-il-translit {
+    font-size: 12px;
+    font-style: italic;
+    color: #84ffff;
+    font-weight: 700;
+  }
+  .bm-il-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .bm-il-gloss {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ffd54f;
+    margin-top: 2px;
+  }
+  .bm-syn-lxx-row {
+    margin-top: 4px;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
   body.oled-mode .bm-morph-hero,
-  body.oled-mode .bm-morph-card {
+  body.oled-mode .bm-morph-card,
+  body.oled-mode .bm-il-row {
     background: #0a0a0a;
     border-color: rgba(56, 189, 248, 0.45);
   }
@@ -4828,6 +4911,11 @@ body.oled-mode .pub-ref-badge {
     .jw-btn:active .jw-circle svg {
       fill: #041a42;
     }
+    .bm-il-row:active {
+      border-color: #00e5ff;
+      background: rgba(13, 71, 161, 0.85);
+      transform: scale(0.985);
+    }
     body.bm-lp-suppress-select {
       -webkit-user-select: none;
       user-select: none;
@@ -4902,7 +4990,8 @@ body.oled-mode .pub-ref-badge {
       .bm-biblical-scroll.bm-scroll-animating .bm-scroll-roller,
       .bm-biblical-scroll.bm-scroll-animating .bm-scroll-cylinder,
       .bm-lex-tile,
-      .bm-morph-word {
+      .bm-morph-word,
+      .bm-il-row {
         transition: none;
       }
     }
@@ -7220,7 +7309,7 @@ function resetCrossRefsToBase() {
   );
 }
 function normalizeForSearch(str) {
-  return String(str || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[‘’ʼ]/g, "'");
+  return String(str || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ς/g, "σ").replace(/[‘’ʼ]/g, "'");
 }
 let bmStrongNormMap = null;
 function rebuildStrongNormMap() {
@@ -7296,6 +7385,7 @@ async function loadExternalExegeticalModules() {
         PRO_CROSS_REFS[k] = [...new Set([...safeXrefs[k], ...base])];
       });
     }
+    resetExternalMorphCache();
   } catch (e) { console.debug(e); }
 }
 async function importStrongExtJson(event) {
@@ -8524,7 +8614,7 @@ function isItalianBible(transId) {
 function isGreekBible(transId) {
   if (!transId) return false;
   const id = String(transId).toLowerCase();
-  if (id === "gb:wh" || id === "gb:tr" || id === "gb:tischendorf" || id === "gb:byz" || id === "gb:lxx" || id.includes("greek") || id.includes("textus")) return true;
+  if (id === "gb:westcott" || id === "gb:textusreceptus" || id === "gb:tischendorf" || id === "gb:byzantine" || id === "gb:lxx" || id.includes("greek") || id.includes("textus")) return true;
   const meta = bmGlobalCatalogMap.get(transId);
   return Boolean(meta && /greek/i.test(String(meta.lang || "")));
 }
@@ -8769,14 +8859,14 @@ function stripTagsToPlainText(htmlStr) {
   if (!htmlStr) return "";
   return String(htmlStr).replace(/<[^>]*>?/gm, "").replace(/\s+/g, " ").trim();
 }
-function formatInlineStrongs(rawText, verseNum, transId = state.trans1, bookId = state.bookId) {
+function formatInlineStrongs(rawText, verseNum, transId = state.trans1, bookId = state.bookId, chapter = state.chapter) {
   const safe = escapeHtml(stripTagsToPlainText(rawText));
   const withBadges = safe.replace(/\b([HG]\d{1,4})\b/g, function(code) {
     return `<span class="tag-badge" onclick="event.stopPropagation(); openDirectStrongCode('${code}', ${verseNum})">${code}</span>`;
   });
   const withNames = applyNameLinks(withBadges, verseNum, transId, bookId);
   const withUnits = applyBiblicalUnitsLinks(withNames, verseNum, transId, bookId);
-  return applyOriginalMorphLinks(withUnits, verseNum, transId);
+  return applyOriginalMorphLinks(withUnits, verseNum, transId, bookId, chapter);
 }
 
 // ===== Nomi cliccabili sulle Bibbie italiane (rilevate via isItalianBible) =====
@@ -9329,6 +9419,10 @@ async function openNameLinkTarget(idx, kind, verseNum, bookNum) {
 }
 async function setNameLinksSetting(on) {
   setBmSettingProp("nameLinks", on, true);
+  if (currentViewContext.type === "synopsis") {
+    await renderSynopsisView();
+    return;
+  }
   if (currentViewContext.type !== "bible") return;
   const main = document.getElementById("mainContainer");
   const top = main ? main.scrollTop : 0;
@@ -9354,12 +9448,12 @@ const BM_BIBLICAL_UNITS = [
   // ─── CAPACITÀ: ARIDI & LIQUIDI (base: litri) ───
   { id: "log", cat: "volume", name: "Log", orig: "log (לֹג)", unitKind: "l", factor: 0.31, forms: ["log"], requireQty: true, eq: "1/12 di hin · 1/72 di bat", desc: "La più piccola misura ebraica per liquidi, usata per l'olio delle offerte (Lev 14:10)." },
   { id: "cab", cat: "volume", name: "Cab", orig: "qab (קַב)", unitKind: "l", factor: 1.22, forms: ["cab"], requireQty: true, eq: "4 log · 1/18 di efa", desc: "Misura per aridi (2Re 6:25)." },
-  { id: "omer", cat: "volume", name: "Omer (decimo di efa)", orig: "ʽòmer (עֹמֶר)", unitKind: "l", factor: 2.2, altFactor: 220, altLabel: "homer / cor (10 efa)", forms: ["omer", "homer"], requireQty: false, eq: "1/10 di efa (2,2 l, razione quotidiana di manna); in alcuni passi «homer/cor» = 10 efa (220 l)", desc: "Misura giornaliera della manna nel deserto (Eso 16:16, 36); l'omofono homer/cor equivale invece a 220 litri (Lev 27:16; Ez 45:11)." },
+  { id: "omer", cat: "volume", name: "Omer (decimo di efa)", orig: "ʽòmer (עֹמֶר)", unitKind: "l", factor: 2.2, forms: ["omer"], requireQty: false, eq: "1/10 di efa · 2,2 litri (razione quotidiana di manna)", desc: "Misura giornaliera della manna nel deserto (Eso 16:16, 36); distinto dall'homer/cor che equivale a 220 litri." },
   { id: "hin", cat: "volume", name: "Hin", orig: "hin (הִין)", unitKind: "l", factor: 3.67, forms: ["hin"], requireQty: false, eq: "12 log · 1/6 di bat", desc: "Misura per liquidi (vino, olio, acqua) nelle offerte del tempio (Eso 29:40; Ez 4:11)." },
   { id: "sea", cat: "volume", name: "Sea", orig: "seʽàh (סְאָה) / sàton", unitKind: "l", factor: 7.33, forms: ["sea"], requireQty: true, eq: "1/3 di efa · 6 cab", desc: "Misura domestica per farina e cereali (Gen 18:6; 2Re 7:1; Mt 13:33)." },
   { id: "efa", cat: "volume", name: "Efa", orig: "efàh (אֵיפָה)", unitKind: "l", factor: 22, forms: ["efa"], requireQty: false, eq: "3 sea · 10 omer · 1/10 di cor", desc: "Misura standard per aridi (grano, orzo, farina), pari in volume al bat liquido (Ru 2:17; Ez 45:11)." },
   { id: "bat", cat: "volume", name: "Bat", orig: "bat (בַּת)", unitKind: "l", factor: 22, forms: ["bat"], requireQty: true, eq: "6 hin · 1/10 di cor (pari a 1 efa)", desc: "Misura standard per liquidi come olio e vino (1Re 7:26; Lu 16:6)." },
-  { id: "cor", cat: "volume", name: "Cor", orig: "kor (כֹּר) / kòros", unitKind: "l", factor: 220, forms: ["cor"], requireQty: true, eq: "10 efa · 10 bat · 30 sea", desc: "Grande misura per aridi e liquidi (1Re 4:22; Lu 16:7)." },
+  { id: "cor", cat: "volume", name: "Cor (homer)", orig: "kor (כֹּר) / ḥōmer (חֹמֶר) / kòros", unitKind: "l", factor: 220, forms: ["cor", "homer"], requireQty: true, eq: "10 efa · 10 bat · 30 sea · 100 omer (220 litri)", desc: "Grande misura per aridi e liquidi, equivalente all'homer ebraico (Lev 27:16; 1Re 4:22; Ez 45:11; Os 3:2; Lu 16:7)." },
 
   // ─── PESI & MONETE (base: grammi o giornate di paga) ───
   { id: "ghera", cat: "weight", name: "Ghera", orig: "geràh (גֵּרָה)", unitKind: "g", factor: 0.57, forms: ["ghera"], requireQty: false, eq: "1/20 di siclo", desc: "La più piccola unità di peso ebraica (Eso 30:13; Ez 45:12)." },
@@ -9373,7 +9467,7 @@ const BM_BIBLICAL_UNITS = [
   { id: "lepton", cat: "weight", name: "Leptòn (spicciolo)", orig: "leptòn (λεπτόν)", unitKind: "money", factor: 0.03, wages: 1 / 128, forms: ["lepton", "leptòn", "lepta", "spicciolo", "spiccioli"], requireQty: false, eq: "1/2 quadrante · 1/128 di denaro (rame/bronzo)", desc: "La più piccola monetina ebraica in circolazione: due spiccioli furono l'offerta della vedova povera (Mr 12:42; Lu 21:2)." },
   { id: "quadrante", cat: "weight", name: "Quadrante", orig: "kodràntēs (κοδράντης)", unitKind: "money", factor: 0.06, wages: 1 / 64, forms: ["quadrante", "quadranti"], requireQty: false, eq: "2 leptà · 1/64 di denaro (rame romano)", desc: "Piccola moneta romana di rame (Mt 5:26; Mr 12:42)." },
   { id: "assarione", cat: "weight", name: "Assarione (asse)", orig: "assàrion (ἀσσάριον)", unitKind: "money", factor: 0.24, wages: 1 / 16, forms: ["assarione", "assarioni", "asse", "assi"], requireQty: true, eq: "4 quadranti · 1/16 di denaro (~45 min di lavoro)", desc: "Moneta di rame con cui si compravano due passeri (Mt 10:29; Lu 12:6)." },
-  { id: "denaro", cat: "weight", name: "Denaro romano", orig: "dēnàrion (δηνάριον)", unitKind: "money", factor: 3.85, wages: 1, forms: ["denaro", "denari"], requireQty: false, eq: "3,85 g d'argento · 1 giornata di paga di un bracciante", desc: "Moneta d'argento romana recante l'effigie di Cesare (Mt 20:2; Mt 22:19; Lu 10:35)." },
+  { id: "denaro", cat: "weight", name: "Denaro romano", orig: "dēnàrion (δηνάριον)", unitKind: "money", factor: 3.85, wages: 1, forms: ["denaro", "denari"], requireQty: true, eq: "3,85 g d'argento · 1 giornata di paga di un bracciante", desc: "Moneta d'argento romana recante l'effigie di Cesare (Mt 20:2; Mt 22:19; Lu 10:35)." },
   { id: "dracma", cat: "weight", name: "Dracma greca", orig: "drachmē (δραχμή)", unitKind: "money", factor: 3.4, wages: 1, forms: ["dracma", "dracme"], requireQty: false, eq: "3,4 g d'argento · ~1 giornata di paga", desc: "Moneta greca d'argento equivalente circa al denaro romano (Lu 15:8)." },
   { id: "didracma", cat: "weight", name: "Didracma", orig: "dìdrachmon (δίδραχμον)", unitKind: "money", factor: 6.8, wages: 2, forms: ["didracma", "didracme", "due dracme"], requireQty: false, eq: "2 dracme · ~6,8 g d'argento · 2 giorni di paga", desc: "Tassa annuale del tempio richiesta a ogni ebreo adulto (Mt 17:24)." },
   { id: "statere", cat: "weight", name: "Statère (tetradramma)", orig: "statēr (στατήρ)", unitKind: "money", factor: 13.6, wages: 4, forms: ["statere", "statère", "stateri", "tetradramma"], requireQty: false, eq: "4 dracme · ~13,6 g d'argento · 4 giorni di paga", desc: "Moneta trovata nella bocca del pesce per pagare la tassa di Gesù e Pietro (Mt 17:27)." },
@@ -9406,12 +9500,12 @@ const BM_BIBLICAL_UNITS_BY_ID = new Map(BM_BIBLICAL_UNITS.map(u => [u.id, u]));
 let bmUnitsMatcherCache = null;
 
 function parseItalianBibleQuantity(rawQtyStr) {
-  const s = normalizeForSearch(String(rawQtyStr || "")).replace(/\s+/g, " ").trim();
+  const s = normalizeForSearch(String(rawQtyStr || "")).replace(/['‘’ʼ]+$/g, "").replace(/\s+/g, " ").trim();
   if (!s) return 1;
-  if (/^un\s+decimo(?:\s+di)?$/.test(s)) return 0.1;
-  if (/^un\s+quarto(?:\s+di)?$/.test(s)) return 0.25;
-  if (/^un\s+terzo(?:\s+di)?$/.test(s)) return 1 / 3;
-  if (/^due\s+terzi(?:\s+di)?$/.test(s)) return 2 / 3;
+  if (/^un\s+decimo(?:\s+di|\s+d)?$/.test(s)) return 0.1;
+  if (/^un\s+quarto(?:\s+di|\s+d)?$/.test(s)) return 0.25;
+  if (/^un\s+terzo(?:\s+di|\s+d)?$/.test(s)) return 1 / 3;
+  if (/^due\s+terzi(?:\s+di|\s+d)?$/.test(s)) return 2 / 3;
   if (/^(?:un\s+)?mezz[oa]$/.test(s)) return 0.5;
   const digitM = s.match(/^(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)$/);
   if (digitM) {
@@ -9476,6 +9570,10 @@ function parseItalianBibleQuantity(rawQtyStr) {
       total *= 1000;
       continue;
     }
+    if ((p === "mezzo" || p === "mezza") && total > 0) {
+      total += 0.5;
+      continue;
+    }
     const v = parseCompoundItalianWord(p);
     if (v <= 0) return 1;
     total += v;
@@ -9503,8 +9601,8 @@ function getBiblicalUnitsMatcher() {
     .replace(/[èé]/gi, "[eèé]")
     .replace(/[òó]/gi, "[oòó]");
   const unitAlt = allForms.map(escForm).join("|");
-  const numWord = "(?:un\\s+(?:decimo|quarto|terzo)\\s+di|due\\s+terzi\\s+di|mezz[oa]|un[oa]?|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?|(?:due|tre|quattro|cinque|sei|sette|otto|nove)?cento(?:(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)?|mille|(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|cento)?mila)";
-  const qtyPart = `(?:(\\d{1,3}(?:\\.\\d{3})+|\\d+(?:[.,]\\d+)?|${numWord}(?:\\s+${numWord})?)\\s+)`;
+  const numWord = "(?:(?:un\\s+(?:decimo|quarto|terzo)|due\\s+terzi)\\s+(?:di|d(?=['‘’ʼ]))|mezz[oa]|un[oa]?|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?|(?:due|tre|quattro|cinque|sei|sette|otto|nove)?cento(?:(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)?|mille|(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici|quindici|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|cento)?mila)";
+  const qtyPart = `(?:(\\d{1,3}(?:\\.\\d{3})+|\\d+(?:[.,]\\d+)?|${numWord}(?:\\s+(?:e\\s+)?${numWord}){0,2})(?:\\s+|['‘’ʼ]\\s*))`;
   const rgx = new RegExp(`(^|[^\\p{L}\\p{N}])(?:${qtyPart})?(${unitAlt})(?:(\\s+e\\s+mezz[oa]))?(?![\\p{L}\\p{N}])`, "giu");
   bmUnitsMatcherCache = { rgx, formLookup };
   return bmUnitsMatcherCache;
@@ -9527,7 +9625,7 @@ function linkBiblicalUnitsInHtml(html, bookId) {
       const unitSurface = m[3] || "";
       const halfSuffix = m[4] || "";
       const matchStart = m.index + prefix.length;
-      const matchEnd = matchStart + (qtyRaw ? (qtyRaw.length + 1) : 0) + unitSurface.length + halfSuffix.length;
+      const matchEnd = m.index + m[0].length;
       const fullSurface = part.slice(matchStart, matchEnd);
       const normForm = normalizeForSearch(unitSurface.replace(/\u00A0/g, " "));
       const unitObj = formLookup.get(normForm);
@@ -9536,17 +9634,22 @@ function linkBiblicalUnitsInHtml(html, bookId) {
         rgx.lastIndex = matchEnd;
         continue;
       }
-      if (unitObj.requireQty && !qtyRaw) {
+      if (!isNt && ((unitObj.id === "assarione" && (normForm === "asse" || normForm === "assi")) || unitObj.id === "braccio")) {
+        rgx.lastIndex = matchEnd;
+        continue;
+      }
+      if (unitObj.requireQty && !qtyRaw && normForm !== "homer") {
         rgx.lastIndex = matchEnd;
         continue;
       }
       let targetId = unitObj.id;
       if (isNt && targetId === "talento_at") targetId = "talento_nt";
       if (isNt && targetId === "mina_at") targetId = "mina_nt";
+      const resolvedUnit = BM_BIBLICAL_UNITS_BY_ID.get(targetId) || unitObj;
       let qty = qtyRaw ? parseItalianBibleQuantity(qtyRaw) : 1;
       if (halfSuffix) qty += 0.5;
       out += part.slice(lastIdx, matchStart);
-      out += `<span class="bm-unit-link" title="⚖️ Tocca per convertire (${escapeHtml(unitObj.name)})" onclick="event.stopPropagation(); openBiblicalUnitPeekModal('${targetId}', ${qty}, '${escapeJsStr(fullSurface)}')">${fullSurface}</span>`;
+      out += `<span class="bm-unit-link" title="⚖️ Tocca per convertire (${escapeHtml(resolvedUnit.name)})" onclick="event.stopPropagation(); openBiblicalUnitPeekModal('${targetId}', ${qty}, '${escapeJsStr(fullSurface)}')">${fullSurface}</span>`;
       lastIdx = matchEnd;
       rgx.lastIndex = matchEnd;
     }
@@ -9562,6 +9665,10 @@ function applyBiblicalUnitsLinks(html, _verseNum, transId, bookId = state.bookId
 
 async function setUnitLinksSetting(on) {
   setBmSettingProp("unitLinks", on, true);
+  if (currentViewContext.type === "synopsis") {
+    await renderSynopsisView();
+    return;
+  }
   if (currentViewContext.type !== "bible") return;
   const main = document.getElementById("mainContainer");
   const top = main ? main.scrollTop : 0;
@@ -9652,7 +9759,7 @@ function openBiblicalUnitPeekModal(unitId, qty = 1, matchedText = "") {
     </div>
     <div class="bm-unit-calc-row">
       <label for="bmUnitPeekQty" style="font-size:12.5px; font-weight:800; color:var(--text-muted); white-space:nowrap;">Ricalcola:</label>
-      <input type="number" id="bmUnitPeekQty" class="search-input bm-unit-qty-input" value="${q}" min="0.01" step="any" oninput="updateBiblicalUnitPeekCalc('${unitObj.id}', this.value)">
+      <input type="number" id="bmUnitPeekQty" class="search-input bm-unit-qty-input" value="${Math.round(q * 1000) / 1000}" min="0.01" step="any" oninput="updateBiblicalUnitPeekCalc('${unitObj.id}', this.value)">
       <span style="font-size:12.5px; font-weight:800; color:var(--text-main);">${escapeHtml(unitObj.name)}</span>
     </div>
     <div style="font-size:12.5px; color:var(--text-main); line-height:1.48; margin-bottom:10px;">
@@ -9666,9 +9773,17 @@ function openBiblicalUnitPeekModal(unitId, qty = 1, matchedText = "") {
     ${bodyHtml}
     <div style="display:flex; gap:8px;">
       <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); flex:0.85;" onclick="closeMyReadModal()">Chiudi</button>
-      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00e5ff; --btn-glow:rgba(0,229,255,0.8); flex:1.35;" onclick="closeMyReadModal(); openBiblicalUnitsModal('${unitObj.cat}', '${unitObj.id}', ${q});">⚖️ Convertitore Completo</button>
+      <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00e5ff; --btn-glow:rgba(0,229,255,0.8); flex:1.35;" onclick="openFullUnitsFromPeek('${unitObj.cat}', '${unitObj.id}', ${q})">⚖️ Convertitore Completo</button>
     </div>
   `);
+}
+
+function openFullUnitsFromPeek(cat, unitId, fallbackQty = 1) {
+  const inp = document.getElementById("bmUnitPeekQty");
+  const liveVal = inp ? parseFloat(inp.value) : NaN;
+  const qty = (Number.isFinite(liveVal) && liveVal > 0) ? liveVal : fallbackQty;
+  closeMyReadModal();
+  openBiblicalUnitsModal(cat, unitId, qty);
 }
 
 function updateBiblicalUnitPeekCalc(unitId, rawVal) {
@@ -9738,12 +9853,13 @@ function updateBiblicalUnitsModalQty(rawVal) {
 
 function buildBiblicalUnitCrossEquivHtml(unitObj, qty) {
   if (!unitObj || unitObj.cat === "calendar") return "";
+  const useWages = unitObj.unitKind === "money" && unitObj.wages > 0;
   const peers = BM_BIBLICAL_UNITS.filter(u =>
-    u.cat === unitObj.cat && u.id !== unitObj.id && u.unitKind === unitObj.unitKind && u.factor > 0
+    u.cat === unitObj.cat && u.id !== unitObj.id && u.unitKind === unitObj.unitKind && (useWages ? u.wages > 0 : u.factor > 0)
   );
   if (!peers.length) return "";
   const chips = peers.map(p => {
-    const val = (qty * unitObj.factor) / p.factor;
+    const val = useWages ? ((qty * unitObj.wages) / p.wages) : ((qty * unitObj.factor) / p.factor);
     if (val < 0.01 || val > 1000000) return "";
     const txt = val >= 100
       ? Math.round(val).toLocaleString("it-IT")
@@ -9778,7 +9894,7 @@ function renderBiblicalUnitsModalBody() {
     calcPanelHtml = `
       <div class="bm-unit-peek-hero" style="text-align:left;">
         <div class="bm-unit-calc-row" style="margin-bottom:8px;">
-          <input type="number" class="search-input bm-unit-qty-input" value="${bmUnitsModalQty}" min="0.01" step="any" oninput="updateBiblicalUnitsModalQty(this.value)" aria-label="Quantità da convertire">
+          <input type="number" class="search-input bm-unit-qty-input" value="${Math.round(bmUnitsModalQty * 1000) / 1000}" min="0.01" step="any" oninput="updateBiblicalUnitsModalQty(this.value)" aria-label="Quantità da convertire">
           <select class="trans-select" style="flex:1;" onchange="selectBiblicalUnitInModal(this.value)">
             ${catList.map(u => `<option value="${u.id}" ${u.id === activeUnit.id ? "selected" : ""}>${escapeHtml(u.name)}</option>`).join("")}
           </select>
@@ -9989,7 +10105,7 @@ const BM_GREEK_MORPH_RAW = [
   ["τη", "ὁ", "G3588", "Articolo determinativo", ["Dativo", "Femminile", "Singolare"], "alla", "Articolo dativo femminile singolare."],
   ["των", "ὁ", "G3588", "Articolo determinativo", ["Genitivo", "Plurale"], "dei, delle", "Articolo genitivo plurale (tutti i generi)."],
   ["εν", "ἐν", "G1722", "Preposizione (+ Dativo)", ["Stato in luogo / Strumento / Sfera"], "in, dentro, mediante", "Una delle preposizioni più frequenti del NT («ἐν Χριστῷ», in unione con Cristo)."],
-  ["εισ", "εἰς", "G1519", "Preposizione (+ Accusativo)", ["Moto a luogo / Fine"], "verso, dentro, in vista di", "Indica direzione verso l'interno o scopo."],
+  ["εισ", "εἰς / εἷς", "G1519", "Preposizione (+ Acc.) / Numerale", ["εἰς «verso, in» · εἷς «uno» (con spirito aspro)"], "verso, dentro (εἰς) / uno solo (εἷς)", "Con spirito dolce (εἰς) è la preposizione di moto/scopo; con spirito aspro (εἷς, G1520) è il numerale «uno»."],
   ["εκ", "ἐκ", "G1537", "Preposizione (+ Genitivo)", ["Origine / Provenienza"], "da, fuori da", "Indica provenienza dall'interno (diventa ἐξ davanti a vocale)."],
   ["εξ", "ἐκ", "G1537", "Preposizione (+ Genitivo)", ["Origine / Provenienza"], "da, fuori da", "Forma di ἐκ davanti a vocale."],
   ["προσ", "πρός", "G4314", "Preposizione (+ Accusativo)", ["Direzione / Relazione"], "verso, presso, insieme a", "In Gv 1:1 («πρὸς τὸν θεόν») esprime comunione intima faccia a faccia."],
@@ -10056,7 +10172,24 @@ const BM_GREEK_MORPH_RAW = [
   ["εσκηνωσεν", "σκηνόω", "G4637", "Verbo", ["Aoristo I", "Indicativo", "Attivo", "3ª Sing."], "pose la sua tenda, dimorò", "In Gv 1:14 richiama la tenda del Tabernacolo (שְׁכִינָה / מִשְׁכָּן) dove dimorava la gloria di Dio."],
   ["πληρησ", "πλήρης", "G4134", "Aggettivo", ["Nominativo", "Masc. / Femm.", "Singolare"], "pieno, colmo", "Usato in Gv 1:14 («πλήρης χάριτος καὶ ἀληθείας»)."],
   ["αμην", "ἀμήν", "G281", "Particella ebraica traslitterata", ["Invariabile"], "amen, in verità, così sia", "Dall'ebraico אָמֵן (fermo, sicuro): Gesù lo pone all'inizio delle sue dichiarazioni solenni."],
-  ["ιδου", "ἰδού", "G2400", "Particella dimostrativa", ["Aoristo II Imperativo cristallizzato"], "ecco! guarda!", "Equivalente greco dell'ebraico הִנֵּה (hinnēh)."]
+  ["ιδου", "ἰδού", "G2400", "Particella dimostrativa", ["Aoristo II Imperativo cristallizzato"], "ecco! guarda!", "Equivalente greco dell'ebraico הִנֵּה (hinnēh)."],
+  ["ουχ", "οὐ", "G3756", "Avverbio di negazione", ["Negazione oggettiva (davanti a spirito aspro)"], "non", "Forma aspirata di οὐ davanti a vocale con spirito aspro (es. οὐχ ἵνα, οὐχ οὕτως)."],
+  ["ουχι", "οὐχί", "G3780", "Avverbio di negazione (enfatico)", ["Negazione enfatica / Interrogativa"], "no davvero! / forse no?", "Forma rafforzata di οὐ usata in domande retoriche che attendono risposta affermativa."],
+  ["αφ", "ἀπό", "G575", "Preposizione (elisa aspirata)", ["+ Genitivo"], "da, lontano da", "Forma elisa e aspirata di ἀπό davanti a vocale con spirito aspro."],
+  ["καθ", "κατά", "G2596", "Preposizione (elisa aspirata)", ["+ Gen. / + Acc."], "secondo / contro / ogni", "Forma elisa e aspirata di κατά davanti a spirito aspro (es. καθ᾽ ἡμέραν, ogni giorno)."],
+  ["μεθ", "μετά", "G3326", "Preposizione (elisa aspirata)", ["+ Gen. «con» / + Acc. «dopo»"], "con / dopo", "Forma elisa e aspirata di μετά davanti a spirito aspro (es. μεθ᾽ ἡμῶν, «con noi» in Mt 1:23)."],
+  ["εφ", "ἐπί", "G1909", "Preposizione (elisa aspirata)", ["+ Gen. / + Dat. / + Acc."], "su, sopra, a motivo di", "Forma elisa e aspirata di ἐπί davanti a spirito aspro (es. ἐφ᾽ ᾧ in Ro 5:12)."],
+  ["υφ", "ὑπό", "G5259", "Preposizione (elisa aspirata)", ["+ Gen. / + Acc."], "da (agente) / sotto", "Forma elisa e aspirata di ὑπό davanti a spirito aspro."],
+  ["ανθ", "ἀντί", "G473", "Preposizione (elisa aspirata)", ["+ Genitivo"], "in luogo di, in cambio di, poiché", "Forma elisa e aspirata di ἀντί davanti a spirito aspro (radice di ἀντίλυτρον, riscatto corrispondente)."],
+  ["μια", "εἷς", "G1520", "Numerale", ["Nominativo", "Femminile", "Singolare"], "una, prima", "Femminile di εἷς (es. τῇ μιᾷ τῶν σαββάτων, primo giorno della settimana)."],
+  ["ουδεισ", "οὐδείς", "G3762", "Pronome / Aggettivo", ["Nominativo", "Maschile", "Singolare"], "nessuno", "Negazione categorica personale (Gv 1:18: «Θεὸν οὐδεὶς ἑώρακεν πώποτε»)."],
+  ["ρημα", "ῥῆμα", "G4487", "Sostantivo", ["Nom. / Acc.", "Neutro", "Singolare"], "parola pronunciata, dichiarazione", "Sottolinea l'espressione orale o un'affermazione specifica (Mt 4:4; Ro 10:17)."],
+  ["εντολη", "ἐντολή", "G1785", "Sostantivo", ["Nom. / Dat.", "Femminile", "Singolare"], "comandamento, precetto", "Ordine autorevole di Dio o di Cristo (Gv 13:34)."],
+  ["ελπισ", "ἐλπίς", "G1680", "Sostantivo", ["Nominativo", "Femminile", "Singolare"], "speranza (attesa fiduciosa)", "Attesa fondata sulle promesse di Dio (Eb 11:1; Ro 8:24)."],
+  ["θρονοσ", "θρόνος", "G2362", "Sostantivo", ["Nominativo", "Maschile", "Singolare"], "trono, autorità sovrana", "Simbolo del governo celeste di Dio e del Regno messianico (Riv 4:2)."],
+  ["αρνιον", "ἀρνίον", "G721", "Sostantivo", ["Nom. / Acc.", "Neutro", "Singolare"], "Agnello", "Titolo prediletto di Cristo nel libro di Rivelazione (28 occorrenze)."],
+  ["αποστολοι", "ἀπόστολος", "G652", "Sostantivo", ["Nominativo", "Maschile", "Plurale"], "apostoli, inviati", "Plurale di ἀπόστολος."],
+  ["προφηται", "προφήτης", "G4396", "Sostantivo", ["Nominativo", "Maschile", "Plurale"], "profeti", "Plurale di προφήτης."]
 ];
 
 // Forme e radici ebraiche curate (chiave: consonanti senza niqqud)
@@ -10198,23 +10331,30 @@ function getMorphStrongIndex() {
 }
 
 function transliterateGreekWord(rawWord) {
-  const nfd = String(rawWord || "").normalize("NFD");
-  const hasRoughStart = /^[\u0370-\u03FF\u1F00-\u1FFF][\u0300-\u036F]*\u0314/.test(nfd) || /^[\u0370-\u03FF\u1F00-\u1FFF]\u0314/.test(nfd);
+  const stripped = String(rawWord || "").replace(/[\u0375\u037E\u0384\u0385\u0387\u03F6\u1FBD\u1FBF-\u1FC1\u1FCD-\u1FCF\u1FDD-\u1FDF\u1FED-\u1FEF\u1FFD\u1FFE'‘’ʼ]/g, "");
+  const nfd = stripped.normalize("NFD");
   const clean = nfd.replace(/\p{M}/gu, "").toLowerCase();
+  const startsWithDiphthong = /^(?:αι|ει|οι|υι|αυ|ευ|ηυ|ου)/.test(clean);
+  const hasRoughFirst = /^[\u0370-\u03FF\u1F00-\u1FFF]\p{M}*\u0314/u.test(nfd);
+  const hasRoughSecond = startsWithDiphthong && /^[\u0370-\u03FF\u1F00-\u1FFF]\p{M}*[\u0370-\u03FF\u1F00-\u1FFF]\p{M}*\u0314/u.test(nfd);
+  const hasRoughRho = clean.startsWith("ρ") && hasRoughFirst;
   const map = {
     α: "a", β: "b", γ: "g", δ: "d", ε: "e", ζ: "z", η: "ē", θ: "th",
     ι: "i", κ: "k", λ: "l", μ: "m", ν: "n", ξ: "x", ο: "o", π: "p",
     ρ: "r", σ: "s", ς: "s", τ: "t", υ: "y", φ: "ph", χ: "ch", ψ: "ps", ω: "ō"
   };
-  let out = hasRoughStart ? "h" : "";
+  let out = (!hasRoughRho && (hasRoughFirst || hasRoughSecond)) ? "h" : "";
   for (let i = 0; i < clean.length; i++) {
+    if (i === 0 && hasRoughRho) { out += "rh"; continue; }
     const pair = clean.slice(i, i + 2);
     if (pair === "αι") { out += "ai"; i++; continue; }
     if (pair === "ει") { out += "ei"; i++; continue; }
     if (pair === "οι") { out += "oi"; i++; continue; }
+    if (pair === "υι") { out += "yi"; i++; continue; }
     if (pair === "ου") { out += "ou"; i++; continue; }
     if (pair === "αυ") { out += "au"; i++; continue; }
     if (pair === "ευ") { out += "eu"; i++; continue; }
+    if (pair === "ηυ") { out += "ēu"; i++; continue; }
     if (pair === "γγ") { out += "ng"; i++; continue; }
     if (pair === "γκ") { out += "nk"; i++; continue; }
     if (pair === "γξ") { out += "nx"; i++; continue; }
@@ -10225,26 +10365,80 @@ function transliterateGreekWord(rawWord) {
 }
 
 function transliterateHebrewWord(rawWord) {
-  const s = String(rawWord || "");
-  const cons = {
+  // Rimuove gli accenti di cantillazione (ta'amim) e meteg preservando consonanti, niqqud, dagesh e punti shin/sin
+  const clean = String(rawWord || "").replace(/[\u0591-\u05AF\u05BD\u05BE\u05C0\u05C3\u05C6]/g, "");
+  const consMap = {
     "א": "ʼ", "ב": "b", "ג": "g", "ד": "d", "ה": "h", "ו": "w", "ז": "z",
     "ח": "ḥ", "ט": "ṭ", "י": "y", "כ": "k", "ך": "k", "ל": "l", "מ": "m",
     "ם": "m", "נ": "n", "ן": "n", "ס": "s", "ע": "ʽ", "פ": "p", "ף": "p",
     "צ": "ṣ", "ץ": "ṣ", "ק": "q", "ר": "r", "ש": "š", "ת": "t"
   };
-  const vows = {
+  const vowMap = {
     "\u05B0": "ə", "\u05B1": "ĕ", "\u05B2": "ă", "\u05B3": "ŏ",
     "\u05B4": "i", "\u05B5": "ē", "\u05B6": "e", "\u05B7": "a",
     "\u05B8": "ā", "\u05B9": "ō", "\u05BA": "ō", "\u05BB": "u"
   };
-  let out = "";
-  for (let i = 0; i < s.length; i++) {
-    const ch = s[i];
-    if (ch === "ש" && s[i + 1] === "\u05C2") { out += "ś"; i++; continue; }
-    if (cons[ch]) { out += cons[ch]; continue; }
-    if (vows[ch]) { out += vows[ch]; continue; }
+  const clusters = [];
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (consMap[ch]) {
+      let marks = "";
+      while (i + 1 < clean.length && !consMap[clean[i + 1]]) {
+        marks += clean[++i];
+      }
+      const vowCh = Array.from(marks).find(m => Boolean(vowMap[m])) || "";
+      clusters.push({
+        c: ch,
+        vow: vowCh,
+        hasDagesh: marks.includes("\u05BC"),
+        hasSin: marks.includes("\u05C2")
+      });
+    }
   }
-  return out || s;
+  if (!clusters.length) return String(rawWord || "");
+  let out = "";
+  for (let i = 0; i < clusters.length; i++) {
+    const cur = clusters[i];
+    const prev = i > 0 ? clusters[i - 1] : null;
+    const nxt = clusters[i + 1];
+    const isLast = i === clusters.length - 1;
+    // Shureq (וּ senza vocale): iniziale (congiunzione וּבָרָא → ûbārāʼ) o mediano dopo consonante priva di vocale
+    if (cur.c === "ו" && cur.hasDagesh && !cur.vow && (i === 0 || !prev.vow)) {
+      out += "û";
+      continue;
+    }
+    // Holam male (וֹ): solo dopo consonante priva di vocale propria (altrimenti è ו consonantico + ō, es. עָוֺן → ʽāwōn, מִצְוֺת → miṣəwōt)
+    if (cur.c === "ו" && i > 0 && !prev.vow && (cur.vow === "\u05B9" || cur.vow === "\u05BA")) {
+      out += "ô";
+      continue;
+    }
+    // Patach furtivo su gutturale finale (es. רוּחַ → rûaḥ, מָשִׁיחַ → māšîaḥ)
+    if (isLast && cur.vow === "\u05B7" && (cur.c === "ח" || cur.c === "ע" || (cur.c === "ה" && cur.hasDagesh))) {
+      out += "a" + consMap[cur.c];
+      continue;
+    }
+    // Mater lectionis ה finale muta dopo vocale (es. תּוֹרָה → tôrāh)
+    let cStr = cur.c === "ש" ? (cur.hasSin ? "ś" : "š") : consMap[cur.c];
+    if (isLast && cur.c === "ה" && !cur.vow && !cur.hasDagesh) {
+      out += "h";
+      continue;
+    }
+    // Mater lectionis י dopo hireq (ִי → î) o tzere (ֵי → ê)
+    if (cur.vow === "\u05B4" && nxt && nxt.c === "י" && !nxt.vow && !nxt.hasDagesh) {
+      out += cStr + "î";
+      i++;
+      continue;
+    }
+    if (cur.vow === "\u05B5" && nxt && nxt.c === "י" && !nxt.vow && !nxt.hasDagesh) {
+      out += cStr + "ê";
+      i++;
+      continue;
+    }
+    // Sheva finale muto (es. מֶלֶךְ → melek)
+    const vStr = (isLast && cur.vow === "\u05B0") ? "" : (vowMap[cur.vow] || "");
+    out += cStr + vStr;
+  }
+  return out || String(rawWord || "");
 }
 
 function analyzeGreekWordMorph(surface) {
@@ -10294,12 +10488,14 @@ function analyzeGreekWordMorph(surface) {
   } else if (/(?:ουσιν|ουσι|ομεν|ετε|εισ|ει)$/.test(norm) && norm.length >= 4) {
     pos = "Verbo"; tags.push("Presente", "Attivo");
     note = "Desinenza attiva del sistema del presente (azione continuativa, abituale o in svolgimento).";
-  } else if (/(?:ω|ων|οντοσ|οντεσ)$/.test(norm) && norm.length >= 4) {
-    pos = "Verbo / Participio"; tags.push(norm.endsWith("ω") ? "1ª Sing. o Dativo" : "Participio Presente Attivo");
+  } else if (/(?:οντοσ|οντεσ|οντασ|ουσα|ουσησ)$/.test(norm) && norm.length >= 5) {
+    pos = "Verbo (Participio)"; tags.push("Participio Presente Attivo");
   } else if (/(?:ματοσ|ματι|ματα|ματων)$/.test(norm)) {
     pos = "Sostantivo"; tags.push("3ª Declinazione", "Neutro", "Tema in -ματ-");
   } else if (norm.endsWith("ων") && norm.length >= 4) {
-    pos = "Sostantivo / Aggettivo"; tags.push("Genitivo Plurale (o Part. Pres.)");
+    pos = "Sostantivo / Aggettivo / Part."; tags.push("Genitivo Plurale (o Part. Pres. Att.)");
+  } else if (norm.endsWith("ω") && norm.length >= 4) {
+    pos = "Verbo / Sostantivo"; tags.push("1ª Sing. Presente o Dativo Sing.");
   } else if (norm.endsWith("οισ") || norm.endsWith("αισ")) {
     pos = "Sostantivo / Aggettivo"; tags.push("Dativo", "Plurale");
   } else if (norm.endsWith("ουσ") || norm.endsWith("ασ")) {
@@ -10417,7 +10613,9 @@ function analyzeHebrewWordMorph(surface) {
   const tags = [];
   let pos = "Termine ebraico biblico";
   let note = "Analisi strutturale delle consonanti, vocali niqqud e affissi ebraici; usa «Cerca in Concordanza» per esaminare tutte le ricorrenze nel Testo Masoretico.";
-  const hasWayyiqtol = /^ו\u05B7[יתאנ]/.test(surface);
+  // Rimuove accenti di cantillazione (ta'amim) e meteg per riconoscere i binyan sui testi WLC reali
+  const vowSurface = String(surface || "").replace(/[\u0591-\u05AF\u05BD]/g, "");
+  const hasWayyiqtol = /^ו\u05BC?\u05B7[יתאנ]/.test(vowSurface);
   if (hasWayyiqtol) {
     pos = "Verbo";
     tags.push("Wayyiqtol (Vav conversivo)", "Passato narrativo");
@@ -10426,14 +10624,30 @@ function analyzeHebrewWordMorph(surface) {
     pos = "Verbo";
     tags.push("Binyan Hitpael", "Riflessivo / Reciproco");
     note = "Il prefisso הִתְ-/מִתְ- identifica il binyan Hitpael (azione riflessiva, reciproca o iterativa).";
-  } else if (/^ה\u05B4/.test(surface) || (/^[ימתאנ]\u05B7/.test(surface) && cons.includes("י"))) {
+  } else if (/^ה\u05BC?\u05B4/.test(vowSurface) || (/^[ימתאנ]\u05BC?\u05B7/.test(vowSurface) && cons.includes("י"))) {
     pos = "Verbo";
     tags.push("Binyan Hiphil (probabile)", "Causativo");
     note = "Il binyan Hiphil esprime un'azione causativa («far fare» qualcosa al complemento oggetto).";
-  } else if (/^נ\u05B4/.test(surface) && cons.length >= 4) {
+  } else if (/^נ\u05BC?\u05B4/.test(vowSurface) && cons.length >= 4) {
     pos = "Verbo";
     tags.push("Binyan Niphal (probabile)", "Passivo / Riflessivo");
     note = "Il prefisso נִ- contraddistingue il binyan Niphal (voce passiva o riflessiva del Qal).";
+  } else if (/^מ\u05B0/.test(vowSurface) && cons.length >= 4) {
+    pos = "Verbo (Participio)";
+    tags.push("Binyan Piel (probabile)", "Intensivo / Attivo");
+    note = "Il prefisso participiale מְ- è caratteristico del binyan Piel (azione intensiva o fattitiva).";
+  } else if (/^מ\u05BB/.test(vowSurface) && cons.length >= 4) {
+    pos = "Verbo (Participio)";
+    tags.push("Binyan Pual / Hophal (probabile)", "Passivo");
+    note = "Il prefisso מֻ- contrassegna il participio passivo Pual (intensivo passivo) o Hophal (causativo passivo).";
+  } else if (/^הו\u05BC/.test(vowSurface) && cons.length >= 4) {
+    pos = "Verbo";
+    tags.push("Binyan Hophal (probabile)", "Causativo Passivo");
+    note = "Il prefisso הוּ- segnala il binyan Hophal (voce passiva del causativo Hiphil).";
+  } else if (cons.length >= 3 && /^[\u05D0-\u05EA]\u05B4[\u05D0-\u05EA]\u05BC/.test(vowSurface)) {
+    pos = "Verbo";
+    tags.push("Binyan Piel (probabile)", "Intensivo / Fattitivo");
+    note = "La vocale ḥireq iniziale seguita da dagesh forte sulla seconda radicale è tipica del Perfetto Piel.";
   } else if (cons.endsWith("ים") && cons.length >= 4) {
     pos = "Sostantivo / Aggettivo";
     tags.push("Maschile", "Plurale (-îm)");
@@ -10459,27 +10673,477 @@ function analyzeHebrewWordMorph(surface) {
   return { lang: "he", surface, translit, lemma: stem, code: "", pos, tags, prefixes: detectedPrefixes, gloss: "", note, source: "rules" };
 }
 
-function linkOriginalMorphWordsInHtml(html, lang, transId, verseNum) {
+// ─── Corpus Morfologici Integrali Offline (MorphGNT / MorphHB / TSV / JSON) ───
+let bmMorphExternalCache = { gr: null, he: null };
+let bmLastInterlinearCtx = null;
+
+function resetExternalMorphCache(lang = null) {
+  if (!lang || lang === "gr") bmMorphExternalCache.gr = null;
+  if (!lang || lang === "he") bmMorphExternalCache.he = null;
+}
+
+async function getExternalMorphCorpus(lang) {
+  const key = lang === "he" ? "bm:morph_he" : "bm:morph_gr";
+  if (bmMorphExternalCache[lang] !== null) return bmMorphExternalCache[lang];
+  if (bmCachedOfflineKeysLoaded && !bmCachedOfflineBibleKeys.has(key)) {
+    bmMorphExternalCache[lang] = false;
+    return null;
+  }
+  try {
+    const data = await idbGet(key);
+    bmMorphExternalCache[lang] = (data && typeof data === "object") ? data : false;
+    return bmMorphExternalCache[lang] || null;
+  } catch (e) {
+    console.debug(e);
+    return null;
+  }
+}
+
+function decodeGreekMorphCode(rawCode) {
+  const clean = String(rawCode || "").trim().toUpperCase();
+  if (!clean) return { pos: "", tags: [] };
+  const morphGntPosMap = {
+    V: "Verbo", N: "Sostantivo", A: "Aggettivo",
+    P: "Preposizione", D: "Avverbio", C: "Congiunzione", I: "Interiezione", X: "Particella",
+    RA: "Articolo", RD: "Pronome Dimostrativo", RI: "Pronome Interrogativo/Indef.",
+    RP: "Pronome Personale", RR: "Pronome Relativo"
+  };
+  const robinsonPosMap = {
+    V: "Verbo", N: "Sostantivo", A: "Aggettivo", T: "Articolo",
+    P: "Pronome Personale", R: "Pronome Relativo", D: "Pronome Dimostrativo",
+    F: "Pronome Riflessivo", C: "Pronome Reciproco", K: "Pronome Correlativo",
+    I: "Pronome Interrogativo", X: "Pronome Indefinito", Q: "Pronome Correlativo/Interr.", S: "Pronome Possessivo",
+    PREP: "Preposizione", CONJ: "Congiunzione", ADV: "Avverbio", PRT: "Particella",
+    INJ: "Interiezione", COND: "Congiunzione", ARAM: "Aramaico", HEB: "Ebraico"
+  };
+  const robinsonSuffixMap = {
+    C: "Comparativo", S: "Superlativo", ATT: "Forma Attica", N: "Negativo",
+    K: "Crasi", I: "Interrogativo", ABB: "Abbreviato", M: "Forma Media"
+  };
+  const tenseMap = { P: "Presente", I: "Imperfetto", F: "Futuro", A: "Aoristo", X: "Perfetto", Y: "Piuccheperfetto", "2A": "Aoristo II", "2F": "Futuro II", "2X": "Perfetto II" };
+  const voiceMap = { A: "Attivo", M: "Medio", P: "Passivo", E: "Medio/Passivo", D: "Deponente Medio", O: "Deponente Passivo", N: "Deponente M/P", Q: "Impersonale Attivo" };
+  const moodMap = { I: "Indicativo", D: "Imperativo", S: "Congiuntivo", O: "Ottativo", N: "Infinito", P: "Participio", M: "Imperativo", R: "Imperativo" };
+  const caseMap = { N: "Nominativo", G: "Genitivo", D: "Dativo", A: "Accusativo", V: "Vocativo" };
+  const numMap = { S: "Singolare", P: "Plurale" };
+  const genMap = { M: "Maschile", F: "Femminile", N: "Neutro" };
+
+  // 1. Formato MorphGNT SBLGNT (es. "V- 3IAI-S--", "P- --------", "N- ----NSM-")
+  const mgM = clean.match(/^([A-Z]{1,2})-?\s+([123-])([PIFAXY-])([AMPE-])([IDSONP-])([NGDAV-])([SP-])([MFN-])([CS-]?)$/);
+  if (mgM) {
+    const pos = morphGntPosMap[mgM[1]] || "Termine Greco";
+    const tags = [];
+    if (tenseMap[mgM[3]]) tags.push(tenseMap[mgM[3]]);
+    if (moodMap[mgM[5]]) tags.push(moodMap[mgM[5]]);
+    if (voiceMap[mgM[4]]) tags.push(voiceMap[mgM[4]]);
+    if (caseMap[mgM[6]]) tags.push(caseMap[mgM[6]]);
+    if (mgM[2] !== "-") tags.push(`${mgM[2]}ª Pers.`);
+    if (genMap[mgM[8]]) tags.push(genMap[mgM[8]]);
+    if (numMap[mgM[7]]) tags.push(numMap[mgM[7]]);
+    if (mgM[9] === "C") tags.push("Comparativo");
+    else if (mgM[9] === "S") tags.push("Superlativo");
+    return { pos, tags };
+  }
+  // 2. Formato Robinson (es. "V-AAI-3S", "V-2AAI-3S", "V-PAP-NSM", "N-GSM", "N-PRI", "A-NSM-C")
+  const parts = clean.split("-");
+  const head = parts[0];
+  const pos = robinsonPosMap[head] || "";
+  const tags = [];
+  const appendExtraSuffixes = (startIdx) => {
+    for (let i = startIdx; i < parts.length; i++) {
+      if (robinsonSuffixMap[parts[i]]) tags.push(robinsonSuffixMap[parts[i]]);
+    }
+  };
+  if (head === "V" && parts[1]) {
+    const tvm = parts[1];
+    let tKey = tvm[0];
+    let off = 1;
+    if (tKey === "2" && tvm.length >= 4) { tKey = tvm.slice(0, 2); off = 2; }
+    if (tenseMap[tKey]) tags.push(tenseMap[tKey]);
+    if (moodMap[tvm[off + 1]]) tags.push(moodMap[tvm[off + 1]]);
+    if (voiceMap[tvm[off]]) tags.push(voiceMap[tvm[off]]);
+    const p3 = parts[2] || "";
+    if (/^[123][SP]$/.test(p3)) {
+      tags.push(`${p3[0]}ª ${p3[1] === "S" ? "Sing." : "Plur."}`);
+      appendExtraSuffixes(3);
+    } else if (/^[NGDAV][SP][MFN]$/.test(p3)) {
+      tags.push(caseMap[p3[0]], genMap[p3[2]], numMap[p3[1]]);
+      appendExtraSuffixes(3);
+    } else {
+      appendExtraSuffixes(2);
+    }
+    return { pos: pos || "Verbo", tags };
+  }
+  if (parts[1] === "PRI") return { pos: "Nome proprio", tags: ["Indeclinabile"] };
+  if (parts[1] === "LI") return { pos: "Lettera alfabetica", tags: ["Indeclinabile"] };
+  if (parts[1] === "OI") return { pos: "Sostantivo", tags: ["Indeclinabile"] };
+  if (parts[1] === "NUI") return { pos: "Numerale", tags: ["Indeclinabile"] };
+  if (parts[1] && /^[123]?[NGDAV][SP][MFN]?$/.test(parts[1])) {
+    let seg = parts[1];
+    if (/^[123]/.test(seg)) { tags.push(`${seg[0]}ª Pers.`); seg = seg.slice(1); }
+    if (caseMap[seg[0]]) tags.push(caseMap[seg[0]]);
+    if (seg[2] && genMap[seg[2]]) tags.push(genMap[seg[2]]);
+    if (numMap[seg[1]]) tags.push(numMap[seg[1]]);
+    appendExtraSuffixes(2);
+    return { pos: pos || "Sostantivo / Aggettivo", tags };
+  }
+  appendExtraSuffixes(1);
+  return { pos: pos || "Termine Greco", tags: tags.length ? tags : (clean ? [clean] : []) };
+}
+
+function decodeHebrewMorphCode(rawCode) {
+  const clean = String(rawCode || "").trim();
+  if (!clean) return { pos: "", tags: [], prefixes: [] };
+  const isAramaic = /^A(?=[A-Z])/.test(clean);
+  const body = clean.replace(/^[HA](?=[A-Z])/, "");
+  const segs = body.split("/").filter(Boolean);
+  const heBinyanMap = {
+    q: "Qal", N: "Niphal", p: "Piel", P: "Pual", h: "Hiphil", H: "Hophal", t: "Hitpael",
+    o: "Polel", O: "Polal", r: "Hitpolel", m: "Poel", M: "Poal", k: "Palel", K: "Pulal",
+    Q: "Qal Passivo", l: "Pilpel", L: "Polpal", f: "Hitpalpel", D: "Nitpael", j: "Pealal",
+    i: "Pilel", u: "Hothpaal", c: "Tiphil", v: "Hishtaphel", w: "Nithpael", y: "Polpal", z: "Hithpoel"
+  };
+  const arBinyanMap = {
+    q: "Peal", Q: "Peil", u: "Hithpeel", p: "Pael", P: "Paal", M: "Hithpaal",
+    a: "Aphel", h: "Haphel", s: "Saphel", e: "Shaphel", H: "Hophal",
+    i: "Ithpeel", t: "Ithpaal", v: "Hishtaphel", w: "Ettaphal", o: "Polel", z: "Ithpoel", r: "Hithpolel"
+  };
+  const binyanMap = isAramaic ? arBinyanMap : heBinyanMap;
+  const conjMap = { p: "Perfetto (Qatal)", q: "Weqatal", i: "Imperfetto (Yiqtol)", w: "Wayyiqtol", h: "Coortativo", j: "Iussivo", v: "Imperativo", r: "Participio Attivo", s: "Participio Passivo", a: "Infinito Assoluto", c: "Infinito Costrutto" };
+  const genMap = { m: "Maschile", f: "Femminile", b: "Comune", c: "Comune" };
+  const numMap = { s: "Singolare", p: "Plurale", d: "Duale" };
+  const stateMap = { a: "Stato Assoluto", c: "Stato Costrutto", d: "Determinato" };
+  const prefixes = [];
+  let mainPos = "";
+  const tags = isAramaic ? ["Aramaico Biblico"] : [];
+
+  segs.forEach((seg, idx) => {
+    const hasContentAfter = segs.slice(idx + 1).some(s => s && s[0] !== "S");
+    const ch0 = seg[0];
+    if (hasContentAfter) {
+      if (ch0 === "C") { prefixes.push("וְ (congiunzione «e»)"); return; }
+      if (ch0 === "R") { prefixes.push("Preposizione inseparabile (ב/ל/כ/מ)"); return; }
+      if (ch0 === "T" && seg[1] === "d") { prefixes.push("הַ (articolo determinativo)"); return; }
+      if (ch0 === "T") { prefixes.push("Particella prefissa"); return; }
+    }
+    if (ch0 === "V") {
+      mainPos = "Verbo";
+      if (binyanMap[seg[1]]) tags.push(`Binyan ${binyanMap[seg[1]]}`);
+      if (conjMap[seg[2]]) tags.push(conjMap[seg[2]]);
+      if (seg[2] === "r" || seg[2] === "s") {
+        if (seg[3] && genMap[seg[3]]) tags.push(genMap[seg[3]]);
+        if (seg[4] && numMap[seg[4]]) tags.push(numMap[seg[4]]);
+        if (seg[5] && stateMap[seg[5]]) tags.push(stateMap[seg[5]]);
+      } else {
+        if (seg[3] && /[123]/.test(seg[3])) tags.push(`${seg[3]}ª Pers.`);
+        if (seg[4] && genMap[seg[4]]) tags.push(genMap[seg[4]]);
+        if (seg[5] && numMap[seg[5]]) tags.push(numMap[seg[5]]);
+        else if (seg[3] && genMap[seg[3]]) {
+          tags.push(genMap[seg[3]]);
+          if (seg[4] && numMap[seg[4]]) tags.push(numMap[seg[4]]);
+        }
+      }
+    } else if (ch0 === "N") {
+      mainPos = seg[1] === "p" ? "Nome proprio" : (seg[1] === "g" ? "Gentilizio" : "Sostantivo");
+      if (seg[2] && genMap[seg[2]]) tags.push(genMap[seg[2]]);
+      if (seg[3] && numMap[seg[3]]) tags.push(numMap[seg[3]]);
+      if (seg[4] && stateMap[seg[4]]) tags.push(stateMap[seg[4]]);
+    } else if (ch0 === "A") {
+      mainPos = "Aggettivo";
+      if (seg[2] && genMap[seg[2]]) tags.push(genMap[seg[2]]);
+      if (seg[3] && numMap[seg[3]]) tags.push(numMap[seg[3]]);
+      if (seg[4] && stateMap[seg[4]]) tags.push(stateMap[seg[4]]);
+    } else if (ch0 === "P") {
+      mainPos = "Pronome";
+      if (seg[2] && /[123]/.test(seg[2])) tags.push(`${seg[2]}ª Pers.`);
+      if (seg[3] && genMap[seg[3]]) tags.push(genMap[seg[3]]);
+      if (seg[4] && numMap[seg[4]]) tags.push(numMap[seg[4]]);
+    } else if (ch0 === "S") {
+      if (seg[1] === "d") {
+        tags.push("He direzionale / locale (-āh)");
+      } else if (seg[1] === "h") {
+        tags.push("He paragogico (-āh)");
+      } else if (seg[1] === "n") {
+        tags.push("Nun paragogico (-ûn)");
+      } else {
+        const pTag = (seg[2] && /[123]/.test(seg[2])) ? `${seg[2]}ª` : "";
+        const gTag = (seg[3] && genMap[seg[3]]) ? ` ${genMap[seg[3]]}` : "";
+        const nTag = (seg[4] && numMap[seg[4]]) ? ` ${numMap[seg[4]]}` : "";
+        tags.push(`Suffisso Pronominale (${(pTag + gTag + nTag).trim() || seg})`);
+      }
+    } else if (ch0 === "R") {
+      if (!mainPos) mainPos = "Preposizione";
+    } else if (ch0 === "C") {
+      if (!mainPos) mainPos = "Congiunzione";
+    } else if (ch0 === "D") {
+      if (!mainPos) mainPos = "Avverbio";
+    } else if (ch0 === "T") {
+      if (!mainPos) {
+        if (seg[1] === "o") mainPos = "Particella (Nota accusativi)";
+        else if (seg[1] === "n") mainPos = "Negazione";
+        else if (seg[1] === "r") mainPos = "Pronome / Particella relativa";
+        else if (seg[1] === "i") mainPos = "Particella interrogativa";
+        else if (seg[1] === "m") mainPos = "Particella dimostrativa";
+        else mainPos = "Particella";
+      }
+    }
+  });
+  return { pos: mainPos || (isAramaic ? "Termine Aramaico" : "Termine Ebraico"), tags: tags.length ? tags : [clean], prefixes };
+}
+
+function parseExternalMorphText(rawText, lang) {
+  const verses = {};
+  const forms = {};
+  let tokenCount = 0;
+  const normFn = lang === "he" ? stripHebrewNiqqud : stripGreekDiacritics;
+  const trimmed = String(rawText || "").replace(/^\uFEFF/, "").trim();
+  if (!trimmed) return { verses, forms, tokenCount };
+
+  // 1. Formato JSON (supporta { verses, forms } o dizionario piatto { chiave: { lemma, morph, code, gloss, note } })
+  if (trimmed.startsWith("{")) {
+    const obj = JSON.parse(trimmed);
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      if (obj.verses && typeof obj.verses === "object") {
+        Object.keys(obj.verses).forEach(vk => {
+          const arr = obj.verses[vk];
+          if (!Array.isArray(arr) || !arr.length) return;
+          const cleanArr = arr.map(it => {
+            if (Array.isArray(it)) {
+              return [String(it[0] || ""), String(it[1] || ""), String(it[2] || ""), String(it[3] || ""), String(it[4] || "")];
+            }
+            if (it && typeof it === "object") {
+              return [String(it.w || it.word || it.surface || ""), String(it.l || it.lemma || ""), String(it.m || it.morph || ""), String(it.s || it.code || it.strong || ""), String(it.g || it.gloss || it.def || "")];
+            }
+            return null;
+          }).filter(x => x && (x[0] || x[1]));
+          if (cleanArr.length) {
+            verses[vk] = cleanArr;
+            tokenCount += cleanArr.length;
+            cleanArr.forEach(t => {
+              const nk = normFn(t[0]);
+              if (nk && !forms[nk]) forms[nk] = [t[1], t[2], t[3], t[4]];
+            });
+          }
+        });
+      }
+      const formSrc = (obj.forms && typeof obj.forms === "object") ? obj.forms : (!obj.verses ? (obj.entries || obj) : null);
+      if (formSrc && typeof formSrc === "object") {
+        Object.keys(formSrc).forEach(k => {
+          const v = formSrc[k];
+          const nk = normFn(k);
+          if (!nk || !v) return;
+          if (Array.isArray(v)) {
+            forms[nk] = [String(v[0] || ""), String(v[1] || ""), String(v[2] || ""), String(v[3] || "")];
+            tokenCount++;
+          } else if (typeof v === "object") {
+            forms[nk] = [String(v.lemma || v.l || k), String(v.morph || v.m || ""), String(v.code || v.strong || v.s || ""), String(v.gloss || v.def || v.g || "")];
+            tokenCount++;
+          }
+        });
+      }
+    }
+    return { verses, forms, tokenCount };
+  }
+
+  // 2. Formato testuale: MorphGNT SBLGNT (BBCCVV POS PARSE TEXT WORD NORM LEMMA) o TSV (book\tch\tv\tword\tlemma\tmorph\tstrong\tgloss)
+  const linesArr = trimmed.split(/\r?\n/);
+  for (let i = 0; i < linesArr.length; i++) {
+    const ln = linesArr[i].trim();
+    if (!ln || ln.startsWith("#")) continue;
+    // MorphGNT SBLGNT: 6 cifre BBCCVV (01..27 -> bookId 40..66)
+    const mg = ln.match(/^(\d{2})(\d{2})(\d{2})\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$/);
+    if (mg && lang === "gr") {
+      const bRaw = parseInt(mg[1], 10);
+      if (bRaw < 1 || bRaw > 66) continue;
+      const bookId = bRaw <= 27 ? (bRaw + 39) : bRaw;
+      const ch = parseInt(mg[2], 10);
+      const v = parseInt(mg[3], 10);
+      const morphCode = `${mg[4]} ${mg[5]}`;
+      const surface = mg[7];
+      const lemma = mg[9];
+      const gloss = (mg[10] || "").trim();
+      const vk = `${bookId}_${ch}_${v}`;
+      if (!verses[vk]) verses[vk] = [];
+      verses[vk].push([surface, lemma, morphCode, "", gloss]);
+      const nk = normFn(surface);
+      if (nk && !forms[nk]) forms[nk] = [lemma, morphCode, "", gloss];
+      tokenCount++;
+      continue;
+    }
+    // TSV tabulare
+    if (ln.includes("\t")) {
+      const cols = ln.split("\t").map(c => c.trim());
+      if (cols.length >= 6 && /^\d{1,2}$/.test(cols[0]) && /^\d{1,3}$/.test(cols[1]) && /^\d{1,3}$/.test(cols[2])) {
+        const vk = `${parseInt(cols[0], 10)}_${parseInt(cols[1], 10)}_${parseInt(cols[2], 10)}`;
+        const entry = [cols[3], cols[4] || cols[3], cols[5] || "", cols[6] || "", cols[7] || ""];
+        if (!verses[vk]) verses[vk] = [];
+        verses[vk].push(entry);
+        const nk = normFn(cols[3]);
+        if (nk && !forms[nk]) forms[nk] = [entry[1], entry[2], entry[3], entry[4]];
+        tokenCount++;
+      } else if (cols.length >= 3) {
+        if (i === 0 && /^(?:word|form|surface|token|lemma|book|parola|forma)$/i.test(cols[0])) continue;
+        const nk = normFn(cols[0]);
+        if (nk) {
+          forms[nk] = [cols[1] || cols[0], cols[2] || "", cols[3] || "", cols[4] || ""];
+          tokenCount++;
+        }
+      }
+    }
+  }
+  return { verses, forms, tokenCount };
+}
+
+async function importExternalMorphCorpus(event, lang) {
+  const inputEl = event.target;
+  const files = Array.from((inputEl && inputEl.files) || []);
+  if (!files.length) return;
+  const isHe = lang === "he";
+  const dbKey = isHe ? "bm:morph_he" : "bm:morph_gr";
+  const label = isHe ? "Morfologia Ebraica Integrale" : "Morfologia Greca Integrale";
+  const statusEl = getActiveEpubStatusEl();
+  const setStatus = msg => { if (statusEl) statusEl.innerHTML = msg; };
+
+  await runExclusiveImport(inputEl, async () => {
+    try {
+      setStatus(`⏳ Analisi ${label} (${files.length} file)...`);
+      const mergedVerses = {};
+      const mergedForms = {};
+      let totalTokens = 0;
+
+      const absorb = (parsed) => {
+        Object.keys(parsed.verses).forEach(vk => {
+          mergedVerses[vk] = parsed.verses[vk];
+        });
+        Object.keys(parsed.forms).forEach(fk => {
+          if (!mergedForms[fk]) mergedForms[fk] = parsed.forms[fk];
+        });
+        totalTokens += parsed.tokenCount;
+      };
+
+      for (let fi = 0; fi < files.length; fi++) {
+        const f = files[fi];
+        if (/\.zip$/i.test(f.name)) {
+          if (typeof JSZip === "undefined") throw new Error("Libreria JSZip non disponibile.");
+          const zip = await JSZip.loadAsync(f);
+          const names = Object.keys(zip.files).filter(n => !zip.files[n].dir && /\.(?:json|txt|tsv)$/i.test(n)).sort();
+          for (let zi = 0; zi < names.length; zi++) {
+            const txt = await zip.files[names[zi]].async("string");
+            absorb(parseExternalMorphText(txt, lang));
+            if (zi % 5 === 4) await new Promise(r => setTimeout(r, 0));
+          }
+        } else {
+          const txt = await f.text();
+          absorb(parseExternalMorphText(txt, lang));
+        }
+      }
+
+      const vCount = Object.keys(mergedVerses).length;
+      const fCount = Object.keys(mergedForms).length;
+      if (vCount === 0 && fCount === 0) {
+        throw new Error("Nessuna voce morfologica riconosciuta. Tocca il pulsante ℹ️ per vedere i formati MorphGNT / MorphHB / TSV / JSON supportati.");
+      }
+      const payload = {
+        lang,
+        updated: Date.now(),
+        verseCount: vCount,
+        formCount: fCount,
+        tokenCount: totalTokens,
+        verses: mergedVerses,
+        forms: mergedForms
+      };
+      await idbPut(dbKey, payload);
+      bmCachedOfflineBibleKeys.add(dbKey);
+      bmMorphExternalCache[lang] = payload;
+      syncBackupModalInstalledBadges();
+      setStatus(`✔ ${label} salvata offline (${vCount.toLocaleString("it-IT")} versetti · ${fCount.toLocaleString("it-IT")} forme indicizzate)!`);
+    } catch (err) {
+      setStatus(`❌ Errore ${label}: ${escapeHtml(err.message || String(err))}`);
+    }
+  }, setStatus);
+}
+
+function lookupExternalMorphInCorpus(corpus, lang, surface, ctx) {
+  if (!corpus) return null;
+  const normFn = lang === "he" ? stripHebrewNiqqud : stripGreekDiacritics;
+  const norm = normFn(surface);
+  const decodeFn = lang === "he" ? decodeHebrewMorphCode : decodeGreekMorphCode;
+  const translit = lang === "he" ? transliterateHebrewWord(surface) : transliterateGreekWord(surface);
+  const buildFromTuple = (tuple, isExactVerse) => {
+    const [lemma, morphRaw, codeRaw, glossRaw] = tuple;
+    const dec = decodeFn(morphRaw);
+    const curated = (lang === "he" ? BM_HEBREW_MORPH_MAP : BM_GREEK_MORPH_MAP).get(norm);
+    const strongHit = (lang === "he" ? getMorphStrongIndex().heMap : getMorphStrongIndex().grMap).get(normFn(lemma || surface));
+    const code = codeRaw || (curated ? curated.code : (strongHit ? (String(strongHit.entry.code || "").match(/[HG]\d{1,4}/i) || [""])[0] : ""));
+    const gloss = glossRaw || (curated ? curated.gloss : (strongHit ? strongHit.itKey : ""));
+    const note = (curated && curated.note) || (strongHit && strongHit.entry.def) || (morphRaw ? `Codice morfologico integrale: ${morphRaw}` : "");
+    return {
+      lang,
+      surface,
+      translit,
+      lemma: lemma || surface,
+      code,
+      pos: dec.pos || (curated ? curated.pos : (lang === "he" ? "Termine Ebraico" : "Termine Greco")),
+      tags: dec.tags.length ? dec.tags : (curated ? curated.tags : []),
+      prefixes: dec.prefixes || [],
+      gloss,
+      note,
+      morphCode: morphRaw || "",
+      source: isExactVerse ? "external_verse" : "external_form"
+    };
+  };
+
+  if (corpus.verses && ctx && ctx.bookId && ctx.chapter && ctx.verseNum) {
+    const vKey = `${ctx.bookId}_${ctx.chapter}_${ctx.verseNum}`;
+    const vTokens = corpus.verses[vKey];
+    if (Array.isArray(vTokens) && vTokens.length) {
+      const idx = Number(ctx.wordIdx);
+      if (Number.isInteger(idx) && idx >= 0 && idx < vTokens.length && normFn(vTokens[idx][0]) === norm) {
+        return buildFromTuple(vTokens[idx].slice(1), true);
+      }
+      const matchTok = vTokens.find(t => normFn(t[0]) === norm);
+      if (matchTok) return buildFromTuple(matchTok.slice(1), true);
+    }
+  }
+  if (corpus.forms && corpus.forms[norm]) {
+    return buildFromTuple(corpus.forms[norm], false);
+  }
+  return null;
+}
+
+function analyzeOriginalWordSync(lang, surface, corpus = null, ctx = null) {
+  const extHit = lookupExternalMorphInCorpus(corpus, lang, surface, ctx);
+  if (extHit) return extHit;
+  return lang === "he" ? analyzeHebrewWordMorph(surface) : analyzeGreekWordMorph(surface);
+}
+
+function linkOriginalMorphWordsInHtml(html, lang, transId, verseNum, bookId = state.bookId, chapter = state.chapter) {
   // Ebraico: esclude Maqaf (U+05BE ־), Paseq (U+05C0), Sof Pasuq (U+05C3 ׃) e Geresh/Gershayim (U+05F3/F4) così ogni parola resta cliccabile singolarmente
+  // Greco: esclude punteggiatura e simboli non-lettera (· U+0387, ; U+037E, ᾽ U+1FBD ecc.) includendo tutte le lettere NFC e NFD
   const rgx = lang === "gr"
-    ? /([\u0370-\u03FF\u1F00-\u1FFF]+)/g
+    ? /([\u0370-\u0374\u0376\u0377\u037A-\u037D\u037F\u0386\u0388-\u038A\u038C\u038E-\u03A1\u03A3-\u03F5\u03F7-\u03FF\u1F00-\u1F15\u1F18-\u1F1D\u1F20-\u1F45\u1F48-\u1F4D\u1F50-\u1F57\u1F59\u1F5B\u1F5D\u1F5F-\u1F7D\u1F80-\u1FB4\u1FB6-\u1FBC\u1FBE\u1FC2-\u1FC4\u1FC6-\u1FCC\u1FD0-\u1FD3\u1FD6-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FF4\u1FF6-\u1FFC\u0300-\u036F]+)/g
     : /([\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u05D0-\u05EA]+)/g;
   const safeTrans = escapeJsStr(transId || "");
+  const bId = Number(bookId) || Number(state.bookId) || 1;
+  const chNum = Number(chapter) || Number(state.chapter) || 1;
+  const vNum = Number(verseNum) || 1;
+  let wordCounter = 0;
   return html.split(/(<[^>]*>)/).map((part, idx, arr) => {
     if (part.startsWith("<")) return part;
     const prevTag = idx > 0 ? arr[idx - 1] : "";
     if (/class="(?:tag-badge|bm-name-link|bm-unit-link|bm-morph-word)"/.test(prevTag)) return part;
     return part.replace(rgx, (word) => {
       if (lang === "he" && stripHebrewNiqqud(word).length === 0) return word;
-      return `<span class="bm-morph-word" title="🏛️ Tocca per analisi morfologica" onclick="event.stopPropagation(); openMorphPeekModal('${lang}', this.textContent, '${safeTrans}', ${Number(verseNum) || 1})">${word}</span>`;
+      if (lang === "gr" && stripGreekDiacritics(word).length === 0) return word;
+      const wIdx = wordCounter++;
+      return `<span class="bm-morph-word" title="🏛️ Tocca per analisi morfologica" onclick="event.stopPropagation(); openMorphPeekModal('${lang}', this, '${safeTrans}', ${vNum}, ${bId}, ${chNum}, ${wIdx})">${word}</span>`;
     });
   }).join("");
 }
 
-function applyOriginalMorphLinks(html, verseNum, transId) {
+function applyOriginalMorphLinks(html, verseNum, transId, bookId = state.bookId, chapter = state.chapter) {
   if (bmSettings.morphLinks === false) return html;
-  if (isGreekBible(transId)) return linkOriginalMorphWordsInHtml(html, "gr", transId, verseNum);
-  if (isHebrewBible(transId)) return linkOriginalMorphWordsInHtml(html, "he", transId, verseNum);
+  if (isGreekBible(transId)) return linkOriginalMorphWordsInHtml(html, "gr", transId, verseNum, bookId, chapter);
+  if (isHebrewBible(transId)) return linkOriginalMorphWordsInHtml(html, "he", transId, verseNum, bookId, chapter);
   return html;
 }
 
@@ -10496,12 +11160,69 @@ async function setMorphLinksSetting(on) {
   if (ok && main) main.scrollTop = top;
 }
 
-function openMorphPeekModal(lang, surface, transId = "", verseNum = 1) {
-  const cleanWord = String(surface || "").trim();
+function stepMorphPeekWord(delta) {
+  const ctx = bmLastInterlinearCtx;
+  if (!ctx || !Array.isArray(ctx.verseWords) || ctx.verseWords.length <= 1) return;
+  const curIdx = (Number.isInteger(ctx.wordIdx) && ctx.wordIdx >= 0 && ctx.wordIdx < ctx.verseWords.length) ? ctx.wordIdx : 0;
+  const nextIdx = curIdx + Number(delta || 0);
+  if (nextIdx < 0 || nextIdx >= ctx.verseWords.length) return;
+  bmHaptic(10);
+  openMorphPeekModal(ctx.lang, ctx.verseWords[nextIdx], ctx.transId, ctx.verseNum, ctx.bookId, ctx.chapter, nextIdx, ctx.verseWords);
+}
+
+function openMorphFromInterlinearRow(wordIdx) {
+  const ctx = bmLastInterlinearCtx;
+  if (!ctx || !Array.isArray(ctx.verseWords)) return;
+  const idx = Number(wordIdx);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= ctx.verseWords.length) return;
+  bmHaptic(10);
+  closeProModal();
+  openMorphPeekModal(ctx.lang, ctx.verseWords[idx], ctx.transId, ctx.verseNum, ctx.bookId, ctx.chapter, idx, ctx.verseWords);
+}
+
+async function openMorphPeekModal(lang, elOrSurface, transId = "", verseNum = 1, bookId = state.bookId, chapter = state.chapter, wordIdx = -1, presetVerseWords = null) {
+  const isEl = Boolean(elOrSurface && typeof elOrSurface === "object" && "textContent" in elOrSurface);
+  const cleanWord = String(isEl ? elOrSurface.textContent : elOrSurface || "").trim();
   if (!cleanWord) return;
-  const info = lang === "he" ? analyzeHebrewWordMorph(cleanWord) : analyzeGreekWordMorph(cleanWord);
+  const verseContainer = isEl ? elOrSurface.parentElement : null;
+  const verseWords = Array.isArray(presetVerseWords) && presetVerseWords.length
+    ? presetVerseWords
+    : (verseContainer
+      ? Array.from(verseContainer.querySelectorAll(".bm-morph-word")).map(s => String(s.textContent || "").trim()).filter(Boolean)
+      : [cleanWord]);
+  const resolvedIdx = (Number.isInteger(Number(wordIdx)) && Number(wordIdx) >= 0 && Number(wordIdx) < verseWords.length)
+    ? Number(wordIdx)
+    : Math.max(0, verseWords.indexOf(cleanWord));
+  const ctx = {
+    lang,
+    transId: transId || state.trans1 || "",
+    bookId: Number(bookId) || state.bookId,
+    chapter: Number(chapter) || state.chapter,
+    verseNum: Number(verseNum) || 1,
+    wordIdx: resolvedIdx,
+    verseWords
+  };
+  bmLastInterlinearCtx = ctx;
+
+  const reqId = ++peekReqId;
+  const corpus = await getExternalMorphCorpus(lang);
+  if (reqId !== peekReqId) return;
+
+  const info = analyzeOriginalWordSync(lang, cleanWord, corpus, ctx);
   const langLabel = lang === "he" ? "Ebraico Biblico (AT · RTL)" : "Greco Biblico (Koinè · NT / LXX)";
   const dirAttr = lang === "he" ? ' dir="rtl"' : "";
+  const sourceLabels = {
+    external_verse: "📦 Corpus Morfologico Integrale (contesto esatto)",
+    external_form: "📦 Corpus Morfologico Integrale Offline",
+    curated: "🏛️ Lessico Morfologico Curato",
+    curated_prefixed: "🏛️ Lessico Curato + Prefissi",
+    curated_affixed: "🏛️ Lessico Curato + Affissi",
+    strong: "🏺 Dizionario Strong Integrato",
+    rules: "⚙️ Analisi Strutturale Koinè / Masoretica"
+  };
+  const srcPill = sourceLabels[info.source]
+    ? `<div class="bm-morph-src-pill">${escapeHtml(sourceLabels[info.source])}</div>`
+    : "";
   const badgesHtml = [
     `<span class="bm-morph-badge gold">${escapeHtml(info.pos)}</span>`,
     ...(info.tags || []).map(t => `<span class="bm-morph-badge">${escapeHtml(t)}</span>`)
@@ -10515,9 +11236,20 @@ function openMorphPeekModal(lang, surface, transId = "", verseNum = 1) {
   const strongCodePrimary = info.code ? (String(info.code).match(/[HG]\d{1,4}/i) || [""])[0].toUpperCase() : "";
   const searchTerm = lang === "he" ? stripHebrewNiqqud(cleanWord) : cleanWord;
   const safeSearchTerm = escapeJsStr(searchTerm || cleanWord);
-  const safeTrans = escapeJsStr(transId || state.trans1 || "");
+  const safeTrans = escapeJsStr(ctx.transId);
+
+  const hasWordNav = verseWords.length > 1;
+  const hasPrevWord = hasWordNav && resolvedIdx > 0;
+  const hasNextWord = hasWordNav && resolvedIdx < verseWords.length - 1;
+  const wordNavHtml = hasWordNav ? `
+    <div class="bm-morph-nav-row">
+      <button type="button" class="nav-btn" style="padding:4px 9px; font-size:11.5px; ${hasPrevWord ? "" : "opacity:0.4;"}" ${hasPrevWord ? "" : "disabled"} onclick="stepMorphPeekWord(-1)">◀ Prec.</button>
+      <span class="bm-morph-nav-pos">Parola ${resolvedIdx + 1} / ${verseWords.length}</span>
+      <button type="button" class="nav-btn" style="padding:4px 9px; font-size:11.5px; ${hasNextWord ? "" : "opacity:0.4;"}" ${hasNextWord ? "" : "disabled"} onclick="stepMorphPeekWord(1)">Succ. ▶</button>
+    </div>` : "";
 
   openDialogModal(`
+    ${wordNavHtml}
     <div class="bm-morph-hero">
       <div class="bm-morph-kicker">🏛️ Interlineare Inverso · ${langLabel}</div>
       <div class="bm-morph-surface"${dirAttr}>${escapeHtml(cleanWord)}</div>
@@ -10526,17 +11258,129 @@ function openMorphPeekModal(lang, surface, transId = "", verseNum = 1) {
         <span>Lemma: <b${dirAttr} style="color:#fff; font-size:14px;">${escapeHtml(info.lemma || cleanWord)}</b></span>
         ${strongCodePrimary ? `<span class="bm-morph-badge gold">${escapeHtml(strongCodePrimary)}</span>` : ""}
       </div>
+      ${srcPill}
     </div>
     <div class="bm-morph-badges">${badgesHtml}</div>
     ${glossHtml}
     ${prefixesHtml}
     ${info.note ? `<div class="bm-morph-card"><div class="bm-morph-card-lbl">🎓 Nota Morfologica &amp; Esegetica</div><div>${escapeHtml(info.note)}</div></div>` : ""}
+    <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:7px;">
+      ${verseWords.length > 1 ? `<button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#ffd54f; --btn-glow:rgba(255,213,79,0.8); --bm-bg:linear-gradient(135deg,#00695c,#00897b); flex:1;" onclick="closeMyReadModal(); openVerseInterlinearModal();">🧬 Interlineare Versetto (${verseWords.length} parole)</button>` : ""}
+    </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); flex:0.75;" onclick="closeMyReadModal()">Chiudi</button>
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00e5ff; --btn-glow:rgba(0,229,255,0.8); flex:1.3;" onclick="closeMyReadModal(); searchWordInConcordance('${safeSearchTerm}', '${safeTrans}');">🔍 Cerca in Concordanza</button>
-      ${strongCodePrimary ? `<button type="button" class="myread-action-btn" style="--bm-bg:linear-gradient(135deg,#0d47a1,#1565c0); flex:1;" onclick="closeMyReadModal(); openDirectStrongCode('${escapeJsStr(strongCodePrimary)}', ${Number(verseNum) || 1});">🏺 Strong ${escapeHtml(strongCodePrimary)}</button>` : ""}
+      ${strongCodePrimary ? `<button type="button" class="myread-action-btn" style="--bm-bg:linear-gradient(135deg,#0d47a1,#1565c0); flex:1;" onclick="closeMyReadModal(); openDirectStrongCode('${escapeJsStr(strongCodePrimary)}', ${ctx.verseNum});">🏺 Strong ${escapeHtml(strongCodePrimary)}</button>` : ""}
     </div>
   `);
+}
+
+let bmLastInterlinearRows = [];
+
+async function openVerseInterlinearModal() {
+  const ctx = bmLastInterlinearCtx;
+  if (!ctx || !Array.isArray(ctx.verseWords) || !ctx.verseWords.length) return;
+  bmChimeHaptic();
+  const sid = ++proModalSessionId;
+  const book = getBook(ctx.bookId);
+  const refLabel = `${book.name} ${ctx.chapter}:${ctx.verseNum}`;
+  const badge = getShortBibleBadge(ctx.transId);
+  const dirAttr = ctx.lang === "he" ? ' dir="rtl"' : "";
+  const corpus = await getExternalMorphCorpus(ctx.lang);
+  if (sid !== proModalSessionId) return;
+
+  const rows = ctx.verseWords.map((w, i) =>
+    analyzeOriginalWordSync(ctx.lang, w, corpus, { ...ctx, wordIdx: i })
+  );
+  bmLastInterlinearRows = rows;
+
+  const rowsHtml = rows.map((r, i) => {
+    const codeStr = r.code ? ` · ${r.code}` : "";
+    const tagStr = [r.pos, ...(r.tags || [])].filter(Boolean).join(" · ");
+    const safeSearch = escapeJsStr(ctx.lang === "he" ? stripHebrewNiqqud(r.surface) : r.surface);
+    return `
+      <div class="bm-il-row" onclick="openMorphFromInterlinearRow(${i})" title="Tocca per aprire la scheda morfologica completa di questa parola">
+        <div class="bm-il-row-top">
+          <span><small style="color:var(--text-muted); font-weight:800;">${i + 1}.</small> <span class="bm-il-word"${dirAttr}>${escapeHtml(r.surface)}</span></span>
+          <span class="bm-il-row-right">
+            <span class="bm-il-translit">${escapeHtml(r.translit)}</span>
+            <button type="button" class="nav-btn" style="padding:2px 7px; font-size:11px;" onclick="event.stopPropagation(); closeProModal(); searchWordInConcordance('${safeSearch}', '${escapeJsStr(ctx.transId)}');" title="Cerca questa parola nella Concordanza" aria-label="Cerca ${escapeHtml(r.surface)} nella Concordanza">🔍</button>
+          </span>
+        </div>
+        <div class="bm-il-meta">
+          Lemma: <b${dirAttr} style="color:#fff;">${escapeHtml(r.lemma || r.surface)}</b><b style="color:#ffd54f;">${escapeHtml(codeStr)}</b> · ${escapeHtml(tagStr)}
+        </div>
+        ${r.gloss ? `<div class="bm-il-gloss">→ ${escapeHtml(r.gloss)}</div>` : ""}
+      </div>`;
+  }).join("");
+
+  const corpusBanner = corpus
+    ? `<div style="font-size:11.5px; color:#69f0ae; font-weight:700; margin-bottom:8px;">📦 Analisi alimentata dal Corpus Morfologico Integrale Offline (${(corpus.formCount || 0).toLocaleString("it-IT")} forme).</div>`
+    : `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">🏛️ Analisi offline integrata (${badge}). Puoi importare corpus integrali MorphGNT / MorphHB da <b>💾 Backup</b>.</div>`;
+
+  openProModal(`🧬 Interlineare — ${refLabel}`, `
+    ${corpusBanner}
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px;">
+      <button type="button" class="nav-btn" style="flex:1; font-size:12px; padding:6px 8px;" onclick="copyLastInterlinear(this)">📋 Copia Interlineare</button>
+      <button type="button" class="nav-btn" style="flex:1; font-size:12px; padding:6px 8px;" onclick="saveLastInterlinearAsNote(this)">📝 Salva in Appunti</button>
+    </div>
+    <div class="bm-il-list">${rowsHtml}</div>
+  `, sid);
+}
+
+function formatLastInterlinearPlain() {
+  const ctx = bmLastInterlinearCtx;
+  if (!ctx || !bmLastInterlinearRows.length) return "";
+  const book = getBook(ctx.bookId);
+  const refLabel = `${book.name} ${ctx.chapter}:${ctx.verseNum}`;
+  const badge = getShortBibleBadge(ctx.transId);
+  const lines = [`━━━ 🧬 INTERLINEARE: ${refLabel} (${badge}) ━━━`];
+  bmLastInterlinearRows.forEach((r, i) => {
+    const morph = [r.pos, ...(r.tags || [])].filter(Boolean).join(", ");
+    const code = r.code ? ` [${r.code}]` : "";
+    const gloss = r.gloss ? ` → ${r.gloss}` : "";
+    lines.push(`${i + 1}. ${r.surface} (${r.translit}) · Lemma: ${r.lemma || r.surface}${code} · ${morph}${gloss}`);
+  });
+  lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  return lines.join("\n");
+}
+
+async function copyLastInterlinear(btnEl) {
+  const txt = formatLastInterlinearPlain();
+  if (!txt) return;
+  await copyTextWithButtonFeedback(txt, btnEl, "✔ Interlineare copiato!", "chime");
+}
+
+function saveLastInterlinearAsNote(btnEl) {
+  const ctx = bmLastInterlinearCtx;
+  if (!ctx || !bmLastInterlinearRows.length || (btnEl && btnEl.disabled)) return;
+  bmChimeHaptic();
+  const book = getBook(ctx.bookId);
+  const refLabel = `${book.name} ${ctx.chapter}:${ctx.verseNum}`;
+  const dateStr = new Date().toLocaleDateString("it-IT");
+  const baseTitle = `🧬 Interlineare ${refLabel}`;
+  let uniqueRef = baseTitle;
+  let dupN = 2;
+  while (state.notes.some(x => x.ref === uniqueRef)) uniqueRef = `${baseTitle} (${dupN++})`;
+  state.notes.unshift({
+    id: Date.now(),
+    bookId: ctx.bookId,
+    chapter: ctx.chapter,
+    verse: ctx.verseNum,
+    verseSpec: String(ctx.verseNum),
+    ref: uniqueRef,
+    verseText: ctx.verseWords.join(" "),
+    isFreeNote: true,
+    text: formatLastInterlinearPlain(),
+    tags: ["interlineare", "studio"],
+    date: dateStr
+  });
+  safeSaveStorage("bm_notes", JSON.stringify(state.notes));
+  recordStudioDataEditedNow();
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "✔ Salvata!";
+  }
 }
 
 // Micro-algoritmo LCS (Longest Common Subsequence) su token normalizzati per Diff filologico (ordine, singolare/plurale, sostituzioni)
@@ -10585,10 +11429,10 @@ function computeLcsDiffFlags(baseRaw, targetRaw) {
 }
 
 // Evidenzia le parole diverse dal testo base con LCS filologico; codici Strong e nomi cliccabili restano intatti
-function highlightDiffText(baseStr, targetStr, verseNum = 1, targetTransId = state.trans2, bookId = state.bookId) {
+function highlightDiffText(baseStr, targetStr, verseNum = 1, targetTransId = state.trans2, bookId = state.bookId, forceDiff = false, chapter = state.chapter) {
   const plainTarget = stripTagsToPlainText(targetStr);
-  const linked = formatInlineStrongs(plainTarget, verseNum, targetTransId, bookId);
-  if (!state.diffMode || !baseStr || !plainTarget) return linked;
+  const linked = formatInlineStrongs(plainTarget, verseNum, targetTransId, bookId, chapter);
+  if ((!state.diffMode && !forceDiff) || !baseStr || !plainTarget) return linked;
   const isDiff = computeLcsDiffFlags(baseStr, plainTarget);
   let wordIdx = -1, inWord = false, inStrongBadge = false;
   return linked.split(/(<[^>]*>)/).map(part => {
@@ -11132,23 +11976,50 @@ const BM_SYNOPSIS_PRESETS = [
     ]
   },
 
-  // ─── AT → NT & CONFRONTO LXX / TESTO MASORETICO ───
+  // ─── AT → NT & CONFRONTO SUI 3 TESTIMONI (GRECO NT ↔ LXX ↔ MASORETICO WLC) ───
   {
-    id: "heb10_ps40", cat: "ot_nt", title: "«Un corpo mi hai preparato» vs «orecchi»",
-    note: "Ebrei 10:5 cita la Settanta greca (LXX: «corpo») anziché il Testo Masoretico ebraico (WLC: «mi hai aperto gli orecchi»).",
+    id: "heb10_ps40", cat: "ot_nt", title: "3 Testimoni: «Un corpo mi hai preparato» vs «orecchi»",
+    note: "Ebrei 10:5 (Greco NT) cita la Settanta (LXX: σῶμα, «corpo»; nota: in alcuni manoscritti LXX Sal 40 = Sal 39) anziché il Testo Masoretico (WLC: אָזְנַיִם, «orecchi»).",
     cols: [
-      { ref: "Ebrei 10:5-7", preferTrans: "" },
+      { ref: "Ebrei 10:5-7", preferTrans: "gb:westcott" },
       { ref: "Salmi 40:6-8", preferTrans: "gb:lxx" },
       { ref: "Salmi 40:6-8", preferTrans: "gb:wlc" }
     ]
   },
   {
-    id: "mt1_is7", cat: "ot_nt", title: "Emmanuele: parthenos (LXX) vs ʽalmàh (MT)",
-    note: "Matteo 1:23 segue la resa della Settanta (παρθένος, «vergine») di Isaia 7:14 (עַלְמָה, «giovane donna»).",
+    id: "mt1_is7", cat: "ot_nt", title: "3 Testimoni: Emmanuele · παρθένος (LXX) vs עַלְמָה (MT)",
+    note: "Matteo 1:23 (Greco NT) segue la resa greca della Settanta (παρθένος, «vergine») di Isaia 7:14 (ebraico WLC: עַלְמָה, «giovane donna»).",
     cols: [
-      { ref: "Matteo 1:21-23", preferTrans: "" },
+      { ref: "Matteo 1:21-23", preferTrans: "gb:westcott" },
       { ref: "Isaia 7:14", preferTrans: "gb:lxx" },
       { ref: "Isaia 7:14", preferTrans: "gb:wlc" }
+    ]
+  },
+  {
+    id: "acts8_is53", cat: "ot_nt", title: "3 Testimoni: L'eunuco etiope legge Isaia 53",
+    note: "Atti 8:32-33 (Greco NT) riproduce quasi alla lettera la Settanta greca (LXX) di Isaia 53:7-8 a confronto col Testo Masoretico (WLC).",
+    cols: [
+      { ref: "Atti 8:32-35", preferTrans: "gb:westcott" },
+      { ref: "Isaia 53:7-8", preferTrans: "gb:lxx" },
+      { ref: "Isaia 53:7-8", preferTrans: "gb:wlc" }
+    ]
+  },
+  {
+    id: "mt22_ps110", cat: "ot_nt", title: "3 Testimoni: «Geova ha detto al mio Signore»",
+    note: "Matteo 22:44 (Greco NT: Κύριος τῷ κυρίῳ μου) cita Salmo 110:1 — nella LXX entrambi sono κύριος, nel Masoretico WLC il primo è il Tetragramma יהוה (YHWH) e il secondo אֲדֹנִי (Adonì).",
+    cols: [
+      { ref: "Matteo 22:43-45", preferTrans: "gb:westcott" },
+      { ref: "Salmi 110:1-4", preferTrans: "gb:lxx" },
+      { ref: "Salmi 110:1-4", preferTrans: "gb:wlc" }
+    ]
+  },
+  {
+    id: "mt27_ps22", cat: "ot_nt", title: "3 Testimoni: «Dio mio, perché mi hai abbandonato?»",
+    note: "Il grido di Gesù in Matteo 27:46 (Greco NT) a confronto diretto con Salmo 22:1 nella Settanta (LXX) e nell'ebraico Masoretico (WLC).",
+    cols: [
+      { ref: "Matteo 27:46", preferTrans: "gb:westcott" },
+      { ref: "Salmi 22:1-2", preferTrans: "gb:lxx" },
+      { ref: "Salmi 22:1-2", preferTrans: "gb:wlc" }
     ]
   },
   {
@@ -11169,21 +12040,21 @@ const BM_SYNOPSIS_PRESETS = [
     ]
   },
   {
-    id: "acts8_is53", cat: "ot_nt", title: "L'eunuco etiope legge Isaia 53 (LXX vs MT)",
-    note: "Atti 8:32-33 riproduce il testo della Settanta greca di Isaia 53:7-8, che l'etiope stava leggendo sul carro.",
-    cols: [
-      { ref: "Atti 8:32-35", preferTrans: "" },
-      { ref: "Isaia 53:7-8", preferTrans: "gb:lxx" },
-      { ref: "Isaia 53:7-8", preferTrans: "gb:wlc" }
-    ]
-  },
-  {
     id: "heb7_ps110", cat: "ot_nt", title: "Sacerdote alla maniera di Melchisedec",
     note: "L'argomentazione di Ebrei 7 costruita sull'incrocio fra Salmo 110:4 e Genesi 14:18-20.",
     cols: [
       { ref: "Ebrei 7:1-4", preferTrans: "" },
       { ref: "Salmi 110:1-4", preferTrans: "" },
       { ref: "Genesi 14:18-20", preferTrans: "" }
+    ]
+  },
+  {
+    id: "lev16_heb9", cat: "ot_nt", title: "Giorno di Espiazione: Levitico 16 vs Ebrei 9",
+    note: "Tipologia del Santissimo e del sacrificio espiatorio (Levitico 16) applicata all'ingresso di Cristo nel cielo (Ebrei 9 e 13).",
+    cols: [
+      { ref: "Levitico 16:15-17", preferTrans: "" },
+      { ref: "Ebrei 9:11-14", preferTrans: "" },
+      { ref: "Ebrei 13:11-12", preferTrans: "" }
     ]
   },
 
@@ -11252,7 +12123,7 @@ function getSynopsisSelectableBibles() {
   state.downloadedBibles.forEach(id => {
     if (id && !map.has(id)) map.set(id, getCatalogBibleEntryMeta(id));
   });
-  ["gb:lxx", "gb:wlc", "gb:wh", "gb:tr"].forEach(origId => {
+  ["gb:lxx", "gb:wlc", "gb:westcott", "gb:textusreceptus", "gb:tischendorf", "gb:byzantine"].forEach(origId => {
     if (bmGlobalCatalogMap.has(origId) && !map.has(origId)) {
       map.set(origId, bmGlobalCatalogMap.get(origId));
     }
@@ -11281,15 +12152,49 @@ function applySynopsisPresetById(presetId) {
   return true;
 }
 
-async function openSynopsisView(presetId = null, fromBack = false) {
+async function openSynopsisView(presetId = null, fromBack = false, customSnap = null) {
   bmChimeHaptic();
   if (!fromBack && currentViewContext.type !== "synopsis") {
     saveCurrentPositionToHistory();
   }
-  if (presetId) applySynopsisPresetById(presetId);
+  if (customSnap && Array.isArray(customSnap.cols)) {
+    bmSynopsisState.presetId = customSnap.presetId || "";
+    bmSynopsisState.title = customSnap.title || "Sinossi Multi-Pericope";
+    bmSynopsisState.note = customSnap.note || "";
+    bmSynopsisState.colCount = customSnap.colCount === 3 ? 3 : 2;
+    bmSynopsisState.diff = Boolean(customSnap.diff);
+    const nextCols = [];
+    for (let i = 0; i < 3; i++) {
+      const src = customSnap.cols[i] || bmSynopsisState.cols[i] || { ref: "Salmi 23:1-6", transId: "" };
+      nextCols.push({ ref: String(src.ref || ""), transId: String(src.transId || ""), lxxShiftedFromMt: Boolean(src.lxxShiftedFromMt), lxxOrigMtRef: String(src.lxxOrigMtRef || "") });
+    }
+    bmSynopsisState.cols = nextCols;
+  } else if (presetId) {
+    applySynopsisPresetById(presetId);
+  }
   closeActionBar();
   clearSpeechContext();
   await renderSynopsisView();
+}
+
+function openThreeWitnessesSynopsis(otRef, ntRef, titleStr = "", noteStr = "") {
+  closeMyReadModal();
+  closeProModal();
+  const ntTrans = resolveSynopsisPreferredTrans("gb:westcott");
+  const lxxTrans = resolveSynopsisPreferredTrans("gb:lxx");
+  const wlcTrans = resolveSynopsisPreferredTrans("gb:wlc");
+  openSynopsisView(null, false, {
+    presetId: "",
+    title: titleStr || `3 Testimoni: ${ntRef} ↔ ${otRef}`,
+    note: noteStr || "Confronto diretto sui tre testimoni originali: Greco NT (Westcott-Hort) ↔ Settanta greca (LXX) ↔ Testo Masoretico ebraico (WLC). Tocca qualsiasi parola greca o ebraica per l'analisi morfologica.",
+    colCount: 3,
+    diff: false,
+    cols: [
+      { ref: ntRef, transId: ntTrans },
+      { ref: otRef, transId: lxxTrans },
+      { ref: otRef, transId: wlcTrans }
+    ]
+  });
 }
 
 function setSynopsisColCount(n) {
@@ -11316,6 +12221,8 @@ function applySynopsisColumnInputs() {
     if (trSel) {
       bmSynopsisState.cols[i].transId = trSel.value || "";
     }
+    bmSynopsisState.cols[i].lxxShiftedFromMt = false;
+    bmSynopsisState.cols[i].lxxOrigMtRef = "";
   }
   bmSynopsisState.presetId = "";
   bmSynopsisState.title = bmSynopsisState.cols.slice(0, cnt).map(c => c.ref).join(" | ");
@@ -11360,6 +12267,66 @@ function renderSynopsisPresetsModalBody() {
       <div class="bm-syn-preset-desc">${escapeHtml(p.note)}</div>
     </div>`).join("");
   wrap.innerHTML = `${tabsHtml}<div class="bm-syn-preset-list">${cardsHtml}</div>`;
+}
+
+// Mappatura canonica completa dei Salmi tra Testo Masoretico (WLC) e Settanta greca (LXX)
+function mapPsalmChapterMtLxx(chapter, toLxx = true) {
+  const ch = Number(chapter) || 1;
+  if (ch <= 8 || ch >= 148) return ch;
+  if (toLxx) {
+    if (ch === 9 || ch === 10) return 9;
+    if (ch <= 113) return ch - 1;
+    if (ch === 114 || ch === 115) return 113;
+    if (ch === 116) return 114;
+    if (ch <= 146) return ch - 1;
+    if (ch === 147) return 146;
+    return ch;
+  }
+  if (ch === 9) return 10;
+  if (ch <= 112) return ch + 1;
+  if (ch === 113) return 114;
+  if (ch === 114 || ch === 115) return 116;
+  if (ch <= 145) return ch + 1;
+  if (ch === 146 || ch === 147) return 147;
+  return ch;
+}
+
+function getSynopsisLxxPsalmToggleInfo(col) {
+  if (!col) return null;
+  const effTrans = col.transId || state.trans1;
+  if (effTrans !== "gb:lxx") return null;
+  const parsed = col.parsed || parseRefStringToTarget(col.ref, false, "it");
+  if (!parsed || Number(parsed.bookId) !== 19) return null;
+  const ch = Number(parsed.chapter) || 0;
+  if (ch < 9 || ch > 147) return null;
+  const isAlreadyShifted = Boolean(col.lxxShiftedFromMt);
+  if (isAlreadyShifted && col.lxxOrigMtRef) {
+    const origP = parseRefStringToTarget(col.lxxOrigMtRef, false, "it");
+    const origCh = origP ? origP.chapter : mapPsalmChapterMtLxx(ch, false);
+    return { altRef: col.lxxOrigMtRef, label: `🔄 MT Sal ${origCh}`, nextShifted: false };
+  }
+  const altCh = mapPsalmChapterMtLxx(ch, !isAlreadyShifted);
+  if (altCh === ch) return null;
+  const vSpec = parsed.vSpec ? `:${parsed.vSpec}` : "";
+  return {
+    altRef: `Salmi ${altCh}${vSpec}`,
+    label: isAlreadyShifted ? `🔄 MT Sal ${altCh}` : `🔄 LXX Sal ${altCh}`,
+    nextShifted: !isAlreadyShifted
+  };
+}
+
+function toggleSynopsisColLxxPsalms(colIdx, altRef, nextShifted) {
+  bmHaptic(12);
+  const col = bmSynopsisState.cols[Number(colIdx)];
+  if (!col || !altRef) return;
+  if (nextShifted) {
+    col.lxxOrigMtRef = col.ref;
+  } else {
+    col.lxxOrigMtRef = "";
+  }
+  col.ref = String(altRef);
+  col.lxxShiftedFromMt = Boolean(nextShifted);
+  renderSynopsisView();
 }
 
 function openSynopsisColInReader(colIdx) {
@@ -11455,11 +12422,18 @@ async function renderSynopsisView() {
 
   const colsEditorHtml = Array.from({ length: cnt }, (_, i) => {
     const col = bmSynopsisState.cols[i];
+    const lxxCfgToggle = getSynopsisLxxPsalmToggleInfo(col);
+    const lxxCfgBtn = lxxCfgToggle
+      ? `<button type="button" class="nav-btn" style="padding:2px 6px; font-size:10.5px;" onclick="toggleSynopsisColLxxPsalms(${i}, '${escapeJsStr(lxxCfgToggle.altRef)}', ${lxxCfgToggle.nextShifted})" title="Alterna numerazione Salmi Masoretica ↔ Settanta (LXX; nei Salmi con soprascritta il versetto LXX può slittare di +1)">${escapeHtml(lxxCfgToggle.label)}</button>`
+      : "";
     return `
       <div class="bm-syn-col-cfg">
         <div class="bm-syn-col-cfg-head">
           <span>Colonna ${i + 1}</span>
-          <button type="button" class="nav-btn" style="padding:2px 7px; font-size:11px;" onclick="openSynopsisColInReader(${i})" title="Apri questo passo in lettura completa">📖 Apri</button>
+          <span style="display:flex; gap:4px; align-items:center;">
+            ${lxxCfgBtn}
+            <button type="button" class="nav-btn" style="padding:2px 7px; font-size:11px;" onclick="openSynopsisColInReader(${i})" title="Apri questo passo in lettura completa">📖 Apri</button>
+          </span>
         </div>
         <div class="bm-syn-ref-row">
           <input type="text" id="bmSynRef_${i}" class="search-input bm-syn-ref-input" value="${escapeHtml(col.ref)}" placeholder="Es. Matteo 24:1-14" onkeydown="if(event.key==='Enter') applySynopsisColumnInputs()">
@@ -11494,7 +12468,7 @@ async function renderSynopsisView() {
   const colTargets = bmSynopsisState.cols.slice(0, cnt).map(c => {
     const parsed = parseRefStringToTarget(c.ref, false, "it");
     const effectiveTrans = c.transId || state.trans1;
-    return { rawRef: c.ref, parsed, transId: effectiveTrans };
+    return { rawRef: c.ref, parsed, transId: effectiveTrans, lxxShiftedFromMt: Boolean(c.lxxShiftedFromMt), lxxOrigMtRef: c.lxxOrigMtRef || "" };
   });
 
   const fetched = await Promise.all(colTargets.map(async (ct) => {
@@ -11506,9 +12480,10 @@ async function renderSynopsisView() {
     try {
       const chVerses = await fetchChapterData(ct.transId, bookId, chapter);
       const wanted = parseVerseSpecToArray(vSpec);
+      const truncatedTotal = !wanted.length && chVerses.length > 40 ? chVerses.length : 0;
       const slice = wanted.length
         ? chVerses.filter(v => wanted.includes(Number(v.verse)))
-        : chVerses.slice(0, 20);
+        : chVerses.slice(0, 40);
       return {
         ...ct,
         bookId,
@@ -11516,16 +12491,20 @@ async function renderSynopsisView() {
         displayRef,
         transBadge: getShortBibleBadge(ct.transId),
         verses: slice,
+        truncatedTotal,
         errorMsg: slice.length ? "" : "Nessun versetto trovato nell'intervallo richiesto."
       };
     } catch (err) {
       const isEpub = Boolean(err && (err.bmCode === "EPUB_NOT_IMPORTED" || err.message === "EPUB_NOT_IMPORTED"));
+      const isNetSrv = Boolean(err && err.bmCode === "NET_UNAVAILABLE");
       const msg = isEpub
         ? "Edizione EPUB/Studio non ancora importata."
-        : (navigator.onLine === false && !isBibleReadyOffline(ct.transId)
-          ? "Sei offline e questa edizione non è scaricata."
-          : "Passo non presente in questa edizione (es. libro AT in edizione solo NT).");
-      return { ...ct, bookId, chapter, displayRef, transBadge: getShortBibleBadge(ct.transId), verses: [], errorMsg: msg };
+        : (isNetSrv && navigator.onLine !== false
+          ? "Server online temporaneamente non raggiungibile."
+          : (navigator.onLine === false && !isBibleReadyOffline(ct.transId)
+            ? "Sei offline e questa edizione non è scaricata."
+            : "Passo non presente in questa edizione (es. libro AT in edizione solo NT)."));
+      return { ...ct, bookId, chapter, displayRef, transBadge: getShortBibleBadge(ct.transId), verses: [], truncatedTotal: 0, errorMsg: msg, offlineMissing: Boolean(!isEpub && navigator.onLine === false && !isBibleReadyOffline(ct.transId)) };
     }
   }));
 
@@ -11542,11 +12521,18 @@ async function renderSynopsisView() {
   const maxRows = Math.max(1, ...fetched.map(c => c.verses.length));
   const colsCls = cnt === 3 ? "cols-3" : "cols-2";
 
-  const headCellsHtml = fetched.map((col, idx) => `
+  const headCellsHtml = fetched.map((col, idx) => {
+    const lxxToggle = getSynopsisLxxPsalmToggleInfo(col);
+    const lxxBtn = lxxToggle
+      ? `<div class="bm-syn-lxx-row"><button type="button" class="nav-btn" style="padding:2px 6px; font-size:10.5px;" onclick="toggleSynopsisColLxxPsalms(${idx}, '${escapeJsStr(lxxToggle.altRef)}', ${lxxToggle.nextShifted})" title="Alterna numerazione Salmi Masoretica ↔ Settanta (LXX; nei Salmi con soprascritta il versetto LXX può slittare di +1)">${escapeHtml(lxxToggle.label)}</button></div>`
+      : "";
+    return `
     <div class="bm-syn-head-cell">
       <span class="bm-syn-head-ref" onclick="openSynopsisColInReader(${idx})" title="Apri nel lettore principale">${escapeHtml(col.displayRef)}</span>
-      <span class="bm-syn-head-trans">${escapeHtml(col.transBadge)}${col.verses.length ? ` · ${col.verses.length} v.` : ""}</span>
-    </div>`).join("");
+      <span class="bm-syn-head-trans">${escapeHtml(col.transBadge)}${col.verses.length ? (col.truncatedTotal ? ` · primi ${col.verses.length}/${col.truncatedTotal} v.` : ` · ${col.verses.length} v.`) : ""}</span>
+      ${lxxBtn}
+    </div>`;
+  }).join("");
 
   const renderSynopsisCell = (col, rowIdx, basePlainText) => {
     const rtl = isRtlBible(col.transId);
@@ -11554,7 +12540,10 @@ async function renderSynopsisView() {
     const rtlCls = rtl ? " bm-rtl" : "";
     const tagHdr = `<div class="bm-syn-cell-tag">${escapeHtml(col.displayRef)} · ${escapeHtml(col.transBadge)}</div>`;
     if (col.errorMsg && rowIdx === 0) {
-      return `<div class="bm-syn-cell">${tagHdr}<span style="font-size:12.5px; color:var(--text-muted);">ℹ️ ${escapeHtml(col.errorMsg)}</span></div>`;
+      const offHint = col.offlineMissing
+        ? `<div style="margin-top:6px;"><button type="button" class="nav-btn" style="font-size:11px; padding:3px 8px;" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`
+        : "";
+      return `<div class="bm-syn-cell">${tagHdr}<span style="font-size:12.5px; color:var(--text-muted);">ℹ️ ${escapeHtml(col.errorMsg)}</span>${offHint}</div>`;
     }
     const vObj = col.verses[rowIdx];
     if (!vObj) {
@@ -11563,12 +12552,9 @@ async function renderSynopsisView() {
     const plain = stripTagsToPlainText(vObj.text);
     let bodyHtml;
     if (bmSynopsisState.diff && basePlainText && col !== fetched[0]) {
-      const prevDiffMode = state.diffMode;
-      state.diffMode = true;
-      bodyHtml = highlightDiffText(basePlainText, plain, vObj.verse, col.transId, col.bookId);
-      state.diffMode = prevDiffMode;
+      bodyHtml = highlightDiffText(basePlainText, plain, vObj.verse, col.transId, col.bookId, true, col.chapter);
     } else {
-      bodyHtml = formatInlineStrongs(plain, vObj.verse, col.transId, col.bookId);
+      bodyHtml = formatInlineStrongs(plain, vObj.verse, col.transId, col.bookId, col.chapter);
     }
     return `<div class="bm-syn-cell${rtlCls}"${dirAttr}>${tagHdr}<span class="verse-num">${vObj.verse}</span><span>${bodyHtml}</span></div>`;
   };
@@ -13340,7 +14326,7 @@ function buildEditorialNotesDossierData(notesList) {
   const tagCounts = new Map();
   const verseMap = new Map();
 
-  const registerCitation = (refStr, noteNum, isAnchor, defaultBookId = null) => {
+  const registerCitation = (refStr, noteNum, isAnchor) => {
     const parsed = parseRefStringToTarget(refStr, false, "it");
     if (!parsed || !parsed.book) return;
     const vSpecClean = String(parsed.vSpec || "").replace(/[.;:!?]+$/, "").trim();
@@ -13376,10 +14362,10 @@ function buildEditorialNotesDossierData(notesList) {
     const isFree = isFreeStudioNote(n);
     const defaultBookId = (!isFree && Number(n.bookId) >= 1 && Number(n.bookId) <= 66) ? Number(n.bookId) : null;
     if (!isFree && n.ref) {
-      registerCitation(n.ref, noteNum, true, defaultBookId);
+      registerCitation(n.ref, noteNum, true);
     }
     const citedInText = bpCitedRefs(n.text || "", defaultBookId, "it");
-    citedInText.forEach(r => registerCitation(r, noteNum, false, defaultBookId));
+    citedInText.forEach(r => registerCitation(r, noteNum, false));
   });
 
   const verseIndex = Array.from(verseMap.values()).sort((a, b) =>
@@ -13545,7 +14531,7 @@ function renderEditorialDossierInnerHtml(data, resolvedVersesMap, transBadge, is
       ${notesHtml}
       ${indexSectionHtml}
       <div class="bm-ed-colophon">
-        Generato offline da <b>Bibbia Multilingue PRO v20.0.0</b> &middot; ${escapeHtml(data.dateStr)}
+        Generato offline da <b>Bibbia Multilingue PRO v20.0.5</b> &middot; ${escapeHtml(data.dateStr)}
       </div>
     </div>`;
 }
@@ -13629,7 +14615,7 @@ function buildEditorialDossierMarkdown(data, resolvedVersesMap, transBadge) {
     data.verseIndex.forEach(entry => {
       const refs = entry.noteNums.map(num => `#${num}`).join(", ");
       const ex = (resolvedVersesMap && resolvedVersesMap.get(entry.key))
-        ? resolvedVersesMap.get(entry.key).replace(/\|/g, "/")
+        ? resolvedVersesMap.get(entry.key).replace(/\|/g, "/").replace(/\s+/g, " ").trim()
         : (entry.isNt ? "NT" : "AT");
       lines.push(`| **${entry.displayRef}** | ${refs} | ${ex} |`);
     });
@@ -14421,7 +15407,7 @@ function showSearchView(fromBack = false) {
       </select>
     </div>
     <div id="bmRecentSearchesBar" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; align-items:center;"></div>
-    <div id="searchResults"><div class="loader">Inserisci una parola o frase (modalità <b>Parola intera</b> attiva di default; supporta <b>AND / OR / NOT</b> in maiuscolo, <code>-parola</code> per escludere e virgolette, es. <code>"spirito santo" AND fede -paura</code>) e premi <b>🔍 Bibbia</b> per risultati + <b>🔥 Mappa Termica 66 Libri</b>, oppure <b>🌐 6 Pilastri</b>.</div></div>
+    <div id="searchResults"><div class="loader">Inserisci una parola o frase (modalità <b>Parola intera</b> attiva di default; supporta <b>AND / OR / NOT</b>, prossimità <b>NEAR/5</b>, radici con <code>*</code> es. <code>giust*</code>, <code>-parola</code> per escludere e virgolette, es. <code>patto NEAR/5 sangue</code>) e premi <b>🔍 Bibbia</b> per risultati + <b>🔥 Mappa Termica 66 Libri</b>, oppure <b>🌐 6 Pilastri</b>.</div></div>
   `;
   renderRecentSearchChips();
   if (fromBack && lastSearchKind === "omni" && cachedOmniQuery && cachedOmniHtml) {
@@ -14644,7 +15630,7 @@ let cachedSearchMatches = [];
 let searchBookFacetId = 0;
 let searchHeatmapOpen = false;
 let lastSearchModePref = "whole_word";
-let cachedSearchMeta = { query: "", total: 0, transId: "", scope: "", mode: "", queryWords: [] };
+let cachedSearchMeta = { query: "", total: 0, totalOccurrences: 0, transId: "", scope: "", mode: "", queryWords: [] };
 let lastSearchKind = "bible";
 let cachedOmniQuery = "";
 let cachedOmniHtml = "";
@@ -14760,13 +15746,18 @@ async function executeSearch(page = 1) {
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .replace(/\s+/g, " ")
       .trim();
+    const normalizeQueryTerm = (str) => normalizeForSearch(str)
+      .replace(/[^\p{L}\p{N}*\s]/gu, " ")
+      .replace(/\*+/g, "*")
+      .replace(/\s+/g, " ")
+      .trim();
     const parseQuotedTerms = (segment) => {
       const terms = [];
       const re = /"([^"]+)"|“([^”]+)”|«([^»]+)»|(\S+)/g;
       let m;
       while ((m = re.exec(String(segment || ""))) !== null) {
-        const phr = normalizeForPhrase(m[1] || m[2] || m[3] || m[4] || "");
-        if (phr) terms.push(phr);
+        const phr = normalizeQueryTerm(m[1] || m[2] || m[3] || m[4] || "");
+        if (phr && phr !== "*") terms.push(phr);
       }
       return terms;
     };
@@ -14794,16 +15785,115 @@ async function executeSearch(page = 1) {
       return out;
     };
     const queryNorm = normalizeForPhrase(rawQuery);
+    const queryWildNorm = normalizeQueryTerm(rawQuery);
     const hasQuotes = /["“”«»]/.test(rawQuery);
     const strippedForOpCheck = rawQuery.replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
-    const hasMinusExclude = mode !== "exact_phrase" && /(?:^|\s)-(?:["“«]|\p{L}|\p{N})/u.test(rawQuery);
-    const hasBoolOp = mode !== "exact_phrase" && (/\s+(?:AND|OR|NOT)\s+/.test(strippedForOpCheck) || /^NOT\s+/.test(strippedForOpCheck) || hasMinusExclude);
-    const queryTerms = hasQuotes ? parseQuotedTerms(rawQuery) : queryNorm.split(" ").filter(Boolean);
-    let hlTermsList = queryTerms;
+    const hasMinusExclude = mode !== "exact_phrase" && /(?:^|\s)-(?:["“«]|\p{L}|\p{N}|\*)/u.test(rawQuery);
+    const hasNearOp = mode !== "exact_phrase" && /\s+NEAR(?:\/\d{1,2})?\s+/.test(strippedForOpCheck);
+    const hasBoolOp = mode !== "exact_phrase" && (hasNearOp || /\s+(?:AND|OR|NOT)\s+/.test(strippedForOpCheck) || /^NOT\s+/.test(strippedForOpCheck) || hasMinusExclude);
+    const queryTerms = hasQuotes ? parseQuotedTerms(rawQuery) : queryWildNorm.split(" ").filter(t => t && t !== "*");
+    let hlTermsList = [...new Set(queryTerms)];
     const isWholeWordMode = mode === "whole_word";
-    const termMatchesNorm = (normTxt, term) => (
-      isWholeWordMode ? (` ${normTxt} `.includes(` ${term} `)) : normTxt.includes(term)
-    );
+    const termRegexCache = new Map();
+    const compileTermSpec = (term) => {
+      if (termRegexCache.has(term)) return termRegexCache.get(term);
+      const hasWild = term.includes("*");
+      const esc = term.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[\\p{L}\\p{N}]*");
+      const bounded = isWholeWordMode || hasWild;
+      // 100% lookbehind-free per massima portabilità su tutti i motori JS/WebKit
+      const reTest = new RegExp(bounded ? `(?:^| )${esc}(?=$| )` : esc, "u");
+      const reCount = new RegExp(bounded ? `(^| )(${esc})(?=$| )` : `(${esc})`, "gu");
+      const words = term.split(" ").filter(Boolean);
+      const wordReList = words.map(w => {
+        const we = w.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[\\p{L}\\p{N}]*");
+        return new RegExp(bounded ? `^${we}$` : we, "u");
+      });
+      const spec = { term, hasWild, bounded, reTest, reCount, words, wordReList };
+      termRegexCache.set(term, spec);
+      return spec;
+    };
+    const termMatchesNorm = (normTxt, term) => {
+      const spec = compileTermSpec(term);
+      if (!spec.hasWild) {
+        return isWholeWordMode ? (` ${normTxt} `.includes(` ${term} `)) : normTxt.includes(term);
+      }
+      return spec.reTest.test(normTxt);
+    };
+    const findTermWordSpans = (normWords, term) => {
+      const spec = compileTermSpec(term);
+      const k = spec.wordReList.length;
+      if (!k || k > normWords.length) return [];
+      const spans = [];
+      for (let i = 0; i <= normWords.length - k; i++) {
+        let ok = true;
+        for (let j = 0; j < k; j++) {
+          if (!spec.wordReList[j].test(normWords[i + j])) { ok = false; break; }
+        }
+        if (ok) spans.push([i, i + k - 1]);
+      }
+      return spans;
+    };
+    const nearPairMatchesNorm = (normTxt, termA, termB, maxDist) => {
+      if (!termMatchesNorm(normTxt, termA) || !termMatchesNorm(normTxt, termB)) return false;
+      const words = normTxt.split(" ").filter(Boolean);
+      const spansA = findTermWordSpans(words, termA);
+      const spansB = findTermWordSpans(words, termB);
+      if (!spansA.length || !spansB.length) return false;
+      for (let i = 0; i < spansA.length; i++) {
+        const [a0, a1] = spansA[i];
+        for (let j = 0; j < spansB.length; j++) {
+          const [b0, b1] = spansB[j];
+          const gap = b0 > a1 ? (b0 - a1) : (a0 > b1 ? (a0 - b1) : 0);
+          if (gap <= maxDist) return true;
+        }
+      }
+      return false;
+    };
+    const countOccurrencesInNorm = (normTxt, termsList) => {
+      if (!termsList || !termsList.length) return 1;
+      if (termsList.length === 1) {
+        const spec = compileTermSpec(termsList[0]);
+        spec.reCount.lastIndex = 0;
+        let total = 0;
+        let m;
+        while ((m = spec.reCount.exec(normTxt)) !== null) {
+          const matchedToken = spec.bounded ? m[2] : m[1];
+          if (!matchedToken) { spec.reCount.lastIndex++; continue; }
+          total++;
+          if (spec.bounded) {
+            spec.reCount.lastIndex = m.index + (m[1] ? m[1].length : 0) + matchedToken.length;
+          }
+        }
+        return Math.max(1, total);
+      }
+      const spans = [];
+      for (let i = 0; i < termsList.length; i++) {
+        const spec = compileTermSpec(termsList[i]);
+        spec.reCount.lastIndex = 0;
+        let m;
+        while ((m = spec.reCount.exec(normTxt)) !== null) {
+          const matchedToken = spec.bounded ? m[2] : m[1];
+          if (!matchedToken) { spec.reCount.lastIndex++; continue; }
+          const s = m.index + (spec.bounded && m[1] ? m[1].length : 0);
+          const e = s + matchedToken.length;
+          spans.push([s, e]);
+          if (spec.bounded) spec.reCount.lastIndex = e;
+        }
+      }
+      if (!spans.length) return 1;
+      spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+      let mergedCount = 1;
+      let prevEnd = spans[0][1];
+      for (let i = 1; i < spans.length; i++) {
+        if (spans[i][0] >= prevEnd) {
+          mergedCount++;
+          prevEnd = spans[i][1];
+        } else if (spans[i][1] > prevEnd) {
+          prevEnd = spans[i][1];
+        }
+      }
+      return mergedCount;
+    };
     const buildMatcher = (qRaw) => {
       if (mode === "exact_phrase") {
         if (!queryNorm) return () => false;
@@ -14811,28 +15901,43 @@ async function executeSearch(page = 1) {
         return (normTxt) => normTxt.includes(queryNorm);
       }
       if (hasBoolOp) {
-        // Operatori booleani MAIUSCOLI (AND / OR / NOT) + scorciatoia -parola/-"frase" (non interferisce con "do not fear" / "faith and hope")
+        // Operatori booleani MAIUSCOLI (AND / OR / NOT), prossimità NEAR/n, wildcard * e -esclusione
         const parseBoolBranch = (branchStr) => {
           const inc = [];
           const exc = [];
+          const nears = [];
           const re = /(-)?(?:"([^"]+)"|“([^”]+)”|«([^»]+)»|(\S+))/g;
           let m;
           let nextNeg = false;
+          let pendingNear = null;
           while ((m = re.exec(String(branchStr || ""))) !== null) {
             const hasMinus = Boolean(m[1]);
             const quoted = m[2] || m[3] || m[4];
             const bare = m[5] || "";
             if (!hasMinus && !quoted) {
               if (bare === "AND") continue;
-              if (bare === "NOT") { nextNeg = true; continue; }
+              if (bare === "NOT") { nextNeg = true; pendingNear = null; continue; }
+              const nearM = bare.match(/^NEAR(?:\/(\d{1,2}))?$/);
+              if (nearM && inc.length > 0) {
+                pendingNear = { prev: inc[inc.length - 1], dist: Math.min(40, Math.max(1, parseInt(nearM[1] || "5", 10))) };
+                continue;
+              }
             }
-            const phr = normalizeForPhrase(quoted || bare);
-            if (!phr) { nextNeg = false; continue; }
-            if (hasMinus || nextNeg) exc.push(phr);
-            else inc.push(phr);
+            const phr = normalizeQueryTerm(quoted || bare);
+            if (!phr || phr === "*") { nextNeg = false; pendingNear = null; continue; }
+            if (hasMinus || nextNeg) {
+              exc.push(phr);
+              pendingNear = null;
+            } else {
+              inc.push(phr);
+              if (pendingNear) {
+                nears.push({ a: pendingNear.prev, b: phr, dist: pendingNear.dist });
+                pendingNear = null;
+              }
+            }
             nextNeg = false;
           }
-          return { inc, exc };
+          return { inc, exc, nears };
         };
         const branches = splitOutsideQuotes(qRaw, "OR")
           .map(parseBoolBranch)
@@ -14841,7 +15946,8 @@ async function executeSearch(page = 1) {
         hlTermsList = [...new Set(branches.flatMap(b => b.inc))];
         return (normTxt) => branches.some(b =>
           b.inc.every(t => termMatchesNorm(normTxt, t)) &&
-          b.exc.every(e => !termMatchesNorm(normTxt, e))
+          b.exc.every(e => !termMatchesNorm(normTxt, e)) &&
+          b.nears.every(np => nearPairMatchesNorm(normTxt, np.a, np.b, np.dist))
         );
       }
       if (!queryTerms.length) return () => false;
@@ -14924,13 +16030,15 @@ async function executeSearch(page = 1) {
         if (scope === "pent" && bNum > 5) continue;
         if (scope === "gosp" && (bNum < 40 || bNum > 44)) continue;
         if (matchLogic(r.norm)) {
-          allMatches.push({ bookId: bNum, bookName: r.bookName, ch: r.ch, v: r.v, text: r.text });
+          const occ = countOccurrencesInNorm(r.norm, hlTermsList);
+          allMatches.push({ bookId: bNum, bookName: r.bookName, ch: r.ch, v: r.v, text: r.text, occ });
         }
       }
+      const totalOccurrences = allMatches.reduce((acc, item) => acc + (item.occ || 1), 0);
       cachedSearchMatches = allMatches;
       searchBookFacetId = 0;
       lastSearchKind = "bible";
-      cachedSearchMeta = { query: rawQuery, total: allMatches.length, transId: searchTransId, scope, mode, queryWords: hlTermsList };
+      cachedSearchMeta = { query: rawQuery, total: allMatches.length, totalOccurrences, transId: searchTransId, scope, mode, queryWords: hlTermsList };
     } catch (e) {
       console.debug(e);
       if (reqId !== searchReqId || currentViewContext.type !== "search") return;
@@ -14955,8 +16063,9 @@ function renderSearchResultsPage(preserveScroll = false) {
   // Distribuzione per libro (Faceting cliccabile istantaneo senza nuova scansione)
   const bookCountsMap = new Map();
   cachedSearchMatches.forEach(m => {
-    const cur = bookCountsMap.get(m.bookId) || { id: m.bookId, name: m.bookName, count: 0 };
+    const cur = bookCountsMap.get(m.bookId) || { id: m.bookId, name: m.bookName, count: 0, occ: 0 };
     cur.count++;
+    cur.occ += (m.occ || 1);
     bookCountsMap.set(m.bookId, cur);
   });
   const bookFacets = Array.from(bookCountsMap.values()).sort((a, b) => (b.count - a.count) || (a.id - b.id));
@@ -14989,22 +16098,22 @@ function renderSearchResultsPage(preserveScroll = false) {
   const isWholeWordHl = cachedSearchMeta.mode === "whole_word";
   const wordCharRe = /[\p{L}\p{N}\p{M}]/u;
 
-  const activeTermRegexes = queryWords
-    .filter(w => w && w.length >= 2)
-    .map(w => buildAccentInsensitiveRegex(w));
+  const activeTermSpecs = queryWords
+    .filter(w => w && w.replace(/\*/g, "").length >= ((isWholeWordHl || w.includes("*")) ? 1 : 2))
+    .map(w => ({ rgx: buildAccentInsensitiveRegex(w, w.includes("*")), requireBounds: isWholeWordHl || w.includes("*") }));
   const highlightSearchMatches = (plainText) => {
     const raw = String(plainText || "");
-    if (!activeTermRegexes.length) return escapeHtml(raw);
+    if (!activeTermSpecs.length) return escapeHtml(raw);
     const ranges = [];
-    for (let ti = 0; ti < activeTermRegexes.length; ti++) {
-      const rgx = activeTermRegexes[ti];
+    for (let ti = 0; ti < activeTermSpecs.length; ti++) {
+      const { rgx, requireBounds } = activeTermSpecs[ti];
       rgx.lastIndex = 0;
       let m;
       while ((m = rgx.exec(raw)) !== null) {
         if (m[0].length === 0) { rgx.lastIndex++; continue; }
         const s = m.index;
         const e = s + m[0].length;
-        if (isWholeWordHl) {
+        if (requireBounds) {
           const prevCh = s > 0 ? raw[s - 1] : "";
           const nextCh = e < raw.length ? raw[e] : "";
           if ((prevCh && wordCharRe.test(prevCh)) || (nextCh && wordCharRe.test(nextCh))) continue;
@@ -15045,14 +16154,21 @@ function renderSearchResultsPage(preserveScroll = false) {
     </div>
   ` : "";
 
+  const totalOccAll = cachedSearchMeta.totalOccurrences || allFound;
+  const totalOccFiltered = searchBookFacetId
+    ? activeMatches.reduce((acc, m) => acc + (m.occ || 1), 0)
+    : totalOccAll;
   const lexicalHeatmapHtml = buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound);
   const modeTag = cachedSearchMeta.mode === "whole_word"
     ? " · Parola intera"
     : (cachedSearchMeta.mode === "exact_phrase" ? " · Frase esatta" : "");
+  const countSummaryHtml = totalOccAll !== allFound
+    ? `Trovate <b>${totalOccAll}</b> occorrenze in <b>${allFound}</b> versetti${modeTag}${searchBookFacetId ? ` · filtrate: <b>${totalOccFiltered}</b> in <b>${totalFound}</b> vers.` : ""}`
+    : `Trovate <b>${allFound}</b> occorrenze (${allFound === 1 ? "1 versetto" : `${allFound} versetti`})${modeTag}${searchBookFacetId ? ` · filtrate: <b>${totalFound}</b>` : ""}`;
 
   resDiv.innerHTML = `
     <div style="margin-bottom:6px; font-size:13px; color:var(--text-muted);">
-      Trovate <b>${allFound}</b> occorrenze nella Concordanza${modeTag}${searchBookFacetId ? ` · filtrate: <b>${totalFound}</b>` : ""} (mostrate <b>${startIdx + 1}–${endIdx}</b>):
+      ${countSummaryHtml} (mostrati <b>${startIdx + 1}–${endIdx}</b>):
     </div>
     ${lexicalHeatmapHtml}
     ${facetBarHtml}
@@ -15072,11 +16188,14 @@ function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
   if (!allFound || !bookFacets || !bookFacets.length) return "";
   let otCount = 0;
   let ntCount = 0;
+  let otOcc = 0;
+  let ntOcc = 0;
   let otBooks = 0;
   let ntBooks = 0;
   bookCountsMap.forEach((entry, bId) => {
-    if (Number(bId) <= 39) { otCount += entry.count; otBooks++; }
-    else { ntCount += entry.count; ntBooks++; }
+    const occ = entry.occ || entry.count;
+    if (Number(bId) <= 39) { otCount += entry.count; otOcc += occ; otBooks++; }
+    else { ntCount += entry.count; ntOcc += occ; ntBooks++; }
   });
   const otPct = Math.round((otCount / allFound) * 100);
   const ntPct = 100 - otPct;
@@ -15087,6 +16206,7 @@ function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
   const renderSectionTiles = (booksSubset) => booksSubset.map(b => {
     const entry = bookCountsMap.get(b.id);
     const cnt = entry ? entry.count : 0;
+    const occ = entry ? (entry.occ || cnt) : 0;
     let lv = "lv-0";
     if (cnt > 0) {
       const ratio = cnt / maxBookCount;
@@ -15096,23 +16216,26 @@ function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
       else lv = "lv-1";
     }
     const isAct = Number(searchBookFacetId) === Number(b.id);
-    const titleTip = `${b.name}: ${cnt} ${cnt === 1 ? "occorrenza" : "occorrenze"}`;
+    const occSuffix = occ !== cnt ? ` (${occ} occ.)` : "";
+    const titleTip = `${b.name}: ${cnt} ${cnt === 1 ? "versetto" : "versetti"}${occSuffix}`;
     if (cnt === 0) {
       return `<button type="button" class="bm-lex-tile lv-0" disabled title="${escapeHtml(titleTip)}"><span>${escapeHtml(b.abbr)}</span></button>`;
     }
     return `<button type="button" class="bm-lex-tile ${lv}${isAct ? " bm-lex-active" : ""}" onclick="toggleSearchHeatmapBook(${b.id})" title="${escapeHtml(titleTip)}"><span>${escapeHtml(b.abbr)}</span><span class="bm-lex-tile-cnt">${cnt}</span></button>`;
   }).join("");
 
+  const otLabel = `AT (Ebr.-Aram.): ${otCount} vers.${otOcc !== otCount ? ` / ${otOcc} occ.` : ""} (${otPct}%)`;
+  const ntLabel = `NT (Greche): ${ntCount} vers.${ntOcc !== ntCount ? ` / ${ntOcc} occ.` : ""} (${ntPct}%)`;
   const panelHtml = searchHeatmapOpen ? `
     <div class="bm-lex-hm-panel">
       <div class="bm-lex-hm-subhead">
-        <span>📜 Scritture Ebraico-Aramaiche (${otBooks}/39 · ${otCount})</span>
+        <span>📜 Scritture Ebraico-Aramaiche (${otBooks}/39 · ${otCount} vers.)</span>
         ${searchBookFacetId ? `<button type="button" class="nav-btn" style="padding:2px 8px; font-size:11px;" onclick="filterSearchByBookFacet(0)">✕ Tutti i 66</button>` : `<span>Tocca un libro per filtrare</span>`}
       </div>
       <div class="bm-lex-hm-grid">${renderSectionTiles(BIBLE_BOOKS.slice(0, 39))}</div>
       <div class="bm-lex-hm-subhead" style="margin-top:8px;">
-        <span>🏛️ Scritture Greche Cristiane (${ntBooks}/27 · ${ntCount})</span>
-        <span>Picco: ${escapeHtml(topBook.name)} (${topBook.count})</span>
+        <span>🏛️ Scritture Greche Cristiane (${ntBooks}/27 · ${ntCount} vers.)</span>
+        <span>Picco: ${escapeHtml(topBook.name)} (${topBook.count} vers.)</span>
       </div>
       <div class="bm-lex-hm-grid">${renderSectionTiles(BIBLE_BOOKS.slice(39))}</div>
     </div>
@@ -15122,7 +16245,7 @@ function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
     <div class="bm-lex-hm-card">
       <div class="bm-lex-hm-top">
         <div class="bm-lex-hm-stats">
-          🔥 <b>${litBooks}/66 libri</b> accesi · Picco: <b>${escapeHtml(topBook.name)}</b> (${topBook.count})
+          🔥 <b>${litBooks}/66 libri</b> accesi · Picco: <b>${escapeHtml(topBook.name)}</b> (${topBook.count} vers.)
         </div>
         <button type="button" class="nav-btn" style="padding:4px 10px; font-size:12px; ${searchHeatmapOpen ? "--bm-bg:#00e5ff;--bm-color:#041a42;--bm-bdr:#84ffff;font-weight:900;" : ""}" onclick="toggleSearchHeatmap()">
           🔥 Mappa 66 Libri ${searchHeatmapOpen ? "▴" : "▾"}
@@ -15133,8 +16256,8 @@ function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
         ${ntCount > 0 ? `<div class="bm-lex-hm-nt" style="width:${ntPct}%;"></div>` : ""}
       </div>
       <div class="bm-lex-hm-split-labels">
-        <span class="bm-lex-hm-ot-lbl">AT (Ebr.-Aram.): ${otCount} (${otPct}%)</span>
-        <span class="bm-lex-hm-nt-lbl">NT (Greche): ${ntCount} (${ntPct}%)</span>
+        <span class="bm-lex-hm-ot-lbl">${otLabel}</span>
+        <span class="bm-lex-hm-nt-lbl">${ntLabel}</span>
       </div>
       ${panelHtml}
     </div>
@@ -16007,6 +17130,14 @@ function buildCurrentHistorySnapshot(targetBookId = null, targetCh = null) {
     return {
       type: "synopsis",
       presetId: currentViewContext.presetId || bmSynopsisState.presetId || "",
+      synSnap: {
+        presetId: bmSynopsisState.presetId || "",
+        title: bmSynopsisState.title || "Sinossi Multi-Pericope",
+        note: bmSynopsisState.note || "",
+        colCount: bmSynopsisState.colCount,
+        diff: bmSynopsisState.diff,
+        cols: bmSynopsisState.cols.map(c => ({ ref: c.ref, transId: c.transId, lxxShiftedFromMt: Boolean(c.lxxShiftedFromMt), lxxOrigMtRef: c.lxxOrigMtRef || "" }))
+      },
       scrollTop: scrollPos,
       label: lbl,
       fullLabel: `📑 ${bmSynopsisState.title || "Sinossi Multi-Pericope"}`,
@@ -16142,7 +17273,7 @@ function restoreNavHistoryEntry(prev) {
     return restoreAsyncView(showStudyDocsView(prev.docId !== undefined ? prev.docId : null, true, prev.bibleId || ""));
   }
   if (prev.type === "synopsis") {
-    return restoreAsyncView(openSynopsisView(prev.presetId || null, true));
+    return restoreAsyncView(openSynopsisView(prev.presetId || null, true, prev.synSnap || null));
   }
   if (prev.type === "search") {
     showSearchView(true);
@@ -18387,6 +19518,20 @@ async function openBackupModal() {
         </label>
         <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('xrefs')" title="Mostra esempio formato JSON compatibile">ℹ️</button>
       </div>
+      <div style="display:flex; gap:6px;">
+        <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #006064, #00838f);">
+          <span>🏛️ Carica Morfologia Greca Integrale (MorphGNT .zip/.txt/.tsv/.json)</span>${impBadge("bm:morph_gr")}
+          <input type="file" accept=".zip,.txt,.tsv,.json,application/zip,application/json,text/plain" multiple style="display:none;" onchange="importExternalMorphCorpus(event, 'gr')">
+        </label>
+        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_gr')" title="Mostra formati MorphGNT / TSV / JSON compatibili">ℹ️</button>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #4e342e, #6d4c41);">
+          <span>📜 Carica Morfologia Ebraica Integrale (MorphHB .zip/.tsv/.json)</span>${impBadge("bm:morph_he")}
+          <input type="file" accept=".zip,.txt,.tsv,.json,application/zip,application/json,text/plain" multiple style="display:none;" onchange="importExternalMorphCorpus(event, 'he')">
+        </label>
+        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_he')" title="Mostra formati MorphHB / TSV / JSON compatibili">ℹ️</button>
+      </div>
     </div>
     <div class="section-title"><span>💾 Backup & Migrazione Completa</span></div>
     <div style="display:flex; flex-direction:column; gap:10px;">
@@ -18406,25 +19551,34 @@ async function openBackupModal() {
   }
 }
 function getExegeticalSchemaSample(kind) {
-  return kind === "strong"
-    ? JSON.stringify({ entries: { grazia: { code: "G5485", orig: "χάρις (charis)", def: "Favore immeritato, benignità sovrana di Dio." } } }, null, 2)
-    : JSON.stringify({ refs: { "1_1_1": ["Giovanni 1:1", "Ebrei 11:3", "Salmi 33:6"], "43_3_16": ["Romani 5:8", "1 Giovanni 4:9"] } }, null, 2);
+  if (kind === "strong") {
+    return JSON.stringify({ entries: { grazia: { code: "G5485", orig: "χάρις (charis)", def: "Favore immeritato, benignità sovrana di Dio." } } }, null, 2);
+  }
+  if (kind === "morph_gr") {
+    return JSON.stringify({ verses: { "43_1_1": [["Ἐν", "ἐν", "PREP", "G1722", "in"], ["ἀρχῇ", "ἀρχή", "N-DSF", "G746", "principio"], ["ἦν", "εἰμί", "V-IAI-3S", "G1510", "era"]] } }, null, 2);
+  }
+  if (kind === "morph_he") {
+    return JSON.stringify({ verses: { "1_1_1": [["בְּרֵאשִׁית", "רֵאשִׁית", "HR/Ncfsa", "H7225", "in principio"], ["בָּרָא", "בָּרָא", "HVqp3ms", "H1254", "creò"], ["אֱלֹהִים", "אֱלֹהִים", "HNcmpa", "H430", "Dio"]] } }, null, 2);
+  }
+  return JSON.stringify({ refs: { "1_1_1": ["Giovanni 1:1", "Ebrei 11:3", "Salmi 33:6"], "43_3_16": ["Romani 5:8", "1 Giovanni 4:9"] } }, null, 2);
 }
 async function copyExegeticalSchemaSample(kind, btnEl) {
-  await copyTextWithButtonFeedback(getExegeticalSchemaSample(kind), btnEl, "✔ Esempio JSON copiato!", "tap");
+  await copyTextWithButtonFeedback(getExegeticalSchemaSample(kind), btnEl, "✔ Esempio copiato!", "tap");
 }
 function openExegeticalSchemaInfo(kind) {
-  const isStrong = kind === "strong";
   const sample = getExegeticalSchemaSample(kind);
-  const title = isStrong ? "🏺 Schema JSON — Lessico Strong Esteso" : "🔗 Schema JSON — Riferimenti Incrociati Estesi";
-  const desc = isStrong
-    ? "Ogni chiave è il lemma in minuscolo; i campi sono <code>code</code>, <code>orig</code> e <code>def</code>. Le voci caricate ampliano il dizionario integrato."
-    : "Ogni chiave usa il formato <code>bookId_capitolo_versetto</code> (1–66) seguito dall'array di passi collegati. I nuovi passi si uniscono a quelli integrati.";
+  const metaMap = {
+    strong: { title: "🏺 Schema JSON — Lessico Strong Esteso", desc: "Ogni chiave è il lemma in minuscolo; i campi sono <code>code</code>, <code>orig</code> e <code>def</code>. Le voci caricate ampliano il dizionario integrato." },
+    xrefs: { title: "🔗 Schema JSON — Riferimenti Incrociati Estesi", desc: "Ogni chiave usa il formato <code>bookId_capitolo_versetto</code> (1–66) seguito dall'array di passi collegati. I nuovi passi si uniscono a quelli integrati." },
+    morph_gr: { title: "🏛️ Formati Supportati — Morfologia Greca (MorphGNT)", desc: "Accetta file <b>MorphGNT SBLGNT</b> (<code>.zip</code> o <code>.txt</code>), <b>TSV</b> (<code>book ch v word lemma morph strong gloss</code>) oppure <b>JSON</b> con codici MorphGNT o Robinson (es. <code>V-AAI-3S</code>)." },
+    morph_he: { title: "📜 Formati Supportati — Morfologia Ebraica (MorphHB)", desc: "Accetta pacchetti <b>OpenScriptures MorphHB</b> convertiti in <b>TSV</b> o <b>JSON</b> (<code>.zip/.tsv/.json</code>) con codici OSHB (es. <code>HVqp3ms</code>, <code>HR/Ncfsa</code>)." }
+  };
+  const info = metaMap[kind] || metaMap.xrefs;
   showBlueInfoModal(
-    title,
-    `<div style="text-align:left; font-size:13px; margin-bottom:8px;">${desc}</div>
+    info.title,
+    `<div style="text-align:left; font-size:13px; margin-bottom:8px;">${info.desc}</div>
      <pre style="text-align:left; background:var(--primary-dark); border:1px solid #29b6f6; border-radius:8px; padding:9px; font-size:11.5px; overflow-x:auto; color:#84ffff; margin-bottom:10px;">${escapeHtml(sample)}</pre>
-     <button type="button" class="nav-btn" style="width:100%;" onclick="copyExegeticalSchemaSample('${isStrong ? 'strong' : 'xrefs'}', this)">📋 Copia Esempio JSON</button>`
+     <button type="button" class="nav-btn" style="width:100%;" onclick="copyExegeticalSchemaSample('${escapeJsStr(kind)}', this)">📋 Copia Esempio JSON</button>`
   );
 }
 function getActiveEpubStatusEl() {
@@ -20022,8 +21176,7 @@ function linkInsightSeeRefs(htmlStr, entries) {
   }).join("");
 }
 
-function buildAccentInsensitiveRegex(term) {
-  const clean = normalizeForSearch(term.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function buildAccentInsensitiveRegex(term, allowWildcard = false) {
   const map = {
     a: "[aàáâãäåāăą]",
     c: "[cçćčĉċ]",
@@ -20041,10 +21194,41 @@ function buildAccentInsensitiveRegex(term) {
     y: "[yýÿŷ]",
     z: "[zźżž]"
   };
-  const pattern = clean
-    .replace(/[acdegilnorstuyz]/g, ch => map[ch] || ch)
-    .replace(/'/g, "['‘’ʼ]")
-    .replace(/\s+/g, "[\\s'‘’ʼ\\-–—.,;:!?«»\"“”]+");
+  const grMap = {
+    α: "[αάἀἁἂἃἄἅἆἇὰάᾀ-ᾇᾰᾱᾲᾳᾴᾶᾷ]",
+    ε: "[εέἐἑἒἓἔἕὲέ]",
+    η: "[ηήἠἡἢἣἤἥἦἧὴήᾐ-ᾗῂῃῄῆῇ]",
+    ι: "[ιίϊΐἰἱἲἳἴἵἶἷὶίῐῑῒΐῖῗι]",
+    ο: "[οόὀὁὂὃὄὅὸό]",
+    υ: "[υύϋΰὐὑὒὓὔὕὖὗὺύῠῡῢΰῦῧ]",
+    ω: "[ωώὠὡὢὣὤὥὦὧὼώᾠ-ᾧῲῳῴῶῷ]",
+    ρ: "[ρῤῥ]",
+    σ: "[σς]"
+  };
+  const norm = normalizeForSearch(String(term || "").trim());
+  const chars = Array.from(norm);
+  let pattern = "";
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (allowWildcard && ch === "*") {
+      pattern += "[\\p{L}\\p{N}\\p{M}]*";
+    } else if (/\s/.test(ch)) {
+      while (i + 1 < chars.length && /\s/.test(chars[i + 1])) i++;
+      pattern += "[\\s'‘’ʼ\\-–—.,;:!?«»\"“”]+";
+    } else if (ch === "'") {
+      pattern += "['‘’ʼ]";
+    } else if (map[ch]) {
+      pattern += map[ch] + "\\p{M}*";
+    } else if (grMap[ch]) {
+      pattern += grMap[ch] + "\\p{M}*";
+    } else if (ch >= "\u0370" && ch <= "\u03FF") {
+      pattern += ch + "\\p{M}*";
+    } else if (ch >= "\u05D0" && ch <= "\u05EA") {
+      pattern += ch + "[\\u0591-\\u05C7]*";
+    } else {
+      pattern += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  }
   return new RegExp(`(${pattern})`, "giu");
 }
 
@@ -21726,7 +22910,7 @@ function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
     schema: BM_BACKUP_SCHEMA_VER,
-    version: "PRO_v20.0.0",
+    version: "PRO_v20.0.5",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -22188,6 +23372,8 @@ function describeIdbMigrationModule(id, extraCount = 0) {
   if (id === "bm:maps_bundle") return { icon: "🗺️", title: `Cartine Bibliche HD${extraCount ? ` (${extraCount} tavole)` : ""}`, fileSlug: "cartine_hd", prio: 4 };
   if (id === "bm:strong_ext") return { icon: "🏺", title: "Lessico Strong Esteso", fileSlug: "strong_esteso", prio: 5 };
   if (id === "bm:xrefs_ext") return { icon: "🔗", title: "Riferimenti Incrociati Estesi", fileSlug: "riferimenti_estesi", prio: 6 };
+  if (id === "bm:morph_gr") return { icon: "🏛️", title: "Morfologia Greca Integrale (MorphGNT)", fileSlug: "morfologia_greca", prio: 6.2 };
+  if (id === "bm:morph_he") return { icon: "📜", title: "Morfologia Ebraica Integrale (MorphHB)", fileSlug: "morfologia_ebraica", prio: 6.4 };
   if (id === "bm:nwtsty_media_bundle") return { icon: "🖼️", title: `Immagini & Mappe Studio${extraCount ? ` (${extraCount} file)` : ""}`, fileSlug: "nwtsty_media", prio: 7 };
   if (id.startsWith("bm:nwtsty_media_part:")) {
     const [pIdx, pTot] = id.slice("bm:nwtsty_media_part:".length).split("/");
@@ -22353,7 +23539,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.0","date":',
+    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.5","date":',
     JSON.stringify(new Date().toISOString()),
     ',"expectedEntries":',
     String(keysList.length)
@@ -22468,6 +23654,10 @@ async function deleteSingleLibraryModule(modId, modKeys, modTitle) {
           resetStrongDictToBase();
         } else if (modId === "bm:xrefs_ext") {
           resetCrossRefsToBase();
+        } else if (modId === "bm:morph_gr") {
+          resetExternalMorphCache("gr");
+        } else if (modId === "bm:morph_he") {
+          resetExternalMorphCache("he");
         } else if (
           modId.startsWith("bm:nwtsty_docs:")
           || modId.startsWith("bm:nwtsty_xrefs:")
@@ -23321,6 +24511,17 @@ function switchWhenModalTab(tab) {
   renderWhenModalBody();
 }
 
+function resolveProphetTargetChapter(p) {
+  if (!p) return 1;
+  if (Number(p.c) > 0) return Number(p.c);
+  const mCh = String(p.n || "").match(/\s+(\d{1,3})(?:\s*[–-]\s*\d{1,3})?$/);
+  if (mCh) {
+    const chNum = parseInt(mCh[1], 10);
+    const bk = getBook(p.b);
+    if (chNum >= 1 && chNum <= bk.ch) return chNum;
+  }
+  return 1;
+}
 function jumpFromWhenToBook(bookId, chapter = 1) {
   bmChimeHaptic();
   closeProModal();
@@ -23360,7 +24561,7 @@ function renderWhenModalBody() {
       return `<div class="bm-when-seg ${cls}" title="${escapeHtml(e.name)} (${escapeHtml(e.span)})"></div>`;
     }).join("");
     const prophetsHtml = (info.prophets && info.prophets.length)
-      ? info.prophets.map(p => `<span class="tag-badge" style="margin:2px 4px 2px 0;" onclick="jumpFromWhenToBook(${Number(p.b)}, 1)">📖 ${escapeHtml(p.n)}</span>`).join("")
+      ? info.prophets.map(p => `<span class="tag-badge" style="margin:2px 4px 2px 0;" onclick="jumpFromWhenToBook(${Number(p.b)}, ${resolveProphetTargetChapter(p)})">📖 ${escapeHtml(p.n)}</span>`).join("")
       : `<span style="color:var(--text-muted); font-weight:600;">Nessun altro libro profetico/epistolare diretto in questa finestra.</span>`;
 
     wrap.innerHTML = `
@@ -23418,7 +24619,11 @@ function buildWhenTimelineCardsHtml(info, rawFilter) {
       const entry = BM_CHRONO_BOOKS[b.id];
       if (!entry || entry.era !== era.id) return false;
       if (!qNorm) return true;
-      const hay = normalizeForSearch(`${era.name} ${era.span} ${b.name} ${entry.period} ${entry.empire} ${entry.judah} ${entry.events}`);
+      const ovTxt = BM_CHRONO_CHAPTER_OVERRIDES
+        .filter(o => o.b === b.id)
+        .map(o => `${o.period || ""} ${o.judah || ""} ${o.israel || ""} ${o.empire || ""} ${o.events || ""}`)
+        .join(" ");
+      const hay = normalizeForSearch(`${era.name} ${era.span} ${b.name} ${entry.period} ${entry.empire} ${entry.judah} ${entry.israel} ${entry.events} ${ovTxt}`);
       return qNorm.split(/\s+/).filter(Boolean).every(t => hay.includes(t));
     });
     if (qNorm && !booksInEra.length) return "";
@@ -27318,6 +28523,9 @@ function openGreekFulfillmentAction() {
     <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
       ${ntButtonsHtml}
     </div>
+    ${ntList.length > 0 ? `<button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00e5ff; --btn-glow:rgba(0,229,255,0.8); --bm-bg:linear-gradient(135deg, #0d47a1, #00695c); --bm-bdr:#84ffff; font-size:12.5px; padding:8px 10px; margin-bottom:8px;" onclick="openThreeWitnessesSynopsis('${escapeJsStr(otRef)}', '${escapeJsStr(ntList[0])}', '3 Testimoni: ${escapeJsStr(otRef)} → ${escapeJsStr(ntList[0])}')">
+      🏛️ Confronta 3 Testimoni (Greco NT · LXX · WLC)
+    </button>` : ""}
     <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#29b6f6; --btn-glow:rgba(41,182,246,0.7); --bm-bg:linear-gradient(135deg, #0277bd, #01579b); font-size:12.5px; padding:8px 10px; margin-bottom:10px;" onclick="openJwLibrary('it', '', '${escapeJsStr(otRef)}')">
       🌐 Approfondisci su Biblioteca Online (${escapeHtml(otRef)})
     </button>
