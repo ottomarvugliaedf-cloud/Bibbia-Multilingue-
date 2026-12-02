@@ -724,38 +724,97 @@
       font-weight: 800;
     }
 
-    /* Cerchiolino elegante dietro l'icona di Cerca e Parallelo nella barra inferiore (terzo azzurro --cat-3) */
-    #tabSearch .tab-icon, #parallelBtn .tab-icon {
-      background-color: var(--cat-3);
-      color: #ffffff;
+    /* Cerca e Parallelo sempre riconoscibili a colpo d'occhio: azzurro fosforescente delicato ma visibile quando non in doppio tocco */
+    #tabSearch .bm-coin-front,
+    #parallelBtn .bm-coin-front {
       font-size: 15px;
-      box-shadow: 0 2px 5px rgba(2, 136, 209, 0.35);
+    }
+    #tabSearch:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    #parallelBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready),
+    #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #9ceeff;
+    }
+    #tabSearch:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    #parallelBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
+      background: radial-gradient(
+        circle at 50% 40%,
+        rgba(86, 232, 255, 0.44) 0%,
+        rgba(24, 184, 242, 0.30) 64%,
+        rgba(2, 136, 209, 0.24) 100%
+      );
+      color: #ffffff;
+      box-shadow:
+        0 0 9px rgba(0, 218, 255, 0.44),
+        inset 0 0 0 1.2px rgba(114, 234, 255, 0.72);
+    }
+    body.oled-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.oled-mode #parallelBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.oled-mode #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.oled-mode #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.oled-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready),
+    body.oled-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #82e4ff;
+    }
+    body.oled-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode #parallelBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
+      background: radial-gradient(
+        circle at 50% 40%,
+        rgba(72, 222, 255, 0.34) 0%,
+        rgba(18, 162, 226, 0.22) 66%,
+        rgba(2, 118, 188, 0.16) 100%
+      );
+      color: #ffffff;
+      box-shadow:
+        0 0 8px rgba(0, 206, 255, 0.36),
+        inset 0 0 0 1.1px rgba(96, 224, 255, 0.60);
     }
 
-    /* ESCLUSIVA 4 TASTI SPECIALI: Solo Cerca e Parallelo (in basso) si illuminano di Giallo/Verde Fosforescente (Zero effetto radiale) */
-    #tabSearch.active .tab-icon, #tabSearch:active .tab-icon,
-    #parallelBtn.active .tab-icon, #parallelBtn:active .tab-icon {
+    /* ESCLUSIVA 4 TASTI SPECIALI: Solo Cerca e Parallelo (in basso) si illuminano di Giallo/Verde Fosforescente pieno quando attivi */
+    #tabSearch.active .bm-coin-front,
+    #parallelBtn.active .bm-coin-front {
       animation: none;
       background: #ccff00;
       color: #0a1b33;
       box-shadow: 0 0 12px rgba(204, 255, 0, 0.95), 0 0 4px #99cc00;
+    }
+    #tabSearch.active:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
+    #parallelBtn.active:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
       transform: scale(1.06);
     }
-    #tabSearch.active, #parallelBtn.active {
+    #tabSearch.active:not(.bm-dual-back-active),
+    #parallelBtn.active:not(.bm-dual-back-active),
+    #tabSearch.active.bm-dual-flip-to-back,
+    #parallelBtn.active.bm-dual-flip-to-back {
       color: #ccff00;
       font-weight: 800;
     }
 
     /* TUTTI GLI ALTRI TASTI DELLA BARRA INFERIORE (Dove?, Ascolta, Mia lettura, Preferiti, Appunti):
        Transizione radiale e attestazione finale su Azzurro Fosforescente (#00e5ff) */
-    .tab-btn:not(#tabSearch):not(#parallelBtn).active .tab-icon {
+    .tab-btn:not(#tabSearch):not(#parallelBtn).active .tab-icon:not(.bm-coin-stage),
+    .tab-btn:not(#tabSearch):not(#parallelBtn).active .bm-coin-front {
       animation: bmRadialToCyanGlow 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      background-color: #00e5ff;
+      background: #00e5ff;
       color: #041a42;
       box-shadow: 0 0 14px rgba(0, 229, 255, 0.9), 0 0 4px #00b8d4;
+    }
+    .tab-btn:not(#tabSearch):not(#parallelBtn).active:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .tab-icon:not(.bm-coin-stage),
+    .tab-btn:not(#tabSearch):not(#parallelBtn).active:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
       transform: scale(1.06);
     }
-    .tab-btn:not(#tabSearch):not(#parallelBtn).active {
+    .tab-btn:not(#tabSearch):not(#parallelBtn).active:not(.bm-dual-back-active),
+    .tab-btn:not(#tabSearch):not(#parallelBtn).active.bm-dual-flip-to-back {
       color: #00e5ff;
       font-weight: 800;
     }
@@ -1196,7 +1255,7 @@
       background: linear-gradient(270deg, var(--primary-dark) 0%, var(--primary-main) 50%, var(--primary-dark) 100%);
       border-top: 1.5px solid var(--border-color);
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       align-items: start;
       padding: 6px max(2px, env(safe-area-inset-right, 2px)) max(12px, env(safe-area-inset-bottom, 12px)) max(2px, env(safe-area-inset-left, 2px));
       flex-shrink: 0;
@@ -4036,6 +4095,10 @@ body.oled-mode .pub-ref-badge {
     outline-offset: 1px;
     box-shadow: 0 0 12px rgba(204, 255, 0, 0.78);
   }
+  body.dark-mode .bm-lex-hm-card {
+    background: var(--surface-grad);
+    border-color: var(--border-color);
+  }
   body.oled-mode .bm-lex-hm-card {
     background: #0a0a0a;
     border-color: rgba(56, 189, 248, 0.42);
@@ -4202,6 +4265,16 @@ body.oled-mode .pub-ref-badge {
     font-size: 11px;
     font-weight: 800;
   }
+  body.dark-mode .bm-ed-preview-box {
+    background: var(--surface-grad);
+    border-color: var(--border-color);
+  }
+  body.dark-mode .bm-ed-stat-cell,
+  body.dark-mode .bm-ed-check-row,
+  body.dark-mode .bm-ed-idx-preview {
+    background: var(--surface-elevated);
+    border-color: var(--border-color);
+  }
   body.oled-mode .bm-ed-preview-box,
   body.oled-mode .bm-ed-stat-cell,
   body.oled-mode .bm-ed-check-row,
@@ -4323,6 +4396,18 @@ body.oled-mode .pub-ref-badge {
     margin-top: 3px;
     line-height: 1.4;
   }
+  body.dark-mode .bm-unit-peek-hero {
+    background: var(--surface-grad);
+  }
+  body.dark-mode .bm-unit-tab-btn:not(.active),
+  body.dark-mode .bm-unit-row {
+    background: var(--surface-elevated);
+    border-color: var(--border-color);
+  }
+  body.dark-mode .bm-unit-row.selected {
+    background: #163052;
+    border-color: #ffd54f;
+  }
   body.oled-mode .bm-unit-peek-hero,
   body.oled-mode .bm-unit-row {
     background: #0a0a0a;
@@ -4436,6 +4521,19 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
     border-left-color: #ffd54f;
     background: rgba(21, 101, 192, 0.42);
+  }
+  body.dark-mode .bm-when-hero {
+    background: var(--surface-grad);
+    border-color: #29b6f6;
+  }
+  body.dark-mode .bm-when-box,
+  body.dark-mode .bm-when-tl-card {
+    background: var(--surface-elevated);
+    border-color: var(--border-color);
+  }
+  body.dark-mode .bm-when-tl-card.cur-era {
+    background: #163052;
+    border-color: #ffd54f;
   }
   body.oled-mode .bm-when-hero,
   body.oled-mode .bm-when-box,
@@ -4606,6 +4704,20 @@ body.oled-mode .pub-ref-badge {
     font-size: 11.5px;
     color: var(--text-muted);
     line-height: 1.38;
+  }
+  body.dark-mode .bm-syn-controls,
+  body.dark-mode .bm-syn-grid-head {
+    background: var(--surface-grad);
+    border-color: var(--border-color);
+  }
+  body.dark-mode .bm-syn-col-cfg,
+  body.dark-mode .bm-syn-preset-card {
+    background: var(--surface-elevated);
+    border-color: var(--border-color);
+  }
+  body.dark-mode .bm-syn-preset-card.active {
+    background: #163052;
+    border-color: #ffd54f;
   }
   body.oled-mode .bm-syn-controls,
   body.oled-mode .bm-syn-col-cfg,
@@ -4831,6 +4943,15 @@ body.oled-mode .pub-ref-badge {
     gap: 4px;
     flex-wrap: wrap;
   }
+  body.dark-mode .bm-morph-hero {
+    background: var(--surface-grad);
+    border-color: #29b6f6;
+  }
+  body.dark-mode .bm-morph-card,
+  body.dark-mode .bm-il-row {
+    background: var(--surface-elevated);
+    border-color: var(--border-color);
+  }
   body.oled-mode .bm-morph-hero,
   body.oled-mode .bm-morph-card,
   body.oled-mode .bm-il-row {
@@ -4847,143 +4968,510 @@ body.oled-mode .pub-ref-badge {
     outline-color: #8c5818;
   }
 
-  /* ===== SUGGERIMENTO NATIVO DOPPIA FUNZIONE (3 PULSAZIONI ORO STILE PRO → VERDE-GIALLO DELICATO) ===== */
-  .tab-btn .tab-icon {
+  /* ===== MONETA 3D DOPPIA FUNZIONE (1 GIRO SX→DX + 3 BAGLIORI ORO PRO → VERDE FOSFORESCENTE DIFFERENZIATO) ===== */
+  .tab-icon.bm-coin-stage {
     position: relative;
     isolation: isolate;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
   }
-  .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::before {
+  .bm-coin-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+  .bm-coin-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: inherit;
+    line-height: 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease;
+  }
+  .bm-coin-front {
+    isolation: isolate;
+  }
+  .tab-btn:not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
+  .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-coin-back {
+    transition: background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease, transform 0.18s ease;
+  }
+  .bm-coin-back {
+    display: none;
+    transform: rotateY(180deg) translateZ(1.75px);
+    background: radial-gradient(
+      circle at 36% 30%,
+      rgba(255, 232, 148, 0.28) 0%,
+      rgba(26, 78, 162, 0.94) 40%,
+      rgba(7, 30, 78, 0.98) 78%,
+      rgba(3, 16, 44, 1) 100%
+    );
+    color: #fff6cc;
+    font-size: 15px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+    box-shadow:
+      0 0 13px rgba(255, 224, 122, 0.90),
+      0 0 22px rgba(212, 155, 26, 0.50),
+      inset 0 0 0 1.65px rgba(255, 234, 156, 0.96);
+  }
+  body.dark-mode .bm-coin-back {
+    background: radial-gradient(
+      circle at 36% 30%,
+      rgba(255, 228, 136, 0.25) 0%,
+      rgba(22, 54, 102, 0.95) 42%,
+      rgba(9, 21, 38, 0.98) 80%,
+      rgba(5, 13, 26, 1) 100%
+    );
+  }
+  body.oled-mode .bm-coin-back {
+    background: radial-gradient(
+      circle at 36% 30%,
+      rgba(255, 224, 124, 0.24) 0%,
+      rgba(16, 46, 104, 0.96) 44%,
+      rgba(4, 14, 34, 1) 100%
+    );
+  }
+  .bm-coin-edge {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3.5px;
+    height: 26px;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      #8e5d06 0%,
+      #fff4bc 32%,
+      #f5c84c 55%,
+      #d49b1a 78%,
+      #7c4f04 100%
+    );
+    box-shadow: 0 0 6px rgba(255, 226, 128, 0.85);
+    transform: translate3d(-50%, -50%, 0) rotateY(90deg);
+    pointer-events: none;
+  }
+  .bm-dual-label-wrap {
+    position: relative;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    min-height: 1.15em;
+  }
+  .bm-dual-label-a,
+  .bm-dual-label-b {
+    grid-area: 1 / 1;
+  }
+  .bm-dual-label-b {
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Gerarchia verde fosforescente dual-ready:
+     - Dove? & Ascolta: verde fosforescente delicato
+     - Cerca & Parallelo: verde fosforescente nettamente più intenso (ma distinto dal pieno lime #ccff00 di .active) */
+  .tab-btn {
+    --bm-coin-end-scale: 1;
+    --bm-dual-label: #cef494;
+    --bm-dual-label-shadow: none;
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(180, 246, 98, 0.25) 0%,
+      rgba(140, 222, 72, 0.14) 68%,
+      rgba(108, 198, 56, 0.08) 100%
+    );
+    --bm-dual-shadow:
+      0 0 7px rgba(164, 238, 82, 0.34),
+      inset 0 0 0 1.1px rgba(192, 244, 112, 0.54);
+  }
+  #tabSearch,
+  #parallelBtn {
+    --bm-dual-label: #e4ff88;
+    --bm-dual-label-shadow: 0 0 6px rgba(176, 255, 68, 0.40);
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(190, 255, 82, 0.64) 0%,
+      rgba(122, 238, 48, 0.42) 64%,
+      rgba(48, 196, 62, 0.26) 100%
+    );
+    --bm-dual-shadow:
+      0 0 12px rgba(168, 255, 62, 0.70),
+      0 0 4px rgba(206, 255, 108, 0.48),
+      inset 0 0 0 1.45px rgba(216, 255, 118, 0.92);
+  }
+  body.oled-mode .tab-btn {
+    --bm-dual-label: #bce682;
+    --bm-dual-label-shadow: none;
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(168, 236, 86, 0.19) 0%,
+      rgba(126, 206, 64, 0.10) 70%,
+      rgba(94, 180, 48, 0.05) 100%
+    );
+    --bm-dual-shadow:
+      0 0 6px rgba(156, 228, 76, 0.28),
+      inset 0 0 0 1.05px rgba(182, 238, 100, 0.44);
+  }
+  body.oled-mode #tabSearch,
+  body.oled-mode #parallelBtn {
+    --bm-dual-label: #dafc7e;
+    --bm-dual-label-shadow: 0 0 5px rgba(164, 246, 60, 0.34);
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(182, 252, 74, 0.52) 0%,
+      rgba(112, 226, 44, 0.34) 64%,
+      rgba(40, 182, 54, 0.20) 100%
+    );
+    --bm-dual-shadow:
+      0 0 11px rgba(160, 248, 56, 0.58),
+      0 0 3px rgba(198, 252, 98, 0.40),
+      inset 0 0 0 1.35px rgba(206, 252, 108, 0.84);
+  }
+
+  .tab-btn.active {
+    --bm-coin-end-scale: 1.06;
+  }
+  .tab-btn.bm-dual-ready:not(.active):not(:active):not(.bm-dual-back-active),
+  .tab-btn.bm-dual-ready.bm-dual-flip-to-back:not(.active),
+  .tab-btn.bm-dual-ready.bm-dual-flip-to-front:not(.active) {
+    color: var(--bm-dual-label);
+    text-shadow: var(--bm-dual-label-shadow);
+  }
+  .tab-btn.bm-dual-ready:not(.active):not(:active) .bm-coin-front,
+  #tabSearch.bm-dual-ready:not(.active):not(:active) .bm-coin-front,
+  #parallelBtn.bm-dual-ready:not(.active):not(:active) .bm-coin-front,
+  .tab-btn.bm-dual-ready.bm-dual-flip-to-back:not(.active) .bm-coin-front,
+  #tabSearch.bm-dual-ready.bm-dual-flip-to-back:not(.active) .bm-coin-front,
+  #parallelBtn.bm-dual-ready.bm-dual-flip-to-back:not(.active) .bm-coin-front,
+  .tab-btn.bm-dual-ready.bm-dual-flip-to-front:not(.active) .bm-coin-front,
+  #tabSearch.bm-dual-ready.bm-dual-flip-to-front:not(.active) .bm-coin-front,
+  #parallelBtn.bm-dual-ready.bm-dual-flip-to-front:not(.active) .bm-coin-front {
+    background: var(--bm-dual-bg);
+    box-shadow: var(--bm-dual-shadow);
+  }
+
+  /* Montaggio GPU on-demand della moneta 3D e dell'alone oro SOLO durante .bm-dual-pulsing */
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-stage {
+    perspective: 240px;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-stage::before {
     content: "";
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     background: radial-gradient(
       circle closest-side at 50% 50%,
-      rgba(255, 240, 178, 0.72) 0%,
-      rgba(244, 196, 68, 0.42) 34%,
-      rgba(212, 155, 26, 0.16) 58%,
-      rgba(212, 155, 26, 0) 78%
+      rgba(255, 242, 182, 0.78) 0%,
+      rgba(244, 196, 68, 0.46) 36%,
+      rgba(212, 155, 26, 0.18) 60%,
+      rgba(212, 155, 26, 0) 80%
     );
     filter: blur(4px);
-    z-index: -2;
+    z-index: 0;
     opacity: 0;
     transform: translate3d(-50%, -50%, 0) scale3d(0.72, 0.72, 1);
     pointer-events: none;
     will-change: transform, opacity;
     animation: bmDualGoldHalo 3.15s cubic-bezier(0.22, 0.61, 0.36, 1) 1 both;
   }
-  .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::after {
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-body {
+    transform-style: preserve-3d;
+    will-change: transform;
+    animation: bmDualCoinFlip 3.15s cubic-bezier(0.32, 0.04, 0.22, 1) 1 both;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
+    transform: translateZ(1.75px);
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-back {
+    display: inline-flex;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-edge {
+    display: block;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
     background: radial-gradient(
       circle at 50% 42%,
-      rgba(255, 247, 209, 0.52) 0%,
-      rgba(247, 211, 106, 0.34) 58%,
-      rgba(212, 155, 26, 0.20) 100%
+      rgba(255, 247, 209, 0.56) 0%,
+      rgba(247, 211, 106, 0.36) 58%,
+      rgba(212, 155, 26, 0.22) 100%
     );
     box-shadow:
-      0 0 11px rgba(255, 234, 154, 0.85),
-      0 0 22px rgba(212, 155, 26, 0.50),
-      inset 0 0 0 1.35px rgba(255, 236, 166, 0.88);
+      0 0 11px rgba(255, 234, 154, 0.88),
+      0 0 20px rgba(212, 155, 26, 0.52),
+      inset 0 0 0 1.4px rgba(255, 240, 178, 0.92);
     z-index: -1;
     opacity: 0;
-    transform: scale3d(0.96, 0.96, 1);
     pointer-events: none;
+    will-change: opacity;
+    animation: bmDualGoldFrontFlash 3.15s ease-in-out 1 both;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-dual-label-a {
     will-change: transform, opacity;
-    animation: bmDualGoldDisc 3.15s ease-in-out 1 both;
+    animation: bmDualLabelA 3.15s ease-in-out 1 both;
   }
-  .tab-btn {
-    --bm-dual-label: #d6f798;
-    --bm-dual-bg: radial-gradient(
-      circle at 50% 42%,
-      rgba(196, 246, 102, 0.30) 0%,
-      rgba(154, 226, 78, 0.17) 68%,
-      rgba(124, 206, 62, 0.10) 100%
-    );
-    --bm-dual-shadow:
-      0 0 8px rgba(182, 242, 84, 0.42),
-      inset 0 0 0 1.2px rgba(202, 246, 112, 0.64);
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-dual-label-b {
+    visibility: visible;
+    will-change: transform, opacity;
+    animation: bmDualLabelB 3.15s ease-in-out 1 both;
   }
-  #tabSearch,
-  #parallelBtn {
-    --bm-dual-bg: radial-gradient(
-      circle at 50% 42%,
-      rgba(192, 244, 96, 0.42) 0%,
-      rgba(128, 206, 74, 0.30) 68%,
-      rgba(2, 136, 209, 0.42) 100%
-    );
-    --bm-dual-shadow:
-      0 0 9px rgba(182, 242, 84, 0.48),
-      inset 0 0 0 1.25px rgba(204, 248, 116, 0.70);
-  }
-  body.oled-mode .tab-btn {
-    --bm-dual-label: #c6ec88;
-    --bm-dual-bg: radial-gradient(
-      circle at 50% 42%,
-      rgba(184, 238, 86, 0.22) 0%,
-      rgba(136, 212, 68, 0.12) 70%,
-      rgba(104, 186, 52, 0.06) 100%
-    );
-    --bm-dual-shadow:
-      0 0 7px rgba(172, 234, 78, 0.34),
-      inset 0 0 0 1.1px rgba(192, 242, 98, 0.52);
-  }
-  body.oled-mode #tabSearch,
-  body.oled-mode #parallelBtn {
-    --bm-dual-bg: radial-gradient(
-      circle at 50% 42%,
-      rgba(184, 238, 86, 0.32) 0%,
-      rgba(116, 194, 66, 0.22) 68%,
-      rgba(2, 136, 209, 0.30) 100%
-    );
-    --bm-dual-shadow:
-      0 0 8px rgba(172, 234, 78, 0.40),
-      inset 0 0 0 1.15px rgba(192, 242, 98, 0.58);
-  }
-  .tab-btn.bm-dual-ready:not(.active):not(:active) {
-    color: var(--bm-dual-label);
-  }
-  .tab-btn.bm-dual-ready:not(.active):not(:active) .tab-icon,
-  #tabSearch.bm-dual-ready:not(.active):not(:active) .tab-icon,
-  #parallelBtn.bm-dual-ready:not(.active):not(:active) .tab-icon {
-    background: var(--bm-dual-bg);
-    box-shadow: var(--bm-dual-shadow);
-  }
-  .tab-btn.bm-dual-pulsing:not(.active):not(:active) {
-    animation: bmDualGoldLabel 3.15s ease-in-out 1 both;
-  }
+
+  /* 3 bagliori oro stile PRO sincronizzati: #1 (12% Faccia A) · #2 (50% Faccia B) · #3 (87% Faccia A) */
   @keyframes bmDualGoldHalo {
-    0%, 4%, 30%, 36%, 62%, 68%, 94%, 100% {
+    0%, 2%, 25%, 34%, 66%, 75%, 97%, 100% {
       opacity: 0;
       transform: translate3d(-50%, -50%, 0) scale3d(0.72, 0.72, 1);
     }
-    14%, 46%, 78% {
-      opacity: 0.88;
-      transform: translate3d(-50%, -50%, 0) scale3d(1.18, 1.18, 1);
+    12%, 50%, 87% {
+      opacity: 0.92;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.22, 1.22, 1);
     }
-    24%, 56%, 88% {
+    21%, 60%, 93% {
       opacity: 0.28;
-      transform: translate3d(-50%, -50%, 0) scale3d(1.44, 1.44, 1);
+      transform: translate3d(-50%, -50%, 0) scale3d(1.46, 1.46, 1);
     }
   }
-  @keyframes bmDualGoldDisc {
-    0%, 4%, 30%, 36%, 62%, 68%, 94%, 100% {
+  /* 1 rotazione completa da sinistra verso destra (0deg → 180deg Faccia B → 360deg Faccia A) */
+  @keyframes bmDualCoinFlip {
+    0% {
+      transform: rotateY(0deg) scale3d(1, 1, 1);
+    }
+    12% {
+      transform: rotateY(0deg) scale3d(1.06, 1.06, 1);
+    }
+    20% {
+      transform: rotateY(0deg) scale3d(1.03, 1.03, 1);
+    }
+    28% {
+      transform: rotateY(90deg) scale3d(1.10, 1.10, 1);
+    }
+    37% {
+      transform: rotateY(180deg) scale3d(1.07, 1.07, 1);
+    }
+    50% {
+      transform: rotateY(184deg) scale3d(1.10, 1.10, 1);
+    }
+    63% {
+      transform: rotateY(180deg) scale3d(1.06, 1.06, 1);
+    }
+    72% {
+      transform: rotateY(270deg) scale3d(1.10, 1.10, 1);
+    }
+    81% {
+      transform: rotateY(360deg) scale3d(1.05, 1.05, 1);
+    }
+    88% {
+      transform: rotateY(360deg) scale3d(1.07, 1.07, 1);
+    }
+    100% {
+      transform: rotateY(360deg) scale3d(1, 1, 1);
+    }
+  }
+  @keyframes bmDualGoldFrontFlash {
+    0%, 2%, 23%, 77%, 98%, 100% { opacity: 0; }
+    12%, 87% { opacity: 1; }
+  }
+  @keyframes bmDualLabelA {
+    0% { opacity: 1; transform: scaleX(1); color: var(--bm-dual-label); text-shadow: var(--bm-dual-label-shadow); }
+    12% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.72); }
+    23% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 6px rgba(245, 200, 76, 0.50); }
+    28%, 72% { opacity: 0; transform: scaleX(0.35); color: #ffe58f; text-shadow: none; }
+    78% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 7px rgba(245, 200, 76, 0.60); }
+    87% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 9px rgba(245, 200, 76, 0.78); }
+    100% { opacity: 1; transform: scaleX(1); color: var(--bm-dual-label); text-shadow: var(--bm-dual-label-shadow); }
+  }
+  @keyframes bmDualLabelB {
+    0%, 27% { opacity: 0; transform: scaleX(0.35); color: #ffe58f; text-shadow: none; }
+    34% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.72); }
+    50% { opacity: 1; transform: scaleX(1.04); color: #fff6cc; text-shadow: 0 0 11px rgba(255, 224, 118, 0.90); }
+    66% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.72); }
+    73%, 100% { opacity: 0; transform: scaleX(0.35); color: #ffe58f; text-shadow: none; }
+  }
+
+
+  /* ===== FACCIA B ATTIVA SU PRESSIONE PROLUNGATA (ROTAZIONE 3D LOCKSTEP → MEDAGLIONE ZAFFIRO-ORO → RITORNO 3D) ===== */
+  .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) {
+    color: #ffe58f;
+    font-weight: 800;
+    text-shadow: 0 0 8px rgba(245, 200, 76, 0.72);
+  }
+  .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-coin-front {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-coin-back {
+    display: inline-flex;
+    transform: scale(1.06);
+  }
+  .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-dual-label-a {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-dual-label-b {
+    opacity: 1;
+    visibility: visible;
+    color: #ffe58f;
+    text-shadow: 0 0 8px rgba(245, 200, 76, 0.74);
+  }
+
+  /* Montaggio GPU 3D on-demand durante il ribaltamento Faccia A → Faccia B e il rientro Faccia B → Faccia A */
+  .tab-btn.bm-dual-flip-to-back .bm-coin-stage,
+  .tab-btn.bm-dual-flip-to-front .bm-coin-stage {
+    perspective: 240px;
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-coin-stage::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle closest-side at 50% 50%,
+      rgba(255, 242, 182, 0.86) 0%,
+      rgba(244, 196, 68, 0.52) 38%,
+      rgba(212, 155, 26, 0.20) 62%,
+      rgba(212, 155, 26, 0) 82%
+    );
+    filter: blur(4px);
+    z-index: 0;
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale3d(0.72, 0.72, 1);
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: bmDualGoldHaloToBack 0.78s cubic-bezier(0.22, 0.61, 0.36, 1) 1 both;
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-coin-body {
+    transform-style: preserve-3d;
+    will-change: transform;
+    animation: bmDualCoinToBack 0.78s cubic-bezier(0.24, 0.08, 0.22, 1) 1 both;
+  }
+  .tab-btn.bm-dual-flip-to-front .bm-coin-body {
+    transform-style: preserve-3d;
+    will-change: transform;
+    animation: bmDualCoinToFront 0.46s cubic-bezier(0.26, 0.08, 0.24, 1) 1 both;
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-coin-front,
+  .tab-btn.bm-dual-flip-to-front .bm-coin-front {
+    display: inline-flex;
+    opacity: 1;
+    visibility: visible;
+    transform: translateZ(1.75px) scale(var(--bm-coin-end-scale));
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-coin-back,
+  .tab-btn.bm-dual-flip-to-front .bm-coin-back {
+    display: inline-flex;
+    transform: rotateY(180deg) translateZ(1.75px) scale(1.06);
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-coin-edge,
+  .tab-btn.bm-dual-flip-to-front .bm-coin-edge {
+    display: block;
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-dual-label-a {
+    will-change: transform, opacity;
+    animation: bmDualLabelToBackA 0.78s ease-in-out 1 both;
+  }
+  .tab-btn.bm-dual-flip-to-back .bm-dual-label-b {
+    visibility: visible;
+    will-change: transform, opacity;
+    animation: bmDualLabelToBackB 0.78s ease-in-out 1 both;
+  }
+  .tab-btn.bm-dual-flip-to-front .bm-dual-label-a {
+    will-change: transform, opacity;
+    animation: bmDualLabelToFrontA 0.46s ease-in-out 1 both;
+  }
+  .tab-btn.bm-dual-flip-to-front .bm-dual-label-b {
+    visibility: visible;
+    will-change: transform, opacity;
+    animation: bmDualLabelToFrontB 0.46s ease-in-out 1 both;
+  }
+  @keyframes bmDualGoldHaloToBack {
+    0% {
       opacity: 0;
-      transform: scale3d(0.96, 0.96, 1);
+      transform: translate3d(-50%, -50%, 0) scale3d(0.72, 0.72, 1);
     }
-    15%, 47%, 79% {
-      opacity: 1;
-      transform: scale3d(1.04, 1.04, 1);
+    24% {
+      opacity: 0.88;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.20, 1.20, 1);
+    }
+    44% {
+      opacity: 0.40;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.08, 1.08, 1);
+    }
+    66% {
+      opacity: 0.96;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.32, 1.32, 1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.52, 1.52, 1);
     }
   }
-  @keyframes bmDualGoldLabel {
-    0%, 32%, 64%, 100% { color: var(--bm-dual-label); text-shadow: none; }
-    15%, 47%, 79% { color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.62); }
+  /* 1,5 giri sx→dx con attraversamento bordo dorato finale (450deg) al 58% in perfetto lockstep con cambio etichetta */
+  @keyframes bmDualCoinToBack {
+    0% {
+      transform: rotateY(0deg) scale3d(1, 1, 1);
+    }
+    24% {
+      transform: rotateY(180deg) scale3d(1.07, 1.07, 1);
+    }
+    44% {
+      transform: rotateY(360deg) scale3d(1.08, 1.08, 1);
+    }
+    58% {
+      transform: rotateY(450deg) scale3d(1.11, 1.11, 1);
+    }
+    82% {
+      transform: rotateY(548deg) scale3d(1.05, 1.05, 1);
+    }
+    100% {
+      transform: rotateY(540deg) scale3d(1, 1, 1);
+    }
+  }
+  @keyframes bmDualCoinToFront {
+    0% {
+      transform: rotateY(180deg) scale3d(1, 1, 1);
+    }
+    48% {
+      transform: rotateY(270deg) scale3d(1.06, 1.06, 1);
+    }
+    100% {
+      transform: rotateY(360deg) scale3d(1, 1, 1);
+    }
+  }
+  @keyframes bmDualLabelToBackA {
+    0%, 48% { opacity: 1; transform: scaleX(1); }
+    57%, 100% { opacity: 0; transform: scaleX(0.35); }
+  }
+  @keyframes bmDualLabelToBackB {
+    0%, 57% { opacity: 0; transform: scaleX(0.35); color: #ffe58f; text-shadow: none; }
+    80% { opacity: 1; transform: scaleX(1.05); color: #fff6cc; text-shadow: 0 0 11px rgba(255, 224, 118, 0.92); }
+    100% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.74); }
+  }
+  @keyframes bmDualLabelToFrontA {
+    0%, 48% { opacity: 0; transform: scaleX(0.35); }
+    100% { opacity: 1; transform: scaleX(1); }
+  }
+  @keyframes bmDualLabelToFrontB {
+    0% { opacity: 1; transform: scaleX(1); color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.74); }
+    48%, 100% { opacity: 0; transform: scaleX(0.35); color: #ffe58f; text-shadow: none; }
   }
 
   } /* fine @layer bm-base */
@@ -5007,7 +5495,8 @@ body.oled-mode .pub-ref-badge {
     .myread-action-btn:not(.btn-color-anim):active,
     .bm-select-opt:active,
     .quick-pill:not(#booksTabBtn):not(#readTabBtn):active,
-    .tab-btn:not(#tabSearch):not(#parallelBtn):active .tab-icon {
+    .tab-btn:not(#tabSearch):not(#parallelBtn):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active .tab-icon:not(.bm-coin-stage),
+    .tab-btn:not(#tabSearch):not(#parallelBtn):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active .bm-coin-front {
       animation: bmRadialToCyanGlow 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       background: #00e5ff;
       color: #041a42;
@@ -5015,6 +5504,26 @@ body.oled-mode .pub-ref-badge {
       box-shadow: 0 0 15px rgba(0, 229, 255, 0.95);
       font-weight: 800;
       transform: scale(0.97);
+    }
+    #tabSearch:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active .bm-coin-front,
+    #parallelBtn:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active .bm-coin-front {
+      animation: none;
+      background: #ccff00;
+      color: #0a1b33;
+      box-shadow: 0 0 12px rgba(204, 255, 0, 0.95), 0 0 4px #99cc00;
+      transform: scale(1.06);
+    }
+    #tabSearch:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active,
+    #parallelBtn:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active {
+      color: #ccff00;
+      font-weight: 800;
+    }
+    .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back):active .bm-coin-back {
+      transform: scale(0.96);
+      box-shadow:
+        0 0 16px rgba(255, 232, 136, 0.98),
+        0 0 26px rgba(212, 155, 26, 0.65),
+        inset 0 0 0 1.8px rgba(255, 244, 188, 1);
     }
     .btn-color-anim:active,
     .btn-color-anim.bm-exit-lit {
@@ -5118,22 +5627,63 @@ body.oled-mode .pub-ref-badge {
       .quick-pill:not(#booksTabBtn):not(#readTabBtn):active,
       .quick-pill:not(#booksTabBtn):not(#readTabBtn).highlight,
       .bm-drawer-quick-btn.bm-lit,
-      .tab-btn:not(#tabSearch):not(#parallelBtn):active .tab-icon,
-      .tab-btn:not(#tabSearch):not(#parallelBtn).active .tab-icon,
+      .tab-btn:not(#tabSearch):not(#parallelBtn):active .tab-icon:not(.bm-coin-stage),
+      .tab-btn:not(#tabSearch):not(#parallelBtn):active .bm-coin-front,
+      .tab-btn:not(#tabSearch):not(#parallelBtn).active .tab-icon:not(.bm-coin-stage),
+      .tab-btn:not(#tabSearch):not(#parallelBtn).active .bm-coin-front,
       .btn-color-anim:active,
       .btn-color-anim.bm-exit-lit,
       .jw-btn:active,
-      .tab-btn.bm-dual-pulsing:not(.active):not(:active),
-      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::before,
-      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::after {
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-stage::before,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-body,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-front::after,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-dual-label-a,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-dual-label-b,
+      .tab-btn.bm-dual-flip-to-back .bm-coin-stage::before,
+      .tab-btn.bm-dual-flip-to-back .bm-coin-body,
+      .tab-btn.bm-dual-flip-to-back .bm-dual-label-a,
+      .tab-btn.bm-dual-flip-to-back .bm-dual-label-b,
+      .tab-btn.bm-dual-flip-to-front .bm-coin-body,
+      .tab-btn.bm-dual-flip-to-front .bm-dual-label-a,
+      .tab-btn.bm-dual-flip-to-front .bm-dual-label-b {
         animation: none;
+      }
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-stage,
+      .tab-btn.bm-dual-flip-to-back .bm-coin-stage,
+      .tab-btn.bm-dual-flip-to-front .bm-coin-stage {
+        perspective: none;
+      }
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-body,
+      .tab-btn.bm-dual-flip-to-back .bm-coin-body,
+      .tab-btn.bm-dual-flip-to-front .bm-coin-body {
+        transform-style: flat;
+      }
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-front,
+      .tab-btn.bm-dual-flip-to-back .bm-coin-front,
+      .tab-btn.bm-dual-flip-to-front .bm-coin-front {
+        transform: none;
+      }
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-back,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-coin-edge,
+      .tab-btn.bm-dual-flip-to-back .bm-coin-edge,
+      .tab-btn.bm-dual-flip-to-front .bm-coin-edge,
+      .tab-btn.bm-dual-flip-to-front .bm-coin-back {
+        display: none;
+      }
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .bm-dual-label-b,
+      .tab-btn.bm-dual-flip-to-front .bm-dual-label-b {
+        opacity: 0;
+        visibility: hidden;
       }
       .bm-biblical-scroll.bm-scroll-animating .bm-scroll-sheet-window,
       .bm-biblical-scroll.bm-scroll-animating .bm-scroll-roller,
       .bm-biblical-scroll.bm-scroll-animating .bm-scroll-cylinder,
       .bm-lex-tile,
       .bm-morph-word,
-      .bm-il-row {
+      .bm-il-row,
+      .bm-coin-face,
+      .tab-btn:not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
+      .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-coin-back {
         transition: none;
       }
     }
@@ -5387,7 +5937,7 @@ body.oled-mode .pub-ref-badge {
   <!-- Header Superiore a 3 Colonne: Lettura Quotidiana | Badge Ovale Libro/Capitolo | Controlli A- A+ ⚡ ⚙️ -->
   <header>
     <div class="header-left">
-      <button type="button" class="book-selector-btn" onclick="openReadingPlanModal()" aria-label="Piano di Lettura Annuale della Bibbia" title="Piano di Lettura Annuale della Bibbia">
+      <button type="button" id="readingPlanHeaderBtn" class="book-selector-btn" onclick="openReadingPlanModal()" aria-label="Piano di Lettura Annuale della Bibbia" title="Piano di Lettura Annuale della Bibbia">
         <span>📅</span>
         <span id="readingPlanHeaderLabel">Gen 1 - 3</span>
         <span>▾</span>
@@ -5405,12 +5955,12 @@ body.oled-mode .pub-ref-badge {
   </header>
   <!-- Selettori Traduzioni Attive (Supporta 1x, 2x e 3x) -->
   <div class="trans-bar">
-    <select id="trans1" class="trans-select" onchange="onTranslationChange()"></select>
-    <select id="trans2" class="trans-select" style="display:none;" onchange="onTranslationChange()"></select>
-    <select id="trans3" class="trans-select" style="display:none;" onchange="onTranslationChange()"></select>
+    <select id="trans1" class="trans-select" aria-label="Traduzione biblica principale" onchange="onTranslationChange()"></select>
+    <select id="trans2" class="trans-select" aria-label="Seconda traduzione parallela" style="display:none;" onchange="onTranslationChange()"></select>
+    <select id="trans3" class="trans-select" aria-label="Terza traduzione parallela" style="display:none;" onchange="onTranslationChange()"></select>
   </div>
   <!-- Barra Menu Rapida Sempre Visibile (PRO — Solo Pubblicazioni e Studio) -->
-  <div class="quick-menu-bar">
+  <div class="quick-menu-bar" role="toolbar" aria-label="Accesso rapido pubblicazioni e lettura">
     <button type="button" id="booksTabBtn" class="quick-pill" onclick="showBooksView()">🟦 Libri Biblici</button>
     <button type="button" id="readTabBtn" class="quick-pill" onclick="openBibleTabFromMenu()">📖 Lettura</button>
     <button type="button" id="insightTabBtn" class="quick-pill" onclick="showInsightView()">📚 Perspicacia (it)</button>
@@ -5426,32 +5976,32 @@ body.oled-mode .pub-ref-badge {
   <!-- Contenitore Principale (Lettura, Griglia 66 Libri, Ricerca, Note, Catalogo) -->
   <main id="mainContainer"></main>
   <!-- Barra Azioni Versetto (Ordine Personalizzato PRO) -->
-  <div id="verseActionBar" class="verse-action-bar">
+  <div id="verseActionBar" class="verse-action-bar" role="toolbar" aria-label="Azioni sul versetto selezionato">
     <div class="color-dot" role="button" tabindex="0" title="Evidenzia Giallo" aria-label="Evidenzia in giallo" style="background:#ffeb3b;" onclick="applyHighlight('hl-yellow')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyHighlight('hl-yellow');}"></div>
     <div class="color-dot" role="button" tabindex="0" title="Evidenzia Azzurro" aria-label="Evidenzia in azzurro" style="background:#03a9f4;" onclick="applyHighlight('hl-blue')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyHighlight('hl-blue');}"></div>
     <div class="color-dot" role="button" tabindex="0" title="Evidenzia Verde" aria-label="Evidenzia in verde" style="background:#4caf50;" onclick="applyHighlight('hl-green')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyHighlight('hl-green');}"></div>
     <div class="color-dot" role="button" tabindex="0" title="Evidenzia Rosa" aria-label="Evidenzia in rosa" style="background:#e91e63;" onclick="applyHighlight('hl-pink')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyHighlight('hl-pink');}"></div>
     <div class="color-dot" role="button" tabindex="0" title="Evidenzia Viola" aria-label="Evidenzia in viola" style="background:#9c27b0;" onclick="applyHighlight('hl-purple')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyHighlight('hl-purple');}"></div>
-    <button type="button" class="icon-btn" style="--bm-color:var(--text-main);" title="Rimuovi colore" onclick="applyHighlight('')">🚫</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Passi Paralleli" onclick="openCrossRefsModalForVerse()">🔗</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Lessico Strong" onclick="openStrongModalForVerse()">🏺</button>
-    <button type="button" class="icon-btn" style="--bm-color:#00e5ff;" title="Raggi X: Confronto Versioni & Analisi" onclick="openVerseXRayModal()">🔬</button>
-    <button type="button" class="icon-btn" style="--bm-color:#84ffff;" title="Apri versetto su JW.org / Biblioteca Online (WOL)" onclick="openJwOrgStudyModal(getLangCodeForTransId(state.trans1), state.bookId, state.chapter, state.selectedVerse || 1)">🌐</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Ascolta versetto selezionato" onclick="speakSelectedVerse()">🔊</button>
-    <button type="button" class="icon-btn" style="--bm-color:#ccff00;" title="Ascolta continuo da questo versetto in poi" onclick="speakChapterFromSelectedVerse()">▶️</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--text-main);" title="Copia versetto" onclick="copySelectedVerse()">📋</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Card Immagine" onclick="generateVerseCardModal()">🖼️</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Salva Preferito" onclick="saveBookmark()">🔖</button>
-    <button type="button" class="icon-btn" style="--bm-color:#ffb300;" title="Aggiungi Appunto" onclick="openNoteModalForVerse()">📝</button>
-    <button type="button" class="icon-btn" style="--bm-color:var(--text-muted);" title="Chiudi" onclick="closeActionBar()">✕</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--text-main);" title="Rimuovi colore" aria-label="Rimuovi evidenziazione colore" onclick="applyHighlight('')">🚫</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Passi Paralleli" aria-label="Apri Passi Paralleli" onclick="openCrossRefsModalForVerse()">🔗</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Lessico Strong" aria-label="Apri Lessico Strong" onclick="openStrongModalForVerse()">🏺</button>
+    <button type="button" class="icon-btn" style="--bm-color:#00e5ff;" title="Raggi X: Confronto Versioni & Analisi" aria-label="Apri Raggi X del versetto" onclick="openVerseXRayModal()">🔬</button>
+    <button type="button" class="icon-btn" style="--bm-color:#84ffff;" title="Apri versetto su JW.org / Biblioteca Online (WOL)" aria-label="Apri versetto su JW.org o WOL" onclick="openJwOrgStudyModal(getLangCodeForTransId(state.trans1), state.bookId, state.chapter, state.selectedVerse || 1)">🌐</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Ascolta versetto selezionato" aria-label="Ascolta versetto selezionato" onclick="speakSelectedVerse()">🔊</button>
+    <button type="button" class="icon-btn" style="--bm-color:#ccff00;" title="Ascolta continuo da questo versetto in poi" aria-label="Ascolta continuo da questo versetto" onclick="speakChapterFromSelectedVerse()">▶️</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--text-main);" title="Copia versetto" aria-label="Copia versetto" onclick="copySelectedVerse()">📋</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Card Immagine" aria-label="Crea Studio Card immagine" onclick="generateVerseCardModal()">🖼️</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--primary-light);" title="Salva Preferito" aria-label="Salva nei Preferiti" onclick="saveBookmark()">🔖</button>
+    <button type="button" class="icon-btn" style="--bm-color:#ffb300;" title="Aggiungi Appunto" aria-label="Aggiungi Appunto di Studio" onclick="openNoteModalForVerse()">📝</button>
+    <button type="button" class="icon-btn" style="--bm-color:var(--text-muted);" title="Chiudi" aria-label="Chiudi barra azioni versetto" onclick="closeActionBar()">✕</button>
   </div>
   <!-- Finestra Modale per Appunti di Studio (Con supporto Tag # e Link automatici) -->
   <div id="noteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle" onclick="if(event.target.id==='noteModal') closeNoteModal()">
     <div class="modal-card">
       <div id="noteModalTitle" class="modal-title">Appunto di Studio</div>
       <div id="noteModalVersePreview" style="font-size:12px; color:var(--text-muted); margin-bottom:8px; font-style:italic; max-height:55px; overflow-y:auto;"></div>
-      <textarea id="noteModalInput" class="modal-textarea" placeholder="Scrivi qui il tuo appunto (es. citando Giovanni 1:1 diventerà un link cliccabile)..."></textarea>
-      <input type="text" id="noteTagsInput" class="search-input" style="width:100%;" placeholder="🏷️ Tag separati da virgola (es. fede, profezia, creazione)">
+      <textarea id="noteModalInput" class="modal-textarea" aria-label="Testo dell'appunto di studio" placeholder="Scrivi qui il tuo appunto (es. citando Giovanni 1:1 diventerà un link cliccabile)..."></textarea>
+      <input type="text" id="noteTagsInput" class="search-input" style="width:100%;" aria-label="Tag dell'appunto separati da virgola" placeholder="🏷️ Tag separati da virgola (es. fede, profezia, creazione)">
       <div class="modal-actions">
         <button type="button" class="nav-btn" onclick="closeNoteModal()">Annulla</button>
         <button type="button" class="search-btn" onclick="saveNoteFromModal()">💾 Salva</button>
@@ -5463,7 +6013,7 @@ body.oled-mode .pub-ref-badge {
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div id="proModalTitle" class="modal-title" style="margin:0;">Strumento Pro</div>
-        <button type="button" class="nav-btn" onclick="closeProModal()">✕</button>
+        <button type="button" class="nav-btn" aria-label="Chiudi finestra" onclick="closeProModal()">✕</button>
       </div>
       <div id="proModalBody"></div>
     </div>
@@ -5473,7 +6023,7 @@ body.oled-mode .pub-ref-badge {
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div class="modal-title" style="font-size:17px; margin:0;">Bibbia Multilingue PRO</div>
-        <button type="button" class="nav-btn" style="padding:3px 9px;" onclick="closeMyReadModal()">✕</button>
+        <button type="button" class="nav-btn" style="padding:3px 9px;" aria-label="Chiudi finestra" onclick="closeMyReadModal()">✕</button>
       </div>
       <div id="myReadModalBody" style="font-size:14.5px; line-height:1.55; color:var(--text-main);"></div>
     </div>
@@ -5483,9 +6033,9 @@ body.oled-mode .pub-ref-badge {
     <div class="modal-card" style="max-width:420px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <div id="bmSelectModalTitle" class="modal-title" style="font-size:16px; margin:0;">Seleziona un'opzione</div>
-        <button type="button" class="nav-btn" style="padding:3px 9px;" onclick="closeBmSelectModal()">✕</button>
+        <button type="button" class="nav-btn" style="padding:3px 9px;" aria-label="Chiudi selettore" onclick="closeBmSelectModal()">✕</button>
       </div>
-      <input type="search" id="bmSelectSearchInput" class="search-input" style="width:100%; margin-bottom:8px; display:none;" placeholder="🔍 Filtra rapidamente..." oninput="filterCustomSelectOptions(this.value)" autocomplete="off">
+      <input type="search" id="bmSelectSearchInput" class="search-input" style="width:100%; margin-bottom:8px; display:none;" aria-label="Filtra opzioni del selettore" placeholder="🔍 Filtra rapidamente..." oninput="filterCustomSelectOptions(this.value)" autocomplete="off">
       <div id="bmSelectModalList" class="bm-select-list"></div>
     </div>
   </div>
@@ -5553,10 +6103,10 @@ body.oled-mode .pub-ref-badge {
     <div class="bp-vhead">
       <div class="bp-vtitle"><div id="bpVTitle">🗺️ Cartina Biblica</div><div id="bpVSub"></div></div>
       <div class="chapter-nav-btns">
-        <button type="button" class="bp-vbtn" onclick="bpStepAdjacentMap(-1)" title="Cartina precedente">◀</button>
-        <button type="button" class="bp-vbtn" onclick="bpStepAdjacentMap(1)" title="Cartina successiva">▶</button>
+        <button type="button" class="bp-vbtn" onclick="bpStepAdjacentMap(-1)" title="Cartina precedente" aria-label="Cartina precedente">◀</button>
+        <button type="button" class="bp-vbtn" onclick="bpStepAdjacentMap(1)" title="Cartina successiva" aria-label="Cartina successiva">▶</button>
         <button type="button" class="bp-vbtn" onclick="bpToggleSheet()" title="Elenco ricercabile dei luoghi">📋 Luoghi</button>
-        <button type="button" class="bp-vbtn" onclick="closeMapViewer()" title="Torna indietro">✕</button>
+        <button type="button" class="bp-vbtn" onclick="closeMapViewer()" title="Torna indietro" aria-label="Chiudi visualizzatore cartina">✕</button>
       </div>
     </div>
     <div id="bpStage" class="bp-stage">
@@ -5565,8 +6115,8 @@ body.oled-mode .pub-ref-badge {
     </div>
     <div id="bpVTools" class="bp-vtools">
       <div class="bp-vtools-row">
-        <button type="button" class="bp-tool-btn" onclick="bpZoomBtn(1/1.5)" title="Riduci zoom">🔍−</button>
-        <button type="button" class="bp-tool-btn" onclick="bpZoomBtn(1.5)" title="Ingrandisci zoom">🔍+</button>
+        <button type="button" class="bp-tool-btn" onclick="bpZoomBtn(1/1.5)" title="Riduci zoom" aria-label="Riduci zoom cartina">🔍−</button>
+        <button type="button" class="bp-tool-btn" onclick="bpZoomBtn(1.5)" title="Ingrandisci zoom" aria-label="Ingrandisci zoom cartina">🔍+</button>
         <button type="button" class="bp-tool-btn" onclick="bpFitView()" title="Adatta cartina allo schermo">🔄 Adatta</button>
         <span id="bpCellChips" class="bp-cell-chips"></span>
       </div>
@@ -5582,10 +6132,10 @@ body.oled-mode .pub-ref-badge {
         <div id="bmStudyLbSub" style="font-size:11.5px; color:#9ec9ff; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pizzica con 2 dita o doppio tocco per zoomare</div>
       </div>
       <div class="chapter-nav-btns">
-        <button type="button" class="bp-vbtn" onclick="bmStudyLbZoomBy(1/1.45)" title="Riduci zoom">🔍−</button>
-        <button type="button" class="bp-vbtn" onclick="bmStudyLbFit()" title="Adatta allo schermo">100%</button>
-        <button type="button" class="bp-vbtn" onclick="bmStudyLbZoomBy(1.45)" title="Ingrandisci zoom">🔍+</button>
-        <button type="button" class="bp-vbtn" onclick="closeStudyImageLightbox()" title="Chiudi">✕</button>
+        <button type="button" class="bp-vbtn" onclick="bmStudyLbZoomBy(1/1.45)" title="Riduci zoom" aria-label="Riduci zoom immagine">🔍−</button>
+        <button type="button" class="bp-vbtn" onclick="bmStudyLbFit()" title="Adatta allo schermo" aria-label="Adatta immagine allo schermo">100%</button>
+        <button type="button" class="bp-vbtn" onclick="bmStudyLbZoomBy(1.45)" title="Ingrandisci zoom" aria-label="Ingrandisci zoom immagine">🔍+</button>
+        <button type="button" class="bp-vbtn" onclick="closeStudyImageLightbox()" title="Chiudi" aria-label="Chiudi visualizzatore immagine">✕</button>
       </div>
     </div>
     <div id="bmStudyLbStage" class="bm-study-lb-stage">
@@ -5599,7 +6149,7 @@ body.oled-mode .pub-ref-badge {
     <div class="bm-drawer-panel">
       <div class="bm-drawer-head">
         <div class="bm-drawer-title"><span>⚙️</span><span>Impostazioni PRO</span></div>
-        <button type="button" class="nav-btn" style="padding:4px 10px;" onclick="closeSettingsDrawer()">✕</button>
+        <button type="button" class="nav-btn" style="padding:4px 10px;" aria-label="Chiudi Impostazioni" onclick="closeSettingsDrawer()">✕</button>
       </div>
       <div id="bmSettingsDrawerBody" class="bm-drawer-body"></div>
     </div>
@@ -5607,30 +6157,34 @@ body.oled-mode .pub-ref-badge {
 
   <!-- Mini-Player Audio Flottante (Attivo durante ascolto / pausa) -->
   <div id="bmAudioMiniPlayer" class="bm-audio-mini-player" role="region" aria-label="Controlli lettura vocale">
-    <button type="button" id="bmMpPrevBtn" class="bm-mp-btn" onclick="stepMiniPlayerVerse(-1)" title="Versetto precedente">⏮</button>
-    <button type="button" id="bmMpPlayPauseBtn" class="bm-mp-btn primary" onclick="toggleMiniPlayerPauseResume()" title="Pausa / Riprendi">⏸</button>
-    <button type="button" id="bmMpNextBtn" class="bm-mp-btn" onclick="stepMiniPlayerVerse(1)" title="Versetto successivo">⏭</button>
+    <button type="button" id="bmMpPrevBtn" class="bm-mp-btn" onclick="stepMiniPlayerVerse(-1)" title="Versetto precedente" aria-label="Versetto precedente">⏮</button>
+    <button type="button" id="bmMpPlayPauseBtn" class="bm-mp-btn primary" onclick="toggleMiniPlayerPauseResume()" title="Pausa / Riprendi" aria-label="Pausa o riprendi lettura vocale">⏸</button>
+    <button type="button" id="bmMpNextBtn" class="bm-mp-btn" onclick="stepMiniPlayerVerse(1)" title="Versetto successivo" aria-label="Versetto successivo">⏭</button>
     <span id="bmMpLabel" class="bm-mp-label">Audio</span>
-    <button type="button" id="bmMpRateBtn" class="bm-mp-btn pill" onclick="cycleMiniPlayerRate()" title="Cambia velocità di lettura">1x</button>
-    <button type="button" id="bmMpSleepBtn" class="bm-mp-btn pill" onclick="cycleMiniPlayerSleepTimer()" title="Sleep Timer: Off / Fine capitolo / 15m / 30m">🌙</button>
-    <button type="button" class="bm-mp-btn" onclick="stopAllAudio()" title="Ferma audio">✕</button>
+    <button type="button" id="bmMpRateBtn" class="bm-mp-btn pill" onclick="cycleMiniPlayerRate()" title="Cambia velocità di lettura" aria-label="Cambia velocità di lettura">1x</button>
+    <button type="button" id="bmMpSleepBtn" class="bm-mp-btn pill" onclick="cycleMiniPlayerSleepTimer()" title="Sleep Timer: Off / Fine capitolo / 15m / 30m" aria-label="Imposta Sleep Timer">🌙</button>
+    <button type="button" class="bm-mp-btn" onclick="stopAllAudio()" title="Ferma audio" aria-label="Ferma lettura vocale">✕</button>
   </div>
 
   <!-- Barra Navigazione Inferiore a 7 Strumenti (Dedicata al 100% allo Studio) -->
-  <nav class="bottom-nav">
-    <button type="button" class="tab-btn" id="tabSearch" onpointerdown="onSearchBtnDown(event)" onpointerup="onSearchBtnUp()" onpointerleave="onSearchBtnUp()" onpointercancel="onSearchBtnUp()" oncontextmenu="event.preventDefault()" onclick="onSearchBtnClick(event)" title="Tocca per la Ricerca e Concordanza • Tieni premuto per il Salto Rapido (es. Gv 3 16)">
-      <span class="tab-icon">🔍</span><span>Cerca</span>
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button type="button" class="tab-btn" id="tabSearch" onpointerdown="onSearchBtnDown(event)" onpointerup="onSearchBtnUp()" onpointerleave="onSearchBtnUp()" onpointercancel="onSearchBtnUp()" oncontextmenu="event.preventDefault()" onclick="onSearchBtnClick(event)" aria-label="Cerca e Concordanza; tieni premuto per Salto Rapido" title="Tocca per la Ricerca e Concordanza • Tieni premuto per il Salto Rapido (es. Gv 3 16)">
+      <span class="tab-icon bm-coin-stage"><span class="bm-coin-body"><span class="bm-coin-face bm-coin-front">🔍</span><span class="bm-coin-edge" aria-hidden="true"></span><span class="bm-coin-face bm-coin-back" aria-hidden="true">⚡</span></span></span>
+      <span class="bm-dual-label-wrap"><span class="bm-dual-label-a">Cerca</span><span class="bm-dual-label-b" aria-hidden="true">Salto</span></span>
     </button>
-    <button type="button" class="tab-btn" id="parallelBtn" onpointerdown="onParallelBtnDown(event)" onpointerup="onParallelBtnUp()" onpointerleave="onParallelBtnUp()" onpointercancel="onParallelBtnUp()" oncontextmenu="event.preventDefault()" onclick="onParallelBtnClick(event)" title="Tocca per Parallelo 1x/2x/3x • Tieni premuto per Sinossi Multi-Pericope (Armonia Vangeli & AT→NT)">
-      <span class="tab-icon">🪟</span><span id="parallelLabel">Parallelo: 1x</span>
+    <button type="button" class="tab-btn" id="parallelBtn" onpointerdown="onParallelBtnDown(event)" onpointerup="onParallelBtnUp()" onpointerleave="onParallelBtnUp()" onpointercancel="onParallelBtnUp()" oncontextmenu="event.preventDefault()" onclick="onParallelBtnClick(event)" aria-label="Parallelo 1x, 2x o 3x; tieni premuto per Sinossi Multi-Pericope" title="Tocca per Parallelo 1x/2x/3x • Tieni premuto per Sinossi Multi-Pericope (Armonia Vangeli & AT→NT)">
+      <span class="tab-icon bm-coin-stage"><span class="bm-coin-body"><span class="bm-coin-face bm-coin-front">🪟</span><span class="bm-coin-edge" aria-hidden="true"></span><span class="bm-coin-face bm-coin-back" aria-hidden="true">🔀</span></span></span>
+      <span class="bm-dual-label-wrap"><span class="bm-dual-label-a" id="parallelLabel">Parallelo: 1x</span><span class="bm-dual-label-b" aria-hidden="true">Sinossi</span></span>
     </button>
-    <button type="button" class="tab-btn" id="whereBtn" onpointerdown="onWhereBtnDown(event)" onpointerup="onWhereBtnUp()" onpointerleave="onWhereBtnUp()" onpointercancel="onWhereBtnUp()" oncontextmenu="event.preventDefault()" onclick="onWhereBtnClick(event)" title="Tocca per 📍 Dove? (Cartine e Luoghi) • Tieni premuto per ⏳ Quando? (Cronologia sincronizzata)">
-      <span class="tab-icon">📍</span><span>Dove?</span>
+    <button type="button" class="tab-btn" id="whereBtn" onpointerdown="onWhereBtnDown(event)" onpointerup="onWhereBtnUp()" onpointerleave="onWhereBtnUp()" onpointercancel="onWhereBtnUp()" oncontextmenu="event.preventDefault()" onclick="onWhereBtnClick(event)" aria-label="Dove, cartine e luoghi; tieni premuto per Quando, cronologia biblica" title="Tocca per 📍 Dove? (Cartine e Luoghi) • Tieni premuto per ⏳ Quando? (Cronologia sincronizzata)">
+      <span class="tab-icon bm-coin-stage"><span class="bm-coin-body"><span class="bm-coin-face bm-coin-front">📍</span><span class="bm-coin-edge" aria-hidden="true"></span><span class="bm-coin-face bm-coin-back" aria-hidden="true">⏳</span></span></span>
+      <span class="bm-dual-label-wrap"><span class="bm-dual-label-a">Dove?</span><span class="bm-dual-label-b" aria-hidden="true">Quando?</span></span>
     </button>
-    <button type="button" class="tab-btn" id="ttsChapterBtn" onpointerdown="onTtsBtnDown(event)" onpointerup="onTtsBtnUp()" onpointerleave="onTtsBtnUp()" onpointercancel="onTtsBtnUp()" oncontextmenu="event.preventDefault()" onclick="onTtsBtnClick(event)" title="Tocca per avviare/fermare la lettura • Tieni premuto per velocità e opzioni audio">
-      <span class="tab-icon" id="ttsChapterIcon">🔊</span><span id="ttsChapterLabel">Ascolta</span>
+    <button type="button" class="tab-btn" id="ttsChapterBtn" onpointerdown="onTtsBtnDown(event)" onpointerup="onTtsBtnUp()" onpointerleave="onTtsBtnUp()" onpointercancel="onTtsBtnUp()" oncontextmenu="event.preventDefault()" onclick="onTtsBtnClick(event)" aria-label="Ascolta lettura vocale; tieni premuto per opzioni audio" title="Tocca per avviare/fermare la lettura • Tieni premuto per velocità e opzioni audio">
+      <span class="tab-icon bm-coin-stage"><span class="bm-coin-body"><span class="bm-coin-face bm-coin-front" id="ttsChapterIcon">🔊</span><span class="bm-coin-edge" aria-hidden="true"></span><span class="bm-coin-face bm-coin-back" aria-hidden="true">🎛️</span></span></span>
+      <span class="bm-dual-label-wrap"><span class="bm-dual-label-a" id="ttsChapterLabel">Ascolta</span><span class="bm-dual-label-b" aria-hidden="true">Opzioni</span></span>
     </button>
-    <button type="button" class="tab-btn" id="myReadBtn" onpointerdown="onMyReadBtnDown(event)" onpointerup="onMyReadBtnUp()" onpointerleave="onMyReadBtnUp()" onpointercancel="onMyReadBtnUp()" oncontextmenu="event.preventDefault()" onclick="onMyReadBtnClick(event)" title="Tocca per aprire Mia lettura • Tieni premuto per azzerare il segnalibro">
+    <button type="button" class="tab-btn" id="myReadBtn" onpointerdown="onMyReadBtnDown(event)" onpointerup="onMyReadBtnUp()" onpointerleave="onMyReadBtnUp()" onpointercancel="onMyReadBtnUp()" oncontextmenu="event.preventDefault()" onclick="onMyReadBtnClick(event)" aria-label="Mia lettura; tieni premuto per azzerare il segnalibro" title="Tocca per aprire Mia lettura • Tieni premuto per azzerare il segnalibro">
       <span class="tab-icon">🕯️</span><span id="myReadLabel">Mia lettura</span>
     </button>
     <button type="button" class="tab-btn" id="tabSaved" onclick="showSavedView()">
@@ -5652,7 +6206,7 @@ body.oled-mode .pub-ref-badge {
       <span class="bm-pb-kicker">💡 PROFEZIA MESSIANICA <span id="bmPbCounter">#1</span></span>
       <div style="display:flex; gap:4px;">
         <button type="button" class="bm-pb-close" onclick="openMessianicCatalogModal()" title="Elenco completo delle Profezie Messianiche">☰ Tutte</button>
-        <button type="button" class="bm-pb-close" onclick="toggleMessianicBubble(false)" title="Riduci a sola lampadina">−</button>
+        <button type="button" class="bm-pb-close" onclick="toggleMessianicBubble(false)" title="Riduci a sola lampadina" aria-label="Riduci a sola lampadina">−</button>
       </div>
     </div>
     <div class="bm-pb-title" style="margin-bottom:6px;">
@@ -5663,15 +6217,16 @@ body.oled-mode .pub-ref-badge {
         onpointercancel="onMessianicPrevUp()"
         oncontextmenu="event.preventDefault()"
         onclick="onMessianicPrevClick(event)"
+        aria-label="Profezia precedente; tieni premuto per la prima di oggi"
         title="Tocca: profezia precedente • Tieni premuto: torna alla 1ª profezia letta oggi">◀</button>
 
       <button type="button" id="bmPbRef" class="bm-pb-ref-btn" onclick="focusCurrentMessianicVerses()" title="Riquadra i versetti della profezia nel capitolo">📖 Genesi 3:15</button>
 
-      <button type="button" class="bm-pb-arrow" onclick="stepMessianicProphecy(1)" title="Vai alla profezia messianica successiva">▶</button>
+      <button type="button" class="bm-pb-arrow" onclick="stepMessianicProphecy(1)" aria-label="Profezia messianica successiva" title="Vai alla profezia messianica successiva">▶</button>
     </div>
     <span id="bmPbCategory" class="tag-badge" style="display:block; width:fit-content; margin:0 auto 6px auto; font-size:10.5px; --bm-bg:var(--primary-dark); --bm-color:#84ffff; --bm-bdr:#29b6f6;">Origine</span>
     <!-- Toccando il testo del fumetto si apre subito la Nota Integrale senza tagli -->
-    <div id="bmPbDesc" class="bm-pb-desc bm-justify-text" onclick="openGreekFulfillmentAction()" title="Tocca per leggere la nota integrale e i riferimenti"></div>
+    <div id="bmPbDesc" class="bm-pb-desc bm-justify-text" role="button" tabindex="0" aria-label="Leggi nota integrale della profezia messianica" onclick="openGreekFulfillmentAction()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGreekFulfillmentAction();}" title="Tocca per leggere la nota integrale e i riferimenti"></div>
     <div class="bm-pb-controls">
       <button type="button" id="bmPbGreekBtn" class="bm-pb-greek-btn" onclick="openGreekFulfillmentAction()" title="Apri nota integrale e adempimento nelle Scritture Greche Cristiane">
         <span>🏛️</span><span id="bmPbGreekLabel">Greche: Gal 4:4</span>
@@ -5679,7 +6234,7 @@ body.oled-mode .pub-ref-badge {
     </div>
     <div class="bm-pb-footer-hint">
       <span id="bmPbOriginHint">⏱️ Tieni premuto ◀ per la 1ª di oggi</span>
-      <span style="color:#00e5ff; font-weight:800; cursor:pointer;" onclick="focusCurrentMessianicVerses()">🎯 Riquadra</span>
+      <span role="button" tabindex="0" aria-label="Riquadra i versetti della profezia nel capitolo" style="color:#00e5ff; font-weight:800; cursor:pointer;" onclick="focusCurrentMessianicVerses()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusCurrentMessianicVerses();}">🎯 Riquadra</span>
     </div>
   </div>
 
@@ -7676,7 +8231,7 @@ function safeSaveStorage(key, valueStr, isChapterCache = false) {
       lru.push(key);
       if (lru.length > 55) {
         const evict = lru.splice(0, lru.length - 45);
-        evict.forEach(k => { try { localStorage.removeItem(k); } catch (_e) {} });
+        evict.forEach(k => { try { localStorage.removeItem(k); } catch (e) { console.debug(e); } });
       }
       localStorage.setItem("bm_ch_lru_v1", JSON.stringify(lru));
     }
@@ -8489,6 +9044,7 @@ function setHeaderCenterPill(text = "", mode = "") {
   const actualMode = mode || "bible";
   pillEl.dataset.mode = actualMode;
   pillEl.title = `${clean} • Tieni premuto per il Filo di Arianna`;
+  pillEl.setAttribute("aria-label", `${clean}: tocca per capitoli o indice, tieni premuto per il Filo di Arianna`);
   pillEl.classList.remove("is-marquee");
   pillEl.textContent = clean;
   pillEl.style.display = "inline-flex";
@@ -8540,9 +9096,11 @@ function setTtsChapterBtnContent(icon, label) {
   const lb = document.getElementById("ttsChapterLabel");
   if (ic) ic.textContent = icon;
   if (lb) lb.textContent = label;
+  syncBmDualBtnAria("ttsChapterBtn");
 }
 
 function setActiveTab(tabId, quickPillId = null) {
+  cancelBmDualPendingLaunch(true);
   disconnectStudyImgObserver("main");
   flushPendingStudyBlobRevokes(false);
   setHeaderCenterPill("");
@@ -8555,6 +9113,7 @@ function setActiveTab(tabId, quickPillId = null) {
   document.querySelectorAll(".tab-btn").forEach(b => {
     if (b.id !== "parallelBtn" && b.id !== "ttsChapterBtn") {
       b.classList.remove("active");
+      b.removeAttribute("aria-current");
     }
   });
   if (tabId && !topMap[tabId]) {
@@ -8562,15 +9121,22 @@ function setActiveTab(tabId, quickPillId = null) {
     if (el) {
       el.classList.add("active");
       el.classList.remove("bm-dual-pulsing");
+      el.setAttribute("aria-current", "page");
     }
   }
 
   document.querySelectorAll(".quick-menu-bar .quick-pill").forEach(b => {
-    if (b.id !== "diffBtn") b.classList.remove("highlight");
+    if (b.id !== "diffBtn") {
+      b.classList.remove("highlight");
+      b.removeAttribute("aria-current");
+    }
   });
   if (resolvedQuickPill) {
     const qp = document.getElementById(resolvedQuickPill);
-    if (qp) qp.classList.add("highlight");
+    if (qp) {
+      qp.classList.add("highlight");
+      qp.setAttribute("aria-current", "page");
+    }
   }
   syncParallelAndDiffUI();
   if (bmXRayReturnState) {
@@ -9912,7 +10478,7 @@ function openBiblicalUnitPeekModal(unitId, qty = 1, matchedText = "") {
     </div>
     <div class="bm-unit-calc-row">
       <label for="bmUnitPeekQty" style="font-size:12.5px; font-weight:800; color:var(--text-muted); white-space:nowrap;">Ricalcola:</label>
-      <input type="number" id="bmUnitPeekQty" class="search-input bm-unit-qty-input" value="${Math.round(q * 1000) / 1000}" min="0.01" step="any" oninput="updateBiblicalUnitPeekCalc('${unitObj.id}', this.value)">
+      <input type="number" id="bmUnitPeekQty" class="search-input bm-unit-qty-input" aria-label="Quantità unità biblica da convertire" value="${Math.round(q * 1000) / 1000}" min="0.01" step="any" oninput="updateBiblicalUnitPeekCalc('${unitObj.id}', this.value)">
       <span style="font-size:12.5px; font-weight:800; color:var(--text-main);">${escapeHtml(unitObj.name)}</span>
     </div>
     <div style="font-size:12.5px; color:var(--text-main); line-height:1.48; margin-bottom:10px;">
@@ -10048,7 +10614,7 @@ function renderBiblicalUnitsModalBody() {
       <div class="bm-unit-peek-hero" style="text-align:left;">
         <div class="bm-unit-calc-row" style="margin-bottom:8px;">
           <input type="number" class="search-input bm-unit-qty-input" value="${Math.round(bmUnitsModalQty * 1000) / 1000}" min="0.01" step="any" oninput="updateBiblicalUnitsModalQty(this.value)" aria-label="Quantità da convertire">
-          <select class="trans-select" style="flex:1;" onchange="selectBiblicalUnitInModal(this.value)">
+          <select class="trans-select" style="flex:1;" aria-label="Scegli unità biblica da convertire" onchange="selectBiblicalUnitInModal(this.value)">
             ${catList.map(u => `<option value="${u.id}" ${u.id === activeUnit.id ? "selected" : ""}>${escapeHtml(u.name)}</option>`).join("")}
           </select>
         </div>
@@ -10088,7 +10654,7 @@ function renderBiblicalUnitsModalBody() {
 }
 
 // ============================================================================
-// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v20.0.11)
+// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v20.0.18)
 // ============================================================================
 let bmMorphStrongIndex = null;
 
@@ -10486,33 +11052,54 @@ function getMorphStrongIndex() {
 function transliterateGreekWord(rawWord) {
   const stripped = String(rawWord || "").replace(/[\u0375\u037E\u0384\u0385\u0387\u03F6\u1FBD\u1FBF-\u1FC1\u1FCD-\u1FCF\u1FDD-\u1FDF\u1FED-\u1FEF\u1FFD\u1FFE'‘’ʼ]/g, "");
   const nfd = stripped.normalize("NFD");
-  const clean = nfd.replace(/\p{M}/gu, "").toLowerCase();
-  const startsWithDiphthong = /^(?:αι|ει|οι|υι|αυ|ευ|ηυ|ου)/.test(clean);
-  const hasRoughFirst = /^[\u0370-\u03FF\u1F00-\u1FFF]\p{M}*\u0314/u.test(nfd);
-  const hasRoughSecond = startsWithDiphthong && /^[\u0370-\u03FF\u1F00-\u1FFF]\p{M}*[\u0370-\u03FF\u1F00-\u1FFF]\p{M}*\u0314/u.test(nfd);
-  const hasRoughRho = clean.startsWith("ρ") && hasRoughFirst;
+  const letters = [];
+  for (const ch of nfd) {
+    if (/\p{M}/u.test(ch)) {
+      if (letters.length) {
+        const last = letters[letters.length - 1];
+        if (ch === "\u0314") last.rough = true;
+        else if (ch === "\u0308") last.diaeresis = true;
+      }
+    } else {
+      letters.push({ ch: ch.toLowerCase(), rough: false, diaeresis: false });
+    }
+  }
+  if (!letters.length) return "";
+  const clean = letters.map(l => l.ch).join("");
+  const startsWithDiphthong = letters.length >= 2 && !letters[1].diaeresis && /^(?:αι|ει|οι|υι|αυ|ευ|ηυ|ου)/.test(clean);
+  const hasRoughFirst = Boolean(letters[0].rough);
+  const hasRoughSecond = Boolean(startsWithDiphthong && letters[1].rough);
+  const hasRoughRho = letters[0].ch === "ρ" && hasRoughFirst;
   const map = {
     α: "a", β: "b", γ: "g", δ: "d", ε: "e", ζ: "z", η: "ē", θ: "th",
     ι: "i", κ: "k", λ: "l", μ: "m", ν: "n", ξ: "x", ο: "o", π: "p",
     ρ: "r", σ: "s", ς: "s", τ: "t", υ: "y", φ: "ph", χ: "ch", ψ: "ps", ω: "ō"
   };
   let out = (!hasRoughRho && (hasRoughFirst || hasRoughSecond)) ? "h" : "";
-  for (let i = 0; i < clean.length; i++) {
+  for (let i = 0; i < letters.length; i++) {
+    const cur = letters[i];
+    const nxt = letters[i + 1];
     if (i === 0 && hasRoughRho) { out += "rh"; continue; }
-    const pair = clean.slice(i, i + 2);
-    if (pair === "αι") { out += "ai"; i++; continue; }
-    if (pair === "ει") { out += "ei"; i++; continue; }
-    if (pair === "οι") { out += "oi"; i++; continue; }
-    if (pair === "υι") { out += "yi"; i++; continue; }
-    if (pair === "ου") { out += "ou"; i++; continue; }
-    if (pair === "αυ") { out += "au"; i++; continue; }
-    if (pair === "ευ") { out += "eu"; i++; continue; }
-    if (pair === "ηυ") { out += "ēu"; i++; continue; }
-    if (pair === "γγ") { out += "ng"; i++; continue; }
-    if (pair === "γκ") { out += "nk"; i++; continue; }
-    if (pair === "γξ") { out += "nx"; i++; continue; }
-    if (pair === "γχ") { out += "nch"; i++; continue; }
-    out += map[clean[i]] || clean[i];
+    if (cur.diaeresis) {
+      out += cur.ch === "ι" ? "ï" : (cur.ch === "υ" ? "ÿ" : (map[cur.ch] || cur.ch));
+      continue;
+    }
+    if (nxt && !nxt.diaeresis) {
+      const pair = cur.ch + nxt.ch;
+      if (pair === "αι") { out += "ai"; i++; continue; }
+      if (pair === "ει") { out += "ei"; i++; continue; }
+      if (pair === "οι") { out += "oi"; i++; continue; }
+      if (pair === "υι") { out += "yi"; i++; continue; }
+      if (pair === "ου") { out += "ou"; i++; continue; }
+      if (pair === "αυ") { out += "au"; i++; continue; }
+      if (pair === "ευ") { out += "eu"; i++; continue; }
+      if (pair === "ηυ") { out += "ēu"; i++; continue; }
+      if (pair === "γγ") { out += "ng"; i++; continue; }
+      if (pair === "γκ") { out += "nk"; i++; continue; }
+      if (pair === "γξ") { out += "nx"; i++; continue; }
+      if (pair === "γχ") { out += "nch"; i++; continue; }
+    }
+    out += map[cur.ch] || cur.ch;
   }
   return out;
 }
@@ -10576,13 +11163,13 @@ function transliterateHebrewWord(rawWord) {
       out += "h";
       continue;
     }
-    // Mater lectionis י dopo hireq (ִי → î) o tzere (ֵי → ê)
+    // Mater lectionis י dopo hireq (ִי → î) o tzere/segol (ֵי / ֶי → ê, es. אֱלֹהֶיךָ → ʼĕlōhêkā)
     if (cur.vow === "\u05B4" && nxt && nxt.c === "י" && !nxt.vow && !nxt.hasDagesh) {
       out += cStr + "î";
       i++;
       continue;
     }
-    if (cur.vow === "\u05B5" && nxt && nxt.c === "י" && !nxt.vow && !nxt.hasDagesh) {
+    if ((cur.vow === "\u05B5" || cur.vow === "\u05B6") && nxt && nxt.c === "י" && !nxt.vow && !nxt.hasDagesh) {
       out += cStr + "ê";
       i++;
       continue;
@@ -11982,7 +12569,7 @@ function syncParallelAndDiffUI() {
   const sel3 = document.getElementById("trans3");
   if (state.parallelCount === 1) {
     if (lbl) lbl.textContent = "Parallelo: 1x";
-    if (btn) btn.classList.remove("active");
+    if (btn) btn.classList.remove("active", "bm-dual-pulsing");
     if (sel2) sel2.style.display = "none";
     if (sel3) sel3.style.display = "none";
   } else if (state.parallelCount === 2) {
@@ -11996,13 +12583,18 @@ function syncParallelAndDiffUI() {
     if (sel2) sel2.style.display = "block";
     if (sel3) sel3.style.display = "block";
   }
+  const isSynopsisView = Boolean(currentViewContext && currentViewContext.type === "synopsis");
+  setBmDualBackActive("parallelBtn", isSynopsisView);
+  syncBmDualBtnAria("parallelBtn");
   if (diffBtn) {
     diffBtn.style.display = (state.parallelCount > 1 && isBibleView) ? "inline-flex" : "none";
     diffBtn.textContent = state.diffMode ? "🖍️ Diff: ON" : "🖍️ Diff: OFF";
     diffBtn.classList.toggle("highlight", state.diffMode);
+    diffBtn.setAttribute("aria-pressed", state.diffMode ? "true" : "false");
   }
 }
 function toggleParallel() {
+  cancelBmDualPendingLaunch(true);
   if (currentViewContext.type !== "bible") saveCurrentPositionToHistory();
   const wasChapterPlaying = bmAudioPlaying && isActiveBibleChapterAudio();
   const resumeVerse = Math.max(1, bmCurrentSpokenVerse || 1);
@@ -12029,9 +12621,9 @@ function toggleDiffMode() {
 }
 
 // ============================================================================
-// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v20.0.11)
+// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v20.0.18)
 // ============================================================================
-const bmParallelLP = createLongPressHandlers(() => toggleParallel(), () => openSynopsisView(), 550);
+const bmParallelLP = createLongPressHandlers(() => toggleParallel(), () => { setBmDualBackActive("parallelBtn", true, true); openSynopsisView(); }, 550);
 function onParallelBtnDown(ev) { bmParallelLP.down(ev); }
 function onParallelBtnUp() { bmParallelLP.up(); }
 function onParallelBtnClick(ev) { bmParallelLP.click(ev); }
@@ -12305,6 +12897,7 @@ function applySynopsisPresetById(presetId) {
 }
 
 async function openSynopsisView(presetId = null, fromBack = false, customSnap = null) {
+  cancelBmDualPendingLaunch(true, "parallelBtn");
   bmChimeHaptic();
   if (!fromBack && currentViewContext.type !== "synopsis") {
     saveCurrentPositionToHistory();
@@ -12421,17 +13014,18 @@ function renderSynopsisPresetsModalBody() {
   wrap.innerHTML = `${tabsHtml}<div class="bm-syn-preset-list">${cardsHtml}</div>`;
 }
 
-// Mappatura canonica completa dei Salmi tra Testo Masoretico (WLC) e Settanta greca (LXX)
-function mapPsalmChapterMtLxx(chapter, toLxx = true) {
+// Mappatura canonica completa dei Salmi tra Testo Masoretico (WLC) e Settanta greca (LXX), verse-aware sui Salmi divisi 116 e 147
+function mapPsalmChapterMtLxx(chapter, toLxx = true, firstVerse = 0) {
   const ch = Number(chapter) || 1;
+  const v1 = Number(firstVerse) || 0;
   if (ch <= 8 || ch >= 148) return ch;
   if (toLxx) {
     if (ch === 9 || ch === 10) return 9;
     if (ch <= 113) return ch - 1;
     if (ch === 114 || ch === 115) return 113;
-    if (ch === 116) return 114;
+    if (ch === 116) return v1 >= 10 ? 115 : 114;
     if (ch <= 146) return ch - 1;
-    if (ch === 147) return 146;
+    if (ch === 147) return v1 >= 12 ? 147 : 146;
     return ch;
   }
   if (ch === 9) return 10;
@@ -12443,6 +13037,16 @@ function mapPsalmChapterMtLxx(chapter, toLxx = true) {
   return ch;
 }
 
+function shiftSplitPsalmVerseSpec(vSpec, delta) {
+  const nums = parseVerseSpecToArray(vSpec);
+  if (!nums.length || !delta) return vSpec || "";
+  const shifted = nums.map(n => n + delta).filter(n => n >= 1);
+  if (!shifted.length) return vSpec || "";
+  if (shifted.length === 1) return String(shifted[0]);
+  const isContiguous = shifted.every((n, i) => i === 0 || n === shifted[i - 1] + 1);
+  return isContiguous ? `${shifted[0]}-${shifted[shifted.length - 1]}` : shifted.join(", ");
+}
+
 function getSynopsisLxxPsalmToggleInfo(col) {
   if (!col) return null;
   const effTrans = col.transId || state.trans1;
@@ -12452,17 +13056,33 @@ function getSynopsisLxxPsalmToggleInfo(col) {
   const ch = Number(parsed.chapter) || 0;
   if (ch < 9 || ch > 147) return null;
   const isAlreadyShifted = Boolean(col.lxxShiftedFromMt);
+  const versesArr = parseVerseSpecToArray(parsed.vSpec);
+  const firstV = versesArr[0] || 0;
   if (isAlreadyShifted && col.lxxOrigMtRef) {
     const origP = parseRefStringToTarget(col.lxxOrigMtRef, false, "it");
-    const origCh = origP ? origP.chapter : mapPsalmChapterMtLxx(ch, false);
+    const origCh = origP ? origP.chapter : mapPsalmChapterMtLxx(ch, false, firstV);
     return { altRef: col.lxxOrigMtRef, label: `🔄 MT Sal ${origCh}`, nextShifted: false };
   }
-  const altCh = mapPsalmChapterMtLxx(ch, !isAlreadyShifted);
-  if (altCh === ch) return null;
-  const vSpec = parsed.vSpec ? `:${parsed.vSpec}` : "";
+  const toLxx = !isAlreadyShifted;
+  const altCh = mapPsalmChapterMtLxx(ch, toLxx, firstV);
+  let targetVSpec = parsed.vSpec || "";
+  let verseDelta = 0;
+  if (toLxx && ch === 116 && altCh === 115 && versesArr.length && versesArr.every(v => v >= 10)) {
+    verseDelta = -9;
+  } else if (toLxx && ch === 147 && altCh === 147 && versesArr.length && versesArr.every(v => v >= 12)) {
+    verseDelta = -11;
+  } else if (!toLxx && ch === 115 && altCh === 116 && versesArr.length) {
+    verseDelta = 9;
+  }
+  if (verseDelta !== 0) {
+    targetVSpec = shiftSplitPsalmVerseSpec(parsed.vSpec, verseDelta);
+  }
+  if (altCh === ch && targetVSpec === (parsed.vSpec || "")) return null;
+  const vSuffix = targetVSpec ? `:${targetVSpec}` : "";
+  const badgeExtra = (altCh === ch && verseDelta !== 0 && targetVSpec) ? `:${targetVSpec}` : "";
   return {
-    altRef: `Salmi ${altCh}${vSpec}`,
-    label: isAlreadyShifted ? `🔄 MT Sal ${altCh}` : `🔄 LXX Sal ${altCh}`,
+    altRef: `Salmi ${altCh}${vSuffix}`,
+    label: isAlreadyShifted ? `🔄 MT Sal ${altCh}${badgeExtra}` : `🔄 LXX Sal ${altCh}${badgeExtra}`,
     nextShifted: !isAlreadyShifted
   };
 }
@@ -12588,9 +13208,9 @@ async function renderSynopsisView() {
           </span>
         </div>
         <div class="bm-syn-ref-row">
-          <input type="text" id="bmSynRef_${i}" class="search-input bm-syn-ref-input" value="${escapeHtml(col.ref)}" placeholder="Es. Matteo 24:1-14" onkeydown="if(event.key==='Enter') applySynopsisColumnInputs()">
+          <input type="text" id="bmSynRef_${i}" class="search-input bm-syn-ref-input" aria-label="Passo biblico colonna ${i + 1} Sinossi" value="${escapeHtml(col.ref)}" placeholder="Es. Matteo 24:1-14" onkeydown="if(event.key==='Enter') applySynopsisColumnInputs()">
         </div>
-        <select id="bmSynTrans_${i}" class="trans-select" style="font-size:12px; padding:5px 7px;" onchange="applySynopsisColumnInputs()">
+        <select id="bmSynTrans_${i}" class="trans-select" style="font-size:12px; padding:5px 7px;" aria-label="Traduzione colonna ${i + 1} Sinossi" onchange="applySynopsisColumnInputs()">
           ${buildTransOpts(col.transId)}
         </select>
       </div>`;
@@ -12813,11 +13433,149 @@ function syncBmPaperMode(animateView = false, isTransientLoader = false) {
 }
 
 // ============================================================================
-// ✨ INDICATORE NATIVO DOPPIA FUNZIONE (3 PULSAZIONI ORO STILE PRO → VERDE-GIALLO)
+// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (4 TASTI INDIPENDENTI — v20.0.18)
 // ============================================================================
-const bmSeenDualHintScopes = new Set();
-const bmPulsedDualButtons = new Set();
+const bmPrevDualReady = {
+  tabSearch: false,
+  parallelBtn: false,
+  whereBtn: false,
+  ttsChapterBtn: false
+};
+const bmDualBackState = {
+  tabSearch: false,
+  parallelBtn: false,
+  whereBtn: false,
+  ttsChapterBtn: false
+};
+const BM_DUAL_ARIA_META = {
+  tabSearch: {
+    front: "Cerca e Concordanza; tieni premuto per Salto Rapido",
+    back: "Salto Rapido al passaggio attivo"
+  },
+  parallelBtn: {
+    front: "Parallelo 1x, 2x o 3x; tieni premuto per Sinossi Multi-Pericope",
+    back: "Sinossi Multi-Pericope attiva; tocca per tornare a Parallelo"
+  },
+  whereBtn: {
+    front: "Dove, cartine e luoghi; tieni premuto per Quando, cronologia biblica",
+    back: "Quando?, cronologia biblica attiva"
+  },
+  ttsChapterBtn: {
+    front: "Ascolta lettura vocale; tieni premuto per opzioni audio",
+    back: "Opzioni lettura vocale attive"
+  }
+};
 let bmDualHintPendingAfterSplash = false;
+let bmProModalDualBackBtn = null;
+let bmProModalPendingOwner = null;
+let bmDialogModalDualBackBtn = null;
+let bmDialogModalPendingOwner = null;
+let bmDualPendingLaunch = null;
+
+function isBmReducedMotionPreferred() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+function syncBmDualBtnAria(btnId) {
+  const btn = document.getElementById(btnId);
+  const meta = BM_DUAL_ARIA_META[btnId];
+  if (!btn || !meta) return;
+  const isBack = Boolean(bmDualBackState[btnId]);
+  if (isBack) {
+    btn.setAttribute("aria-label", meta.back);
+    if (btnId === "parallelBtn") {
+      btn.setAttribute("aria-current", "page");
+      btn.setAttribute("aria-pressed", "true");
+    } else {
+      btn.setAttribute("aria-pressed", "true");
+    }
+    return;
+  }
+  if (btnId === "parallelBtn") {
+    btn.removeAttribute("aria-current");
+    btn.setAttribute("aria-label", `Parallelo ${state.parallelCount}x; tieni premuto per Sinossi Multi-Pericope`);
+    btn.setAttribute("aria-pressed", state.parallelCount > 1 ? "true" : "false");
+  } else if (btnId === "ttsChapterBtn") {
+    const lb = document.getElementById("ttsChapterLabel");
+    const lblTxt = lb && lb.textContent ? lb.textContent : "Ascolta";
+    btn.setAttribute("aria-label", `${lblTxt}; tieni premuto per opzioni audio`);
+    btn.setAttribute("aria-pressed", (bmAudioPlaying || bmAudioPaused) ? "true" : "false");
+  } else {
+    btn.setAttribute("aria-label", meta.front);
+    btn.removeAttribute("aria-pressed");
+  }
+}
+
+function setBmDualBackActive(btnId, active, forceReplayFlip = false) {
+  if (!Object.prototype.hasOwnProperty.call(bmDualBackState, btnId)) return;
+  const btn = document.getElementById(btnId);
+  const next = Boolean(active);
+  const prev = Boolean(bmDualBackState[btnId]);
+  bmDualBackState[btnId] = next;
+  if (!btn) return;
+  const reducedMotion = isBmReducedMotionPreferred();
+
+  if (next) {
+    btn.classList.remove("bm-dual-pulsing", "bm-dual-flip-to-front");
+    btn.classList.add("bm-dual-back-active");
+    if (!reducedMotion && (!prev || forceReplayFlip)) {
+      const wasFlippingBack = btn.classList.contains("bm-dual-flip-to-back");
+      if (wasFlippingBack) {
+        btn.classList.remove("bm-dual-flip-to-back");
+        void btn.offsetWidth;
+      }
+      btn._bmDualPulseAt = wasFlippingBack ? Date.now() : 0;
+      btn.classList.add("bm-dual-flip-to-back");
+    } else if (reducedMotion) {
+      btn.classList.remove("bm-dual-flip-to-back");
+    }
+  } else {
+    btn.classList.remove("bm-dual-back-active", "bm-dual-flip-to-back", "bm-dual-pulsing");
+    if (prev && !reducedMotion) {
+      const wasFlippingFront = btn.classList.contains("bm-dual-flip-to-front");
+      if (wasFlippingFront) {
+        btn.classList.remove("bm-dual-flip-to-front");
+        void btn.offsetWidth;
+      }
+      btn._bmDualPulseAt = wasFlippingFront ? Date.now() : 0;
+      btn.classList.add("bm-dual-flip-to-front");
+    } else if (reducedMotion) {
+      btn.classList.remove("bm-dual-flip-to-front");
+    }
+  }
+  syncBmDualBtnAria(btnId);
+}
+
+function cancelBmDualPendingLaunch(rollbackBack = true, preserveBtnId = null) {
+  if (!bmDualPendingLaunch) return;
+  const pending = bmDualPendingLaunch;
+  bmDualPendingLaunch = null;
+  clearTimeout(pending.timer);
+  if (
+    rollbackBack &&
+    pending.btnId &&
+    pending.btnId !== preserveBtnId &&
+    bmProModalDualBackBtn !== pending.btnId &&
+    bmDialogModalDualBackBtn !== pending.btnId
+  ) {
+    setBmDualBackActive(pending.btnId, false);
+  }
+}
+
+function launchBmDualSecondary(btnId, openActionFn) {
+  cancelBmDualPendingLaunch(true);
+  setBmDualBackActive(btnId, true, true);
+  if (isBmReducedMotionPreferred()) {
+    openActionFn();
+    return;
+  }
+  const timer = setTimeout(() => {
+    if (!bmDualPendingLaunch || bmDualPendingLaunch.timer !== timer) return;
+    bmDualPendingLaunch = null;
+    openActionFn();
+  }, 320);
+  bmDualPendingLaunch = { btnId, timer };
+}
 
 function computeBmDualActionReadyMap() {
   const ctx = currentViewContext || { type: "" };
@@ -12825,86 +13583,80 @@ function computeBmDualActionReadyMap() {
   const main = document.getElementById("mainContainer");
   const isImportPrompt = Boolean(main && main.querySelector('input[type="file"]'));
   const isBibleRendered = t === "bible" && Boolean(bmBibleChapterRendered && main && main.querySelector(".verse-row, .parallel-row, .parallel-row-3"));
-  const hasSpeakable = Boolean(
-    bmAudioPlaying || bmAudioPaused ||
-    (main && main.querySelector(".verse-row, .parallel-row, .parallel-row-3")) ||
-    (typeof currentInsightSpeechText === "string" && currentInsightSpeechText.trim()) ||
-    (typeof currentDailySpeechText === "string" && currentDailySpeechText.trim())
-  );
+  const isSynopsisRendered = t === "synopsis" && Boolean(main && main.querySelector(".bm-syn-grid-wrap"));
+  const hasDailySpeech = typeof currentDailySpeechText === "string" && currentDailySpeechText.trim().length > 0;
+  const hasInsightSpeech = typeof currentInsightSpeechText === "string" && currentInsightSpeechText.trim().length > 0;
+  const isDailyArticle = !isImportPrompt && t === "daily" && hasDailySpeech;
   const isPubArticle = !isImportPrompt && (
-    (t === "daily" && hasSpeakable)
+    isDailyArticle
     || (t === "insight" && ctx.idx !== null && ctx.idx !== undefined)
     || (t === "si" && ctx.mode === "reader")
     || (t === "study_docs" && ctx.docId !== null && ctx.docId !== undefined)
   );
-  const isReadingScope = isBibleRendered || isPubArticle || t === "synopsis";
-  const isPubIndex = !isImportPrompt && (
-    (t === "insight" && (ctx.idx === null || ctx.idx === undefined))
-    || (t === "si" && ctx.mode !== "reader")
-    || (t === "study_docs" && (ctx.docId === null || ctx.docId === undefined))
-  );
-
-  const scopeKey = isBibleRendered ? "bible"
-    : (isPubArticle ? t : (t === "synopsis" ? "synopsis" : "other"));
-
-  const hasSearchCards = t === "search" && Boolean(main && main.querySelector("#searchResults .result-card, #searchResults .bp-card"));
-  const hasNotesCards = t === "notes" && Boolean(main && main.querySelector("#bmNotesListWrap .result-card"));
-  const hasSavedCards = t === "saved" && Boolean(main && main.querySelector(".result-card"));
+  const isReadingPage = isBibleRendered || isSynopsisRendered || isPubArticle;
+  const isPageSpeakable = isBibleRendered || (isPubArticle && (isDailyArticle || hasInsightSpeech));
 
   return {
-    scopeKey,
-    isReadingScope,
     ready: {
-      tabSearch: t !== "catalog",
-      parallelBtn: isReadingScope || isPubIndex || t === "search" || t === "notes" || t === "saved",
-      whereBtn: isReadingScope || hasSearchCards || hasNotesCards || hasSavedCards,
-      ttsChapterBtn: hasSpeakable && (isBibleRendered || isPubArticle),
-      myReadBtn: hasSavedPersonalReading()
+      tabSearch: isReadingPage,
+      parallelBtn: isBibleRendered || isSynopsisRendered,
+      whereBtn: isBibleRendered,
+      ttsChapterBtn: isPageSpeakable
     }
   };
 }
 
 function syncBmDualActionHints(forcePulseAll = false) {
-  const { scopeKey, isReadingScope, ready } = computeBmDualActionReadyMap();
+  const isSynopsisView = Boolean(currentViewContext && currentViewContext.type === "synopsis");
+  setBmDualBackActive("parallelBtn", isSynopsisView);
+
+  const { ready } = computeBmDualActionReadyMap();
   const splashVisible = Boolean(document.getElementById("splashScreen"));
-  const enteredNewReadingScope = !splashVisible && isReadingScope && !bmSeenDualHintScopes.has(scopeKey);
   if (!splashVisible) {
-    if (isReadingScope) bmSeenDualHintScopes.add(scopeKey);
     bmDualHintPendingAfterSplash = false;
   } else {
     bmDualHintPendingAfterSplash = true;
   }
 
-  const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const toPulse = [];
+  const reducedMotion = isBmReducedMotionPreferred();
+  const toFlip = [];
   Object.keys(ready).forEach(btnId => {
     const btn = document.getElementById(btnId);
     if (!btn) return;
     const isNowReady = Boolean(ready[btnId]);
+    const wasReady = Boolean(bmPrevDualReady[btnId]);
     if (!isNowReady) {
+      if (!splashVisible) bmPrevDualReady[btnId] = false;
       btn.classList.remove("bm-dual-ready", "bm-dual-pulsing");
       return;
     }
     btn.classList.add("bm-dual-ready");
-    if (splashVisible || reducedMotion || btn.classList.contains("active")) {
+    const isActiveOrBack = btn.classList.contains("active") || Boolean(bmDualBackState[btnId]) || btn.classList.contains("bm-dual-flip-to-back") || btn.classList.contains("bm-dual-flip-to-front");
+    if (!splashVisible && (!isActiveOrBack || wasReady)) {
+      bmPrevDualReady[btnId] = true;
+    }
+    if (splashVisible || reducedMotion || isActiveOrBack) {
       btn.classList.remove("bm-dual-pulsing");
       return;
     }
-    const firstTimeEver = !bmPulsedDualButtons.has(btnId);
-    if (forcePulseAll || firstTimeEver || enteredNewReadingScope) {
-      bmPulsedDualButtons.add(btnId);
-      toPulse.push(btn);
+    if (forcePulseAll || !wasReady) {
+      toFlip.push({ btn, wasPulsing: btn.classList.contains("bm-dual-pulsing") });
     }
   });
 
-  if (toPulse.length) {
-    const nowTs = Date.now();
-    for (let i = 0; i < toPulse.length; i++) toPulse[i].classList.remove("bm-dual-pulsing");
-    const nav = document.querySelector("nav.bottom-nav");
-    void (nav || toPulse[0]).offsetWidth;
-    for (let i = 0; i < toPulse.length; i++) {
-      toPulse[i]._bmDualPulseAt = nowTs;
-      toPulse[i].classList.add("bm-dual-pulsing");
+  if (toFlip.length) {
+    const needsRestartReflow = toFlip.some(item => item.wasPulsing);
+    const nowTs = needsRestartReflow ? Date.now() : 0;
+    if (needsRestartReflow) {
+      for (let i = 0; i < toFlip.length; i++) {
+        if (toFlip[i].wasPulsing) toFlip[i].btn.classList.remove("bm-dual-pulsing");
+      }
+      const nav = document.querySelector("nav.bottom-nav");
+      void (nav || toFlip[0].btn).offsetWidth;
+    }
+    for (let i = 0; i < toFlip.length; i++) {
+      toFlip[i].btn._bmDualPulseAt = toFlip[i].wasPulsing ? nowTs : 0;
+      toFlip[i].btn.classList.add("bm-dual-pulsing");
     }
   }
 }
@@ -12912,18 +13664,23 @@ function syncBmDualActionHints(forcePulseAll = false) {
 (function initBmDualHintCleanup() {
   const nav = document.querySelector("nav.bottom-nav");
   if (!nav) return;
-  const clearPulsing = (ev) => {
-    if (ev.animationName && ev.animationName !== "bmDualGoldDisc" && ev.animationName !== "bmDualGoldHalo" && ev.animationName !== "bmDualGoldLabel") return;
+  const clearCoinAnim = (ev) => {
+    const name = ev.animationName || "";
+    if (name && name !== "bmDualCoinFlip" && name !== "bmDualCoinToBack" && name !== "bmDualCoinToFront") return;
     const tEl = getEventElement(ev.target);
     const btn = tEl ? tEl.closest(".tab-btn") : null;
     if (!btn) return;
-    if (ev.type === "animationcancel" && !btn.classList.contains("active") && !btn.matches(":active") && (Date.now() - (btn._bmDualPulseAt || 0)) < 120) {
-      return;
+    const isRestartGuard = Boolean(btn._bmDualPulseAt) && (Date.now() - btn._bmDualPulseAt) < 120;
+    if (ev.type === "animationcancel" && isRestartGuard) {
+      if (name === "bmDualCoinToBack" || name === "bmDualCoinToFront") return;
+      if (!btn.classList.contains("active") && !btn.matches(":active")) return;
     }
-    btn.classList.remove("bm-dual-pulsing");
+    if (!name || name === "bmDualCoinFlip") btn.classList.remove("bm-dual-pulsing");
+    if (!name || name === "bmDualCoinToBack") btn.classList.remove("bm-dual-flip-to-back");
+    if (!name || name === "bmDualCoinToFront") btn.classList.remove("bm-dual-flip-to-front");
   };
-  nav.addEventListener("animationend", clearPulsing);
-  nav.addEventListener("animationcancel", clearPulsing);
+  nav.addEventListener("animationend", clearCoinAnim);
+  nav.addEventListener("animationcancel", clearCoinAnim);
 })();
 
 function applyBmSettingsToDOM() {
@@ -13011,6 +13768,7 @@ document.addEventListener("click", function(e) {
 }, { passive: true });
 
 function openSettingsDrawer() {
+  cancelBmDualPendingLaunch(true);
   bmSaveOverlayFocus("bmSettingsDrawer");
   closeActionBar();
   renderSettingsDrawerContent();
@@ -13044,7 +13802,10 @@ function toggleSettingsAccordion(cardId) {
   const body = document.getElementById("bmSettingsDrawerBody");
   if (!body) return;
   body.querySelectorAll(".bm-acc-card[data-card]").forEach(card => {
-    card.classList.toggle("open", card.getAttribute("data-card") === bmSettings.openCard);
+    const isOpen = card.getAttribute("data-card") === bmSettings.openCard;
+    card.classList.toggle("open", isOpen);
+    const headBtn = card.querySelector(".bm-acc-head");
+    if (headBtn) headBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
   });
 }
 
@@ -13087,7 +13848,7 @@ function renderSettingsDrawerContent() {
     </div>
     <!-- SCHEDA 1: ASPETTO & TIPOGRAFIA -->
     <div class="bm-acc-card ${openId === 'aspetto' ? 'open' : ''}" data-card="aspetto">
-      <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('aspetto')">
+      <button type="button" class="bm-acc-head" aria-expanded="${openId === 'aspetto' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('aspetto')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">🎨</span>
           <div>
@@ -13109,15 +13870,15 @@ function renderSettingsDrawerContent() {
         <div class="bm-set-row">
           <span>📜 Modalità Carta (stile Kindle)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.paperMode === true ? 'checked' : ''} onchange="setBmSettingProp('paperMode', this.checked, true)">
+            <input type="checkbox" aria-label="Modalità Carta stile Kindle" ${bmSettings.paperMode === true ? 'checked' : ''} onchange="setBmSettingProp('paperMode', this.checked, true)">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>Corpo Carattere (${state.fontSize}px)</span>
           <div class="bm-seg-group">
-            <button type="button" class="bm-seg-btn" onclick="changeFontSize(-2); renderSettingsDrawerContent();">A−</button>
-            <button type="button" class="bm-seg-btn" onclick="changeFontSize(2); renderSettingsDrawerContent();">A+</button>
+            <button type="button" class="bm-seg-btn" aria-label="Riduci dimensione testo" onclick="changeFontSize(-2); renderSettingsDrawerContent();">A−</button>
+            <button type="button" class="bm-seg-btn" aria-label="Ingrandisci dimensione testo" onclick="changeFontSize(2); renderSettingsDrawerContent();">A+</button>
           </div>
         </div>
         <div class="bm-set-row">
@@ -13153,7 +13914,7 @@ function renderSettingsDrawerContent() {
 
     <!-- SCHEDA 2: BACKUP, DATI & MEMORIA -->
     <div class="bm-acc-card ${openId === 'backup' ? 'open' : ''}" data-card="backup">
-      <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('backup')">
+      <button type="button" class="bm-acc-head" aria-expanded="${openId === 'backup' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('backup')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">💾</span>
           <div>
@@ -13188,7 +13949,7 @@ function renderSettingsDrawerContent() {
 
     <!-- SCHEDA 3: FEEDBACK TATTILE & SUONI -->
     <div class="bm-acc-card ${openId === 'feedback' ? 'open' : ''}" data-card="feedback">
-      <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('feedback')">
+      <button type="button" class="bm-acc-head" aria-expanded="${openId === 'feedback' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('feedback')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">📳</span>
           <div>
@@ -13202,14 +13963,14 @@ function renderSettingsDrawerContent() {
         <div class="bm-set-row">
           <span>Vibrazione Aptica al tocco</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.haptic !== false ? 'checked' : ''} onchange="setBmSettingProp('haptic', this.checked, true)">
+            <input type="checkbox" aria-label="Vibrazione aptica al tocco" ${bmSettings.haptic !== false ? 'checked' : ''} onchange="setBmSettingProp('haptic', this.checked, true)">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>Suono al tocco (Click Audio)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.soundTick !== false ? 'checked' : ''} onchange="setBmSettingProp('soundTick', this.checked, true)">
+            <input type="checkbox" aria-label="Suono al tocco" ${bmSettings.soundTick !== false ? 'checked' : ''} onchange="setBmSettingProp('soundTick', this.checked, true)">
             <span class="bm-slider"></span>
           </label>
         </div>
@@ -13218,7 +13979,7 @@ function renderSettingsDrawerContent() {
 
     <!-- SCHEDA 4: FUNZIONI SPECIALI -->
     <div class="bm-acc-card ${openId === 'speciali' ? 'open' : ''}" data-card="speciali">
-      <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('speciali')">
+      <button type="button" class="bm-acc-head" aria-expanded="${openId === 'speciali' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('speciali')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">✨</span>
           <div>
@@ -13232,56 +13993,56 @@ function renderSettingsDrawerContent() {
         <div class="bm-set-row">
           <span>Badge "🔗Paralleli" nei versetti</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.showInlineBadges !== false ? 'checked' : ''} onchange="setBmSettingProp('showInlineBadges', this.checked, true)">
+            <input type="checkbox" aria-label="Badge Paralleli nei versetti" ${bmSettings.showInlineBadges !== false ? 'checked' : ''} onchange="setBmSettingProp('showInlineBadges', this.checked, true)">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>💡 Lampadina Profezie Messianiche</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.messianicBulb !== false ? 'checked' : ''} onchange="setBmSettingProp('messianicBulb', this.checked, true); evaluateMessianicBulbForCurrentView();">
+            <input type="checkbox" aria-label="Lampadina Profezie Messianiche" ${bmSettings.messianicBulb !== false ? 'checked' : ''} onchange="setBmSettingProp('messianicBulb', this.checked, true); evaluateMessianicBulbForCurrentView();">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>📌 Note in calce ufficiali (TNM)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.showFootnotes !== false ? 'checked' : ''} onchange="setBmSettingProp('showFootnotes', this.checked, true); if (currentViewContext.type === 'bible') loadChapterView(shouldPreserveAudioOnChapterReload());">
+            <input type="checkbox" aria-label="Note in calce ufficiali" ${bmSettings.showFootnotes !== false ? 'checked' : ''} onchange="setBmSettingProp('showFootnotes', this.checked, true); if (currentViewContext.type === 'bible') loadChapterView(shouldPreserveAudioOnChapterReload());">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>📑 Sommari ufficiali di capitolo (TNM)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.showOutlines !== false ? 'checked' : ''} onchange="setBmSettingProp('showOutlines', this.checked, true); if (currentViewContext.type === 'bible') loadChapterView(shouldPreserveAudioOnChapterReload());">
+            <input type="checkbox" aria-label="Sommari ufficiali di capitolo" ${bmSettings.showOutlines !== false ? 'checked' : ''} onchange="setBmSettingProp('showOutlines', this.checked, true); if (currentViewContext.type === 'bible') loadChapterView(shouldPreserveAudioOnChapterReload());">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>🎓 Badge Note di Studio & Media (nwtsty)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.showStudyBadges !== false ? 'checked' : ''} onchange="setBmSettingProp('showStudyBadges', this.checked, true); if (currentViewContext.type === 'bible') loadChapterView(shouldPreserveAudioOnChapterReload());">
+            <input type="checkbox" aria-label="Badge Note di Studio e Media" ${bmSettings.showStudyBadges !== false ? 'checked' : ''} onchange="setBmSettingProp('showStudyBadges', this.checked, true); if (currentViewContext.type === 'bible') loadChapterView(shouldPreserveAudioOnChapterReload());">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>🪪 Nomi chiave cliccabili (Bibbie IT)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.nameLinks === true ? 'checked' : ''} onchange="setNameLinksSetting(this.checked)">
+            <input type="checkbox" aria-label="Nomi chiave cliccabili" ${bmSettings.nameLinks === true ? 'checked' : ''} onchange="setNameLinksSetting(this.checked)">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>⚖️ Pesi, Misure & Calendario cliccabili</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.unitLinks !== false ? 'checked' : ''} onchange="setUnitLinksSetting(this.checked)">
+            <input type="checkbox" aria-label="Pesi, Misure e Calendario cliccabili" ${bmSettings.unitLinks !== false ? 'checked' : ''} onchange="setUnitLinksSetting(this.checked)">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>🖋️ Analisi morfologica Greco / Ebraico</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.morphLinks !== false ? 'checked' : ''} onchange="setMorphLinksSetting(this.checked)">
+            <input type="checkbox" aria-label="Analisi morfologica Greco ed Ebraico" ${bmSettings.morphLinks !== false ? 'checked' : ''} onchange="setMorphLinksSetting(this.checked)">
             <span class="bm-slider"></span>
           </label>
         </div>
@@ -13293,7 +14054,7 @@ function renderSettingsDrawerContent() {
 
     <!-- SCHEDA 5: LETTURA VOCALE (TTS) -->
     <div class="bm-acc-card ${openId === 'audio' ? 'open' : ''}" data-card="audio">
-      <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('audio')">
+      <button type="button" class="bm-acc-head" aria-expanded="${openId === 'audio' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('audio')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">🔊</span>
           <div>
@@ -13317,14 +14078,14 @@ function renderSettingsDrawerContent() {
         <div class="bm-set-row">
           <span>Passa al Capitolo Succ. a fine audio</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmTtsAutoNextPref ? 'checked' : ''} onchange="setBmTtsAutoNext(this.checked, 'drawer-switch')">
+            <input type="checkbox" aria-label="Passa al capitolo successivo a fine audio" ${bmTtsAutoNextPref ? 'checked' : ''} onchange="setBmTtsAutoNext(this.checked, 'drawer-switch')">
             <span class="bm-slider"></span>
           </label>
         </div>
         <div class="bm-set-row">
           <span>🌐 Lettura alternata in Parallelo (2x / 3x)</span>
           <label class="bm-switch">
-            <input type="checkbox" ${bmSettings.bilingualTts === true ? 'checked' : ''} onchange="setBmTtsBilingual(this.checked, 'drawer-switch')">
+            <input type="checkbox" aria-label="Lettura alternata in Parallelo 2x o 3x" ${bmSettings.bilingualTts === true ? 'checked' : ''} onchange="setBmTtsBilingual(this.checked, 'drawer-switch')">
             <span class="bm-slider"></span>
           </label>
         </div>
@@ -13333,7 +14094,7 @@ function renderSettingsDrawerContent() {
 
     <!-- SCHEDA 6: MODULI & CATALOGO BIBBIE -->
     <div class="bm-acc-card ${openId === 'moduli' ? 'open' : ''}" data-card="moduli">
-      <button type="button" class="bm-acc-head" onclick="toggleSettingsAccordion('moduli')">
+      <button type="button" class="bm-acc-head" aria-expanded="${openId === 'moduli' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('moduli')">
         <div class="bm-acc-head-left">
           <span class="bm-acc-icon">📚</span>
           <div>
@@ -13639,6 +14400,7 @@ function saveBookmark() {
 }
 
 function openNoteModalForVerse(customRef, customNoteId = null, forcedVerseNum = null) {
+  cancelBmDualPendingLaunch(true);
   const book = getBook(state.bookId);
   let existing = null;
   if (customNoteId !== null && customNoteId !== undefined) {
@@ -13720,9 +14482,10 @@ function openNoteModalForVerse(customRef, customNoteId = null, forcedVerseNum = 
 }
 function buildFreeNoteTitleInputHtml(fallbackTitle) {
   const safe = String(fallbackTitle || "Nota di Studio");
-  return `<input type="text" id="freeNoteTitleInput" class="search-input" style="width:100%; margin-top:4px; font-style:normal; font-weight:700;" value="${escapeHtml(safe)}" placeholder="Titolo o tema dell'appunto..." oninput="if(activeNoteTarget) activeNoteTarget.ref = this.value.trim() || '${escapeJsStr(safe)}'">`;
+  return `<input type="text" id="freeNoteTitleInput" class="search-input" style="width:100%; margin-top:4px; font-style:normal; font-weight:700;" aria-label="Titolo dell'appunto libero" value="${escapeHtml(safe)}" placeholder="Titolo o tema dell'appunto..." oninput="if(activeNoteTarget) activeNoteTarget.ref = this.value.trim() || '${escapeJsStr(safe)}'">`;
 }
 function openNewFreeNoteModal() {
+  cancelBmDualPendingLaunch(true);
   bmSaveOverlayFocus("noteModal");
   const defaultTitle = "Nota di Studio " + (state.notes.length + 1);
   activeNoteTarget = {
@@ -14797,7 +15560,7 @@ function renderEditorialDossierInnerHtml(data, resolvedVersesMap, transBadge, is
       ${notesHtml}
       ${indexSectionHtml}
       <div class="bm-ed-colophon">
-        Generato offline da <b>Bibbia Multilingue PRO v20.0.11</b> &middot; ${escapeHtml(data.dateStr)}
+        Generato offline da <b>Bibbia Multilingue PRO v20.0.18</b> &middot; ${escapeHtml(data.dateStr)}
       </div>
     </div>`;
 }
@@ -14911,7 +15674,7 @@ function openEditorialDossierModal() {
 
   const includeCheckHtml = offlineBibleId
     ? `<label class="bm-ed-check-row">
-         <input type="checkbox" ${bmEditorialIncludeVersesPref ? "checked" : ""} onchange="toggleEditorialIncludeVerses(this.checked)">
+         <input type="checkbox" aria-label="Includi il testo dei versetti nell'Indice Canonico A4" ${bmEditorialIncludeVersesPref ? "checked" : ""} onchange="toggleEditorialIncludeVerses(this.checked)">
          <span>📖 Includi il testo dei versetti nell'Indice Canonico (da <b>${escapeHtml(offlineBibleBadge)}</b> offline)</span>
        </label>`
     : `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px;">ℹ️ Nessuna Bibbia salvata offline: l'Indice Canonico elencherà i riferimenti ordinati da Genesi a Rivelazione.</div>`;
@@ -15061,7 +15824,6 @@ function renderNotesListOnly() {
   if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "nota" : "note"}`;
   if (!filtered.length) {
     listWrap.innerHTML = `<div class="loader" style="padding:18px;">Nessun appunto corrisponde al filtro corrente.</div>`;
-    syncBmDualActionHints();
     return;
   }
   const tagChipTxt = state.activeTagFilter ? ` (#${escapeHtml(state.activeTagFilter)})` : "";
@@ -15088,7 +15850,6 @@ function renderNotesListOnly() {
       ${(n.tags && n.tags.length) ? `<div style="margin-top:8px;">${n.tags.map(t => `<span class="tag-badge" onclick="event.stopPropagation();filterNotesByTag('${escapeJsStr(t)}')">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
     </div>`;
   }).join("");
-  syncBmDualActionHints();
 }
 
 function filterNotesByTag(tagVal) {
@@ -15152,7 +15913,7 @@ function showNotesView(fromBack = false) {
   tagBar += `</div>`;
   const searchBarHtml = `
     <div class="search-box" style="margin-bottom:10px;">
-      <input type="search" id="bmNotesSearchInput" class="search-input" value="${escapeHtml(notesSearchQuery)}" placeholder="🔍 Filtra appunti per testo, riferimento o #tag..." oninput="notesSearchQuery=this.value; renderNotesListOnly();" autocomplete="off">
+      <input type="search" id="bmNotesSearchInput" class="search-input" aria-label="Filtra appunti di studio" value="${escapeHtml(notesSearchQuery)}" placeholder="🔍 Filtra appunti per testo, riferimento o #tag..." oninput="notesSearchQuery=this.value; renderNotesListOnly();" autocomplete="off">
     </div>
   `;
   main.innerHTML = `<div class="section-title"><span>I tuoi Appunti e Note di Studio</span><span id="bmNotesCountLabel">${state.notes.length} note</span></div>` +
@@ -15169,9 +15930,19 @@ function isDialogModalOpen() {
   return Boolean(modal && modal.style.display === "flex");
 }
 function openDialogModal(bodyHtml, keepPendingBackup = false) {
+  const nextOwner = bmDialogModalPendingOwner;
+  bmDialogModalPendingOwner = null;
+  cancelBmDualPendingLaunch(true, nextOwner);
   const modal = document.getElementById("myReadModal");
   const body = document.getElementById("myReadModalBody");
   if (!modal || !body) return false;
+  if (bmDialogModalDualBackBtn && bmDialogModalDualBackBtn !== nextOwner) {
+    const prevOwner = bmDialogModalDualBackBtn;
+    bmDialogModalDualBackBtn = null;
+    setBmDualBackActive(prevOwner, false);
+  }
+  bmDialogModalDualBackBtn = nextOwner;
+  if (nextOwner) setBmDualBackActive(nextOwner, true);
   if (modal.style.display !== "flex") bmSaveOverlayFocus("myReadModal");
   peekReqId++;
   bmPendingDeleteFn = null;
@@ -15188,6 +15959,11 @@ function closeMyReadModal() {
   pendingBackupRawText = null;
   const modal = document.getElementById("myReadModal");
   if (modal) modal.style.display = "none";
+  if (bmDialogModalDualBackBtn) {
+    const prevOwner = bmDialogModalDualBackBtn;
+    bmDialogModalDualBackBtn = null;
+    setBmDualBackActive(prevOwner, false);
+  }
   bmRestoreOverlayFocus("myReadModal");
   schedulePendingBmSwUpdateFlush();
 }
@@ -15290,8 +16066,8 @@ async function showCatalogView() {
     <div class="section-title"><span>Catalogo Globale Traduzioni & Strong</span><span>${dynamicCatalog.length.toLocaleString("it-IT")} Edizioni</span></div>
     <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.48;"><span class="bm-cat-leg-green">Verde</span> (✔ Offline) = salvata sul dispositivo • <span class="bm-cat-leg-orange">Arancione</span> (⬇ Scarica / 📂 Importa) = nei menu ma ancora da scaricare o importare • <span class="bm-cat-leg-teal">Ottanio</span> (☁️ Online) = streaming • <span class="bm-cat-leg-blue">Blu</span> (⬇ Scarica / Aggiungi) = fuori dai menu.</div>
     <div class="search-box">
-      <input type="text" id="catFilter" class="search-input" placeholder="🔍Cerca lingua, Strong, Berean, Greco, Ebraico..." oninput="filterCatalogList()">
-      <select id="catLangFilter" class="trans-select" style="max-width:155px;" onchange="filterCatalogList()">
+      <input type="text" id="catFilter" class="search-input" aria-label="Cerca nel Catalogo Globale traduzioni" placeholder="🔍Cerca lingua, Strong, Berean, Greco, Ebraico..." oninput="filterCatalogList()">
+      <select id="catLangFilter" class="trans-select" style="max-width:155px;" aria-label="Filtra catalogo per lingua" onchange="filterCatalogList()">
         ${langs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("")}
       </select>
     </div>
@@ -15653,20 +16429,20 @@ function showSearchView(fromBack = false) {
     ${renderXRayReturnBannerHtml("search")}
     <div class="section-title"><span>Concordanza & Ricerca Globale</span><span>${getBackBtnHtml()}</span></div>
     <div class="search-box">
-      <input type="text" id="searchInput" class="search-input" placeholder="Parola, frase o versetto (tieni premuto 🔍 Cerca per Salto Rapido)..." onkeydown="if(event.key==='Enter') executeSearch(1)">
+      <input type="text" id="searchInput" class="search-input" aria-label="Cerca nella Bibbia o nei 6 Pilastri" placeholder="Parola, frase o versetto (tieni premuto 🔍 Cerca per Salto Rapido)..." onkeydown="if(event.key==='Enter') executeSearch(1)">
       <button type="button" class="search-btn" onclick="executeSearch(1)">🔍 Bibbia</button>
       <button type="button" class="search-btn" style="--bm-bg:linear-gradient(135deg, #00838f, #00acc1);" onclick="executeOmniSearch()" title="Cerca contemporaneamente in Appunti/Preferiti, Perspicacia, Tutta la Scrittura, Cartine, Scrittura del Giorno e Bibbia">🌐 6 Pilastri</button>
       <button type="button" class="search-btn" style="--bm-bg:linear-gradient(135deg, #1565c0, #0d47a1); --bm-bdr:#29b6f6;" onclick="openQuickJumpModal()" title="Salto Rapido al Passaggio (es. Gv 3 16)">⚡ Passo</button>
     </div>
     ${renderWolLibraryPillsHtml('searchInput')}
     <div class="search-box" style="margin-top:-4px;">
-      <select id="searchBibleSelect" class="trans-select" onchange="if(document.getElementById('searchInput').value.trim()) executeSearch(1)">${bibleOptionsHtml}</select>
-      <select id="searchMode" class="trans-select" style="max-width:210px;" onchange="lastSearchModePref=this.value; if(document.getElementById('searchInput').value.trim()) executeSearch(1)">
+      <select id="searchBibleSelect" class="trans-select" aria-label="Traduzione in cui cercare" onchange="if(document.getElementById('searchInput').value.trim()) executeSearch(1)">${bibleOptionsHtml}</select>
+      <select id="searchMode" class="trans-select" style="max-width:210px;" aria-label="Modalità corrispondenza ricerca" onchange="lastSearchModePref=this.value; if(document.getElementById('searchInput').value.trim()) executeSearch(1)">
         <option value="whole_word"${lastSearchModePref === "whole_word" ? " selected" : ""}>Parola intera (es. dio ≠ odio)</option>
         <option value="all_words"${lastSearchModePref === "all_words" ? " selected" : ""}>Tutte le parole (anche parti)</option>
         <option value="exact_phrase"${lastSearchModePref === "exact_phrase" ? " selected" : ""}>Frase esatta in sequenza</option>
       </select>
-      <select id="searchScope" class="trans-select" style="max-width:185px;" onchange="if(document.getElementById('searchInput').value.trim()) executeSearch(1)">
+      <select id="searchScope" class="trans-select" style="max-width:185px;" aria-label="Ambito biblico della ricerca" onchange="if(document.getElementById('searchInput').value.trim()) executeSearch(1)">
         <option value="all">Tutta la Bibbia (66)</option>
         <option value="ot">Scritture Ebraico-Aramaiche</option>
         <option value="nt">Scritture Greche Cristiane</option>
@@ -15821,7 +16597,7 @@ async function openJwOrgStudyModal(langCode, bookId, chapter = 0, verse = 0) {
   const book = getBook(bId);
   const entryMeta = BM_JWORG_STUDY_LANGUAGES.find(l => l.code === langCode) || BM_JWORG_STUDY_LANGUAGES[2];
   let offlineDocsData = null;
-  try { offlineDocsData = await getStudyBibleDocsData(entryMeta.bibleId, false); } catch (_e) {}
+  try { offlineDocsData = await getStudyBibleDocsData(entryMeta.bibleId, false); } catch (e) { console.debug(e); }
   if (reqId !== peekReqId) return;
   const urls = buildJwOrgStudyUrls(entryMeta.code, bId, ch, v, offlineDocsData);
   const entry = urls.entry;
@@ -16237,7 +17013,6 @@ async function executeSearch(page = 1) {
           if (navigator.onLine === false) {
             if (reqId !== searchReqId || currentViewContext.type !== "search") return;
             resDiv.innerHTML = `<div class="loader">📡 <b>Sei offline</b>: <b>${escapeHtml(bibleLabel)}</b> non è scaricata sul dispositivo.<br><br>Scegli qui sopra una Bibbia già <b>Offline</b> oppure scaricala dal Catalogo quando tornerai connesso.<br><br><button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`;
-            syncBmDualActionHints();
             return;
           }
           const code = resolveGetBibleApiCode(searchTransId);
@@ -16282,7 +17057,6 @@ async function executeSearch(page = 1) {
           } else {
             resDiv.innerHTML = `<div class="loader">📡 Impossibile caricare <b>${escapeHtml(bibleLabel)}</b> per la ricerca online.<br><br>Riprova tra un istante oppure scaricala dal Catalogo per cercarci sempre offline.<br><br><button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`;
           }
-          syncBmDualActionHints();
           return;
         }
       }
@@ -16316,7 +17090,6 @@ async function executeSearch(page = 1) {
       resDiv.innerHTML = isNetErr
         ? `<div class="loader">📡 Impossibile caricare <b>${escapeHtml(bibleLabel)}</b> (connessione assente o timeout).<br><br>Scegli qui sopra una Bibbia già <b>Offline</b> oppure riprova quando sei online.</div>`
         : `<div class="loader">Errore durante la ricerca.</div>`;
-      syncBmDualActionHints();
       return;
     }
   }
@@ -16329,7 +17102,6 @@ function renderSearchResultsPage(preserveScroll = false) {
   const allFound = cachedSearchMatches.length;
   if (allFound === 0) {
     resDiv.innerHTML = `<div class="loader">Nessun risultato trovato per "<b>${escapeHtml(cachedSearchMeta.query)}</b>".</div>`;
-    syncBmDualActionHints();
     return;
   }
   // Distribuzione per libro (Faceting cliccabile istantaneo senza nuova scansione)
@@ -16421,7 +17193,7 @@ function renderSearchResultsPage(preserveScroll = false) {
   const paginationBar = totalPages > 1 ? `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin:10px 0; padding:8px 0; border-top:1px solid var(--border-color); border-bottom:1px solid var(--border-color);">
       <button type="button" class="nav-btn" ${currentSearchPage <= 1 ? 'disabled style="opacity:0.4;cursor:default;"' : ''} onclick="goToSearchPage(${currentSearchPage - 1})">◀ Prec.</button>
-      <select class="trans-select" style="max-width:190px; text-align:center;" onchange="goToSearchPage(Number(this.value))">${pageOptions}</select>
+      <select class="trans-select" style="max-width:190px; text-align:center;" aria-label="Seleziona pagina risultati ricerca" onchange="goToSearchPage(Number(this.value))">${pageOptions}</select>
       <button type="button" class="nav-btn" ${currentSearchPage >= totalPages ? 'disabled style="opacity:0.4;cursor:default;"' : ''} onclick="goToSearchPage(${currentSearchPage + 1})">Succ. ▶</button>
     </div>
   ` : "";
@@ -16454,7 +17226,6 @@ function renderSearchResultsPage(preserveScroll = false) {
 
   const mainEl = document.getElementById("mainContainer");
   if (mainEl && !preserveScroll) mainEl.scrollTop = 0;
-  syncBmDualActionHints();
 }
 
 function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
@@ -16520,7 +17291,7 @@ function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
         <div class="bm-lex-hm-stats">
           🔥 <b>${litBooks}/66 libri</b> accesi · Picco: <b>${escapeHtml(topBook.name)}</b> (${topBook.count} vers.)
         </div>
-        <button type="button" class="nav-btn" style="padding:4px 10px; font-size:12px; ${searchHeatmapOpen ? "--bm-bg:#00e5ff;--bm-color:#041a42;--bm-bdr:#84ffff;font-weight:900;" : ""}" onclick="toggleSearchHeatmap()">
+        <button type="button" class="nav-btn" aria-expanded="${searchHeatmapOpen ? "true" : "false"}" style="padding:4px 10px; font-size:12px; ${searchHeatmapOpen ? "--bm-bg:#00e5ff;--bm-color:#041a42;--bm-bdr:#84ffff;font-weight:900;" : ""}" onclick="toggleSearchHeatmap()">
           🔥 Mappa 66 Libri ${searchHeatmapOpen ? "▴" : "▾"}
         </button>
       </div>
@@ -16914,7 +17685,7 @@ function openStrongModalForVerse(clickedCode) {
   closeActionBar();
   openProModal(`🏺 Lessico Strong (${Object.keys(PRO_STRONG_DICT).length} radici) — ${modalSuffix}`, `
     ${isBibleCtx ? `<div style="font-size:13px;color:var(--text-muted);font-style:italic;margin-bottom:10px;border-left:3px solid var(--primary-light);padding-left:8px;">"${escapeHtml(rawVerse)}"</div>` : ""}
-    <input type="search" id="bmStrongQuickSearch" class="search-input" style="width:100%; margin-bottom:8px;" placeholder="🔍 Cerca qualsiasi codice (es. H3068, G26) o radice..." oninput="filterStrongModalQuickSearch(this.value)">
+    <input type="search" id="bmStrongQuickSearch" class="search-input" style="width:100%; margin-bottom:8px;" aria-label="Cerca nel Lessico Strong per codice o radice" placeholder="🔍 Cerca qualsiasi codice (es. H3068, G26) o radice..." oninput="filterStrongModalQuickSearch(this.value)">
     <div id="bmStrongSearchResults"></div>
     ${matches.length ? `<div class="section-title"><span>Radici Ebraico/Greche Rilevate (${matches.length})</span></div>` + matches.join("") : ""}
     ${wordPills ? `<div class="section-title"><span>Concordanza Immediata Parole del Versetto</span></div>
@@ -17199,7 +17970,6 @@ function renderSavedListsOnly() {
             </div>`).join("")}
       </div>`
     : `<div class="loader" style="padding:14px;">${qTokens.length ? "Nessun versetto evidenziato corrisponde alla ricerca." : "Nessun versetto evidenziato con questo colore."}</div>`;
-  syncBmDualActionHints();
 }
 
 async function showSavedView(fromBack = false) {
@@ -17279,7 +18049,7 @@ async function showSavedView(fromBack = false) {
 
   const searchBarHtml = (state.bookmarks.length > 0 || hlEntries.length > 0) ? `
     <div class="search-box" style="margin-bottom:10px;">
-      <input type="search" id="bmSavedSearchInput" class="search-input" value="${escapeHtml(savedSearchQuery)}" placeholder="🔍 Filtra preferiti e versetti evidenziati..." oninput="savedSearchQuery=this.value; renderSavedListsOnly();" autocomplete="off">
+      <input type="search" id="bmSavedSearchInput" class="search-input" aria-label="Filtra preferiti ed evidenziati" value="${escapeHtml(savedSearchQuery)}" placeholder="🔍 Filtra preferiti e versetti evidenziati..." oninput="savedSearchQuery=this.value; renderSavedListsOnly();" autocomplete="off">
     </div>
   ` : "";
 
@@ -17684,6 +18454,7 @@ function openNavHistoryTrailModal() {
   `);
 }
 function openRef(bookId, chapter, verseSpec = 0) {
+  cancelBmDualPendingLaunch(true);
   saveCurrentPositionToHistory(bookId, chapter);
   state.bookId = Number(bookId);
   state.chapter = Number(chapter);
@@ -17718,13 +18489,23 @@ function applySavedTheme() {
   if (metaTheme) metaTheme.setAttribute("content", themeHex);
 }
 function openProModal(title, bodyHtml = null, expectedSid = null, preferredFocusEl = null) {
+  const nextOwner = bmProModalPendingOwner;
+  bmProModalPendingOwner = null;
   if (expectedSid !== null && expectedSid !== proModalSessionId) return false;
   if (expectedSid === null) proModalSessionId++;
+  cancelBmDualPendingLaunch(true, nextOwner);
   bmStudyModalActiveBibleId = "";
   const modalEl = document.getElementById("proModal");
   const titleEl = document.getElementById("proModalTitle");
   const bodyEl = document.getElementById("proModalBody");
   if (!modalEl) return false;
+  if (bmProModalDualBackBtn && bmProModalDualBackBtn !== nextOwner) {
+    const prevOwner = bmProModalDualBackBtn;
+    bmProModalDualBackBtn = null;
+    setBmDualBackActive(prevOwner, false);
+  }
+  bmProModalDualBackBtn = nextOwner;
+  if (nextOwner) setBmDualBackActive(nextOwner, true);
   const wasOpen = modalEl.style.display === "flex";
   if (!wasOpen) bmSaveOverlayFocus("proModal");
   if (titleEl && title !== null && title !== undefined) titleEl.textContent = title;
@@ -17747,6 +18528,11 @@ function closeProModal() {
   if (modalEl) modalEl.style.display = "none";
   const bodyEl = document.getElementById("proModalBody");
   if (bodyEl) bodyEl.innerHTML = "";
+  if (bmProModalDualBackBtn) {
+    const prevOwner = bmProModalDualBackBtn;
+    bmProModalDualBackBtn = null;
+    setBmDualBackActive(prevOwner, false);
+  }
   flushPendingStudyBlobRevokes(false);
   const bar = document.getElementById("verseActionBar");
   if ((!bar || bar.style.display !== "flex") && selectedVersesMap.size === 0) {
@@ -17757,13 +18543,14 @@ function closeProModal() {
   schedulePendingBmSwUpdateFlush();
 }
 
-const bmSearchLP = createLongPressHandlers(() => showSearchView(), () => { bmChimeHaptic(); openQuickJumpModal(); }, 550);
+const bmSearchLP = createLongPressHandlers(() => showSearchView(), () => { bmChimeHaptic(); launchBmDualSecondary("tabSearch", () => openQuickJumpModal()); }, 550);
 function onSearchBtnDown(ev) { bmSearchLP.down(ev); }
 function onSearchBtnUp() { bmSearchLP.up(); }
 function onSearchBtnClick(ev) { bmSearchLP.click(ev); }
 
 function openQuickJumpModal() {
   closeActionBar();
+  bmDialogModalPendingOwner = "tabSearch";
   if (!openDialogModal(`
     <div style="text-align:center; padding:4px 0 12px 0;" oncontextmenu="event.preventDefault()">
       <div style="font-size:28px; margin-bottom:6px;">🔍⚡</div>
@@ -17772,7 +18559,7 @@ function openQuickJumpModal() {
         Digita libro, capitolo e versetto (es. <b>Gv 3 16</b>, <b>Gen 1 1</b>, <b>Sal 83 18</b>):
       </div>
     </div>
-    <input type="text" id="quickJumpInput" class="search-input" style="width:100%; margin-bottom:12px; font-size:15px; font-weight:700; text-align:center;" placeholder="Es. Gv 3 16" onkeydown="if(event.key==='Enter') runQuickJump()">
+    <input type="text" id="quickJumpInput" class="search-input" style="width:100%; margin-bottom:12px; font-size:15px; font-weight:700; text-align:center;" aria-label="Inserisci riferimento biblico per Salto Rapido" placeholder="Es. Gv 3 16" onkeydown="if(event.key==='Enter') runQuickJump()">
     <div style="display:flex; gap:10px;" oncontextmenu="event.preventDefault()">
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#062356; --btn-glow:rgba(41,182,246,0.6); --bm-bg:var(--bg-main); flex:1;" oncontextmenu="event.preventDefault()" onclick="closeMyReadModal()">Annulla</button>
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00b0ff; --btn-glow:rgba(0,229,255,0.8); --bm-bg:#1565c0; flex:1.3;" oncontextmenu="event.preventDefault()" onclick="runQuickJump()">🚀 Vai Subito</button>
@@ -18159,13 +18946,13 @@ function buildTtsVoiceSelectorMarkup(selectId, refreshTarget) {
   const locale = getActiveTTSLangCode(true);
   const statusId = `${selectId}Status`;
   return `
-    <select id="${selectId}" class="trans-select" style="width:100%;" onchange="setBmTtsVoice(this.value, '${refreshTarget}')">
+    <select id="${selectId}" class="trans-select" style="width:100%;" aria-label="Seleziona voce di lettura" onchange="setBmTtsVoice(this.value, '${refreshTarget}')">
       ${buildTtsVoiceOptionsHtml(locale)}
     </select>
     <div id="${statusId}" style="font-size:11.5px; color:var(--text-muted); line-height:1.38;">${escapeHtml(buildTtsVoiceStatusText(locale))}</div>
     <div style="display:flex; gap:6px; margin-top:2px;">
       <button type="button" class="nav-btn" style="flex:1; padding:6px 9px; font-size:12px;" onclick="previewSelectedTtsVoice()">▶ Prova voce</button>
-      <button type="button" class="nav-btn" style="padding:6px 10px; font-size:12px;" onclick="refreshTtsVoiceUi('${refreshTarget}')" title="Ricarica elenco voci da Chrome">🔄</button>
+      <button type="button" class="nav-btn" style="padding:6px 10px; font-size:12px;" onclick="refreshTtsVoiceUi('${refreshTarget}')" title="Ricarica elenco voci da Chrome" aria-label="Ricarica elenco voci da Chrome">🔄</button>
     </div>
     <div style="font-size:11.5px; color:var(--text-muted); background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; padding:7px 9px; line-height:1.42; margin-top:2px;">
       <b style="color:var(--primary-light);">🎙️ Dove trovare le voci Google (Android):</b><br>
@@ -18642,7 +19429,9 @@ function updateAudioMiniPlayerUI() {
   if (nextBtn) nextBtn.style.display = isChapterNav ? "inline-flex" : "none";
   if (ppBtn) {
     ppBtn.textContent = bmAudioPaused ? "▶" : "⏸";
-    ppBtn.title = bmAudioPaused ? "Riprendi lettura" : "Metti in pausa";
+    const ppLabel = bmAudioPaused ? "Riprendi lettura vocale" : "Metti in pausa lettura vocale";
+    ppBtn.title = ppLabel;
+    ppBtn.setAttribute("aria-label", ppLabel);
   }
   if (lbl) {
     const isSelectionBibleAudio = currentViewContext.type === "bible"
@@ -18657,18 +19446,24 @@ function updateAudioMiniPlayerUI() {
       lbl.textContent = `${bmAudioMediaMeta.title || "Audio"}${langSuffix}`;
     }
   }
-  if (rateBtn) rateBtn.textContent = `${bmTtsRate}x`;
+  if (rateBtn) {
+    rateBtn.textContent = `${bmTtsRate}x`;
+    rateBtn.setAttribute("aria-label", `Velocità di lettura ${bmTtsRate}x, tocca per cambiare`);
+  }
   if (sleepBtn) {
     if (bmSleepMode === "chapter") {
       sleepBtn.textContent = "🌙 Cap.";
       sleepBtn.classList.add("sleep-on");
+      sleepBtn.setAttribute("aria-label", "Sleep Timer: fine capitolo, tocca per cambiare");
     } else if (bmSleepMode === "15" || bmSleepMode === "30") {
       const remMin = Math.max(1, Math.ceil((bmSleepEndTs - Date.now()) / 60000));
       sleepBtn.textContent = `🌙 ${remMin}m`;
       sleepBtn.classList.add("sleep-on");
+      sleepBtn.setAttribute("aria-label", `Sleep Timer: ${remMin} minuti rimasti, tocca per cambiare`);
     } else {
       sleepBtn.textContent = "🌙";
       sleepBtn.classList.remove("sleep-on");
+      sleepBtn.setAttribute("aria-label", "Sleep Timer disattivato, tocca per impostare");
     }
   }
 }
@@ -18944,6 +19739,7 @@ function stopAllAudio(preserveSleep = false) {
     setTtsChapterBtnContent("🔊", bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta");
     if (!computeBmDualActionReadyMap().ready.ttsChapterBtn) {
       btn.classList.remove("bm-dual-ready");
+      bmPrevDualReady.ttsChapterBtn = false;
     }
   }
 }
@@ -19386,6 +20182,7 @@ function startChapterKaraokeSpeech(startFromVerse = 1, preserveSleep = false) {
 }
 
 function toggleChapterTTS() {
+  cancelBmDualPendingLaunch(true);
   bmHaptic(12);
   if (bmAudioPaused) {
     toggleMiniPlayerPauseResume();
@@ -19788,28 +20585,28 @@ async function openBackupModal() {
           <span>🏺 Carica Lessico Strong Esteso (.json)</span>${impBadge("bm:strong_ext")}
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importStrongExtJson(event)">
         </label>
-        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('strong')" title="Mostra esempio formato JSON compatibile">ℹ️</button>
+        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('strong')" title="Mostra esempio formato JSON compatibile" aria-label="Mostra formato JSON Lessico Strong">ℹ️</button>
       </div>
       <div style="display:flex; gap:6px;">
         <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #4527a0, #5e35b1);">
           <span>🔗 Carica Riferimenti Incrociati Estesi (.json)</span>${impBadge("bm:xrefs_ext")}
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importXrefsExtJson(event)">
         </label>
-        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('xrefs')" title="Mostra esempio formato JSON compatibile">ℹ️</button>
+        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('xrefs')" title="Mostra esempio formato JSON compatibile" aria-label="Mostra formato JSON Riferimenti Incrociati">ℹ️</button>
       </div>
       <div style="display:flex; gap:6px;">
         <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #006064, #00838f);">
           <span>🖋️ Carica Morfologia Greca Integrale (MorphGNT .zip/.txt/.tsv/.json)</span>${impBadge("bm:morph_gr")}
           <input type="file" accept=".zip,.txt,.tsv,.json,application/zip,application/json,text/plain" multiple style="display:none;" onchange="importExternalMorphCorpus(event, 'gr')">
         </label>
-        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_gr')" title="Mostra formati MorphGNT / TSV / JSON compatibili">ℹ️</button>
+        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_gr')" title="Mostra formati MorphGNT / TSV / JSON compatibili" aria-label="Mostra formati supportati Morfologia Greca MorphGNT">ℹ️</button>
       </div>
       <div style="display:flex; gap:6px;">
         <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #4e342e, #6d4c41);">
           <span>🖋️ Carica Morfologia Ebraica Integrale (MorphHB .zip/.tsv/.json)</span>${impBadge("bm:morph_he")}
           <input type="file" accept=".zip,.txt,.tsv,.json,application/zip,application/json,text/plain" multiple style="display:none;" onchange="importExternalMorphCorpus(event, 'he')">
         </label>
-        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_he')" title="Mostra formati MorphHB / TSV / JSON compatibili">ℹ️</button>
+        <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_he')" title="Mostra formati MorphHB / TSV / JSON compatibili" aria-label="Mostra formati supportati Morfologia Ebraica MorphHB">ℹ️</button>
       </div>
     </div>
     <div class="section-title"><span>💾 Backup & Migrazione Completa</span></div>
@@ -20967,8 +21764,8 @@ function openDailyCalendarPickerModal() {
       <div style="font-size:13px; color:var(--text-muted);">Scegli il mese e il giorno della Scrittura del Giorno:</div>
     </div>
     <div style="display:flex; gap:8px; margin-bottom:14px;">
-      <select id="dailyPickMonth" class="trans-select" style="flex:1.3;" onchange="onDailyPickMonthChange()">${monthOpts}</select>
-      <select id="dailyPickDay" class="trans-select" style="flex:0.9;">${dayOpts}</select>
+      <select id="dailyPickMonth" class="trans-select" style="flex:1.3;" aria-label="Seleziona mese" onchange="onDailyPickMonthChange()">${monthOpts}</select>
+      <select id="dailyPickDay" class="trans-select" style="flex:0.9;" aria-label="Seleziona giorno">${dayOpts}</select>
     </div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); flex:1;" onclick="closeMyReadModal()">Annulla</button>
@@ -21007,7 +21804,7 @@ async function openDailySearchModal() {
   }
   const totalDays = Object.keys(savedDaily.days).length;
   openProModal(`🔍 Cerca nei ${totalDays} Giorni`, `
-    <input type="search" id="dailySearchInput" class="bp-search" placeholder="🔍 Cerca parola, versetto o tema (es. fede, coraggio, Salmo)..." autocomplete="off" oninput="onDailySearchInput(this.value)">
+    <input type="search" id="dailySearchInput" class="bp-search" aria-label="Cerca nella Scrittura del Giorno" placeholder="🔍 Cerca parola, versetto o tema (es. fede, coraggio, Salmo)..." autocomplete="off" oninput="onDailySearchInput(this.value)">
     <div id="dailySearchResults" style="max-height:58vh; overflow-y:auto;">
       <div class="loader" style="padding:18px 8px;">Digita almeno 2 caratteri per cercare in tutti i <b>${totalDays}</b> giorni dell'anno.</div>
     </div>
@@ -21141,8 +21938,8 @@ async function showDailyTextView(dayOffset = 0, fromBack = false) {
         <button type="button" class="nav-btn" onclick="showDailyTextView(${currentDailyOffset - 1}, true)">◀ Ieri</button>
         <button type="button" class="nav-btn ${isToday ? 'bm-today-active' : ''}" onclick="showDailyTextView(0, true)">Oggi</button>
         <button type="button" class="nav-btn" onclick="showDailyTextView(${currentDailyOffset + 1}, true)">Domani ▶</button>
-        <button type="button" class="nav-btn" onclick="openDailyCalendarPickerModal()" title="Scegli data">📅</button>
-        <button type="button" class="nav-btn" onclick="openDailySearchModal()" title="Cerca nei 365 giorni">🔍</button>
+        <button type="button" class="nav-btn" onclick="openDailyCalendarPickerModal()" title="Scegli data" aria-label="Scegli data dal calendario">📅</button>
+        <button type="button" class="nav-btn" onclick="openDailySearchModal()" title="Cerca nei 365 giorni" aria-label="Cerca nei 365 giorni">🔍</button>
       </div>
     </div>
     ${yearNoticeHtml}
@@ -21644,6 +22441,8 @@ async function showInsightView(selectedIndex = null, fromBack = false) {
     }
     return;
   }
+  currentViewContext.idx = null;
+  currentViewContext.title = "";
   const alphabet = ["TUTTE", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
   const letterPills = alphabet.map(l => {
     const active = insightActiveLetter === l ? "--bm-bg:var(--primary-main);--bm-color:#fff;" : "";
@@ -21656,8 +22455,8 @@ async function showInsightView(selectedIndex = null, fromBack = false) {
       <span>${getBackBtnHtml()}</span>
     </div>
     <div class="search-box">
-      <input type="text" id="insightSearchInput" class="search-input" value="${escapeHtml(insightSearchQuery)}" placeholder="🔍 Cerca voce o parola nel testo (es. Incorruzione)..." oninput="onInsightSearchInput(this.value)">
-      <button type="button" id="insightClearBtn" class="nav-btn" style="${insightSearchQuery ? '' : 'display:none;'}" onclick="insightSearchQuery=''; showInsightView(null, true);" title="Pulisci ricerca">✕</button>
+      <input type="text" id="insightSearchInput" class="search-input" aria-label="Cerca in Perspicacia" value="${escapeHtml(insightSearchQuery)}" placeholder="🔍 Cerca voce o parola nel testo (es. Incorruzione)..." oninput="onInsightSearchInput(this.value)">
+      <button type="button" id="insightClearBtn" class="nav-btn" style="${insightSearchQuery ? '' : 'display:none;'}" onclick="insightSearchQuery=''; showInsightView(null, true);" title="Pulisci ricerca" aria-label="Pulisci ricerca Perspicacia">✕</button>
     </div>
     ${renderWolLibraryPillsHtml('insightSearchInput')}
     <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:12px;">${letterPills}</div>
@@ -22031,8 +22830,8 @@ async function showSiView(fromBack = false) {
       </div>
     </div>
     <div class="search-box">
-      <input type="text" id="siSearchInput" class="search-input" value="${escapeHtml(siSearchQuery)}" placeholder="🔍 Cerca nei 66 libri, introduzione e studi..." oninput="onSiSearchInput(this.value)">
-      <button type="button" id="siClearBtn" class="nav-btn" style="${siSearchQuery ? '' : 'display:none;'}" onclick="siSearchQuery=''; showSiView(true);" title="Pulisci ricerca">✕</button>
+      <input type="text" id="siSearchInput" class="search-input" aria-label="Cerca in Tutta la Scrittura" value="${escapeHtml(siSearchQuery)}" placeholder="🔍 Cerca nei 66 libri, introduzione e studi..." oninput="onSiSearchInput(this.value)">
+      <button type="button" id="siClearBtn" class="nav-btn" style="${siSearchQuery ? '' : 'display:none;'}" onclick="siSearchQuery=''; showSiView(true);" title="Pulisci ricerca" aria-label="Pulisci ricerca Tutta la Scrittura">✕</button>
     </div>
     ${renderWolLibraryPillsHtml('siSearchInput')}
     <div id="siContentContainer"></div>
@@ -22440,7 +23239,6 @@ async function showMapsView(selectedIdx = null, fromBack = false) {
   const meta = await bpGetMeta();
   if (reqId !== currentViewReqId) return;
   if (!meta) {
-    clearSpeechContext();
     main.innerHTML = `
       <div class="section-title"><span>🗺️ Cartine Bibliche — “Vedete il buon paese”</span></div>
       ${renderImportCard({
@@ -22457,14 +23255,13 @@ async function showMapsView(selectedIdx = null, fromBack = false) {
     main.scrollTop = 0;
     return;
   }
-  currentInsightSpeechText = `Cartine bibliche. ${meta.maps.map(m => m.title).join(". ")}.`;
-    main.innerHTML = `
+  main.innerHTML = `
     <div class="section-title">
       <span>🗺️ “Vedete il buon paese” (${meta.maps.length})</span>
       <span>${getBackBtnHtml()}</span>
     </div>
     <div class="search-box">
-      <input type="text" class="search-input" value="${escapeHtml(mapsSearchQuery)}" placeholder="🔍 Cerca una cartina o un luogo (es. Esodo, Betania, Paolo)..." oninput="onMapsSearchInput(this.value)">
+      <input type="text" class="search-input" aria-label="Cerca cartina o luogo biblico" value="${escapeHtml(mapsSearchQuery)}" placeholder="🔍 Cerca una cartina o un luogo (es. Esodo, Betania, Paolo)..." oninput="onMapsSearchInput(this.value)">
     </div>
     <div id="mapsGridContainer"></div>`;
   syncBmPaperMode(true);
@@ -22515,6 +23312,7 @@ function bpParseCell(c, grid) {
   return { col, row, cw: side, ch: side };
 }
 async function openMapViewer(mapId, cells, label) {
+  cancelBmDualPendingLaunch(true);
   const reqId = ++bpLoadReqId;
   const meta = await bpGetMeta();
   if (!meta || reqId !== bpLoadReqId) return;
@@ -22791,7 +23589,7 @@ function bpToggleSheet() {
   sh.classList.add("open");
 }
 function bpSheetHtml(map) {
-  let h = `<div class="bp-sheet-head"><span class="bp-sheet-title">📋 Luoghi sulla cartina</span><button type="button" class="bp-vbtn" style="padding:3px 9px;" onclick="bpToggleSheet()" aria-label="Chiudi elenco luoghi">✕</button></div><input type="search" class="bp-search" placeholder="🔍 Filtra i nomi di questa cartina" oninput="bpSheetFilter(this.value)" autocomplete="off">`;
+  let h = `<div class="bp-sheet-head"><span class="bp-sheet-title">📋 Luoghi sulla cartina</span><button type="button" class="bp-vbtn" style="padding:3px 9px;" onclick="bpToggleSheet()" aria-label="Chiudi elenco luoghi">✕</button></div><input type="search" class="bp-search" aria-label="Filtra i nomi di questa cartina" placeholder="🔍 Filtra i nomi di questa cartina" oninput="bpSheetFilter(this.value)" autocomplete="off">`;
   if (map.symbols && map.symbols.length) h += `<div class="bp-note">${map.symbols.map(s => `<b>${escapeHtml(s.symbol)}</b> ${escapeHtml(s.meaning)}`).join(" &nbsp; ")}</div>`;
   (map.notes || []).forEach(n => { h += `<div class="bp-note">${escapeHtml(n)}</div>`; });
   if (map.regionsTable) {
@@ -23019,12 +23817,14 @@ function toggleReadingPlanDayFromChapter() {
 }
 function updateReadingPlanHeaderBtn() {
   const el = document.getElementById("readingPlanHeaderLabel");
-  if (el) {
+  const btn = document.getElementById("readingPlanHeaderBtn");
+  if (el || btn) {
     const schedule = buildYearlySchedule(rpState.planId);
     const todayIdx = getDayOfYearIndex();
     const todayItem = schedule[todayIdx] || schedule[0];
     const isDone = Boolean(rpState.checked[`${rpState.planId}_${todayIdx}`]);
-    el.textContent = `${isDone ? "✔ " : ""}${todayItem.label}`;
+    if (el) el.textContent = `${isDone ? "✔ " : ""}${todayItem.label}`;
+    if (btn) btn.setAttribute("aria-label", `Piano di Lettura Annuale: ${todayItem.label} (${isDone ? "completata" : "da leggere"})`);
   }
 }
 function computeRpPaceStatus(doneCount, todayIdx) {
@@ -23109,7 +23909,7 @@ function renderReadingPlanModalContent(scrollToToday = true) {
           <span class="tag-badge" style="min-width:64px; text-align:center;">${escapeHtml(dayTag)}</span>
           <span>📖 ${escapeHtml(item.label)}</span>
         </div>
-        <input type="checkbox" class="rp-check" ${isDone ? "checked" : ""} onchange="toggleReadingPlanDay(${idx})" title="Segna come letto">
+        <input type="checkbox" class="rp-check" aria-label="Segna come letto ${escapeHtml(dayTag)}: ${escapeHtml(item.label)}" ${isDone ? "checked" : ""} onchange="toggleReadingPlanDay(${idx})" title="Segna come letto">
       </div>
     `;
   }).join("");
@@ -23133,7 +23933,7 @@ function renderReadingPlanModalContent(scrollToToday = true) {
       <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:11.5px; margin-top:7px; flex-wrap:wrap;">
         <label style="display:inline-flex; align-items:center; gap:5px; color:var(--text-muted); font-weight:700;">
           <span>🗓️ Inizio:</span>
-          <input type="date" value="${escapeHtml(rpState.startDate || getDefaultRpStartDate())}" onchange="setReadingPlanStartDate(this.value)" style="background:var(--bg-main); color:#fff; border:1px solid #29b6f6; border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:700;">
+          <input type="date" aria-label="Data di inizio Piano di Lettura Annuale" value="${escapeHtml(rpState.startDate || getDefaultRpStartDate())}" onchange="setReadingPlanStartDate(this.value)" style="background:var(--bg-main); color:#fff; border:1px solid #29b6f6; border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:700;">
         </label>
         <div style="display:flex; gap:10px; align-items:center;">
           ${firstUncheckedIdx !== -1 && firstUncheckedIdx !== todayIdx ? `<span style="color:#84ffff; cursor:pointer; font-weight:800;" onclick="scrollRpToIndex(${firstUncheckedIdx}, true)">⚡ 1° da leggere</span>` : ""}
@@ -23189,7 +23989,7 @@ function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
     schema: BM_BACKUP_SCHEMA_VER,
-    version: "PRO_v20.0.11",
+    version: "PRO_v20.0.18",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -23817,7 +24617,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.11","date":',
+    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.18","date":',
     JSON.stringify(new Date().toISOString()),
     ',"expectedEntries":',
     String(keysList.length)
@@ -23915,11 +24715,11 @@ async function deleteSingleLibraryModule(modId, modKeys, modTitle) {
           insightMemCache = null;
           insightTitleIndexMap = null;
           resetInsightLookupCaches();
-          try { localStorage.removeItem("bm_insight_ts"); } catch (_e) {}
+          try { localStorage.removeItem("bm_insight_ts"); } catch (e) { console.debug(e); }
           await invalidateMessianicEnrichmentCache(true);
         } else if (modId === "bm:si_it") {
           siMemCache = null;
-          try { localStorage.removeItem("bm_si_ts"); } catch (_e) {}
+          try { localStorage.removeItem("bm_si_ts"); } catch (e) { console.debug(e); }
           await invalidateMessianicEnrichmentCache(true);
         } else if (modId === "bm:daily_text") {
           memoryBibleCache.delete("bm:daily_text");
@@ -24564,6 +25364,9 @@ async function bpCopyGeoDossier(btnEl) {
 async function openWhereIsItModal() {
   const sid = ++proModalSessionId;
   bmChimeHaptic();
+  cancelBmDualPendingLaunch(true);
+  const wBtn = document.getElementById("whereBtn");
+  if (wBtn) wBtn.classList.remove("bm-dual-pulsing");
   const src = bpGetViewText();
   closeActionBar();
   const meta = await bpGetMeta();
@@ -24595,7 +25398,7 @@ async function openWhereIsItModal() {
   const totalPlaces = bpUi.sel.length + bpUi.all.length;
   openProModal(`📍 Dove si trova? — ${src.scope || "Atlante"}`, `
     <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
-      <input type="search" id="bpQuery" class="bp-search" style="margin-bottom:0; flex:1;" placeholder="🔍 Cerca fra i ${meta.places.length} luoghi biblici (es. Betania, Ur)..." autocomplete="off" oninput="bpOnQuery(this.value)">
+      <input type="search" id="bpQuery" class="bp-search" style="margin-bottom:0; flex:1;" aria-label="Cerca tra i luoghi biblici dell'atlante" placeholder="🔍 Cerca fra i ${meta.places.length} luoghi biblici (es. Betania, Ur)..." autocomplete="off" oninput="bpOnQuery(this.value)">
       <button type="button" class="nav-btn" style="padding:8px 10px; font-size:12px; white-space:nowrap; --bm-bg:linear-gradient(135deg,#0d47a1,#1565c0); --bm-bdr:#4fc3f7; --bm-color:#fff;" onclick="openWhenIsItModal()" title="Passa all'asse temporale: cronologia sincronizzata del capitolo">⏳ Quando?</button>
     </div>
     ${totalPlaces > 0 ? `
@@ -24615,7 +25418,7 @@ async function openWhereIsItModal() {
 // ============================================================================
 // ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v20.0.0)
 // ============================================================================
-const bmWhereLP = createLongPressHandlers(() => openWhereIsItModal(), () => openWhenIsItModal(), 550);
+const bmWhereLP = createLongPressHandlers(() => openWhereIsItModal(), () => { bmChimeHaptic(); launchBmDualSecondary("whereBtn", () => openWhenIsItModal("chapter", true)); }, 550);
 function onWhereBtnDown(ev) { bmWhereLP.down(ev); }
 function onWhereBtnUp() { bmWhereLP.up(); }
 function onWhereBtnClick(ev) { bmWhereLP.click(ev); }
@@ -24774,11 +25577,12 @@ function resolveChapterChronology(bookId, chapter) {
 let bmWhenModalTab = "chapter";
 let bmWhenTlFilter = "";
 
-function openWhenIsItModal(initialTab = "chapter") {
-  bmChimeHaptic();
+function openWhenIsItModal(initialTab = "chapter", skipHaptic = false) {
+  if (!skipHaptic) bmChimeHaptic();
   closeActionBar();
   bmWhenModalTab = initialTab === "timeline" ? "timeline" : "chapter";
   const b = getBook(state.bookId);
+  bmProModalPendingOwner = "whereBtn";
   openProModal(`⏳ Quando? — ${b.name} ${state.chapter}`, `<div id="bmWhenModalWrap"></div>`);
   renderWhenModalBody();
 }
@@ -24886,7 +25690,7 @@ function renderWhenModalBody() {
   const cardsHtml = buildWhenTimelineCardsHtml(info, bmWhenTlFilter);
   wrap.innerHTML = `
     ${tabsHtml}
-    <input type="search" class="bp-search" value="${escapeHtml(bmWhenTlFilter)}" placeholder="🔍 Filtra per epoca, impero, re o libro (es. Ciro, Assiria, Paolo)..." autocomplete="off" oninput="bmWhenTlFilter=this.value; renderWhenTimelineListOnly();">
+    <input type="search" class="bp-search" aria-label="Filtra linea del tempo cronologica" value="${escapeHtml(bmWhenTlFilter)}" placeholder="🔍 Filtra per epoca, impero, re o libro (es. Ciro, Assiria, Paolo)..." autocomplete="off" oninput="bmWhenTlFilter=this.value; renderWhenTimelineListOnly();">
     <div id="bmWhenTlList" class="bm-when-tl-list">${cardsHtml}</div>`;
 }
 
@@ -25504,15 +26308,17 @@ function getPersonalReadingState() {
 
 function updateMyReadingLabel() {
   const lbl = document.getElementById("myReadLabel");
-  if (!lbl) return;
+  const btn = document.getElementById("myReadBtn");
+  if (!lbl && !btn) return;
   if (!hasSavedPersonalReading()) {
-    lbl.textContent = "Mia lettura";
+    if (lbl) lbl.textContent = "Mia lettura";
+    if (btn) btn.setAttribute("aria-label", "Mia lettura: nessun capitolo fissato; tocca per impostare");
   } else {
     const pers = getPersonalReadingState();
     const bMeta = getBook(pers.bookId);
-    lbl.textContent = `${bMeta.abbr} ${pers.chapter}`;
+    if (lbl) lbl.textContent = `${bMeta.abbr} ${pers.chapter}`;
+    if (btn) btn.setAttribute("aria-label", `Mia lettura: ${bMeta.name} ${pers.chapter}; tieni premuto per azzerare il segnalibro`);
   }
-  syncBmDualActionHints();
 }
 
 function onMyReadBtnDown(ev) { bmMyReadLP.down(ev); }
@@ -25647,8 +26453,8 @@ function openMyReading() {
       Imposta o aggiorna il capitolo del tuo segnalibro personale:
     </div>
     <div style="display:flex; gap:6px; margin-bottom:12px;">
-      <select id="myReadBookSel" class="trans-select" style="flex:1.4;" onchange="onMyReadBookSelectChange()">${bookOptions}</select>
-      <select id="myReadChSel" class="trans-select" style="flex:0.8;">${chOptions}</select>
+      <select id="myReadBookSel" class="trans-select" style="flex:1.4;" aria-label="Seleziona libro Mia lettura" onchange="onMyReadBookSelectChange()">${bookOptions}</select>
+      <select id="myReadChSel" class="trans-select" style="flex:0.8;" aria-label="Seleziona capitolo Mia lettura">${chOptions}</select>
     </div>
     <button type="button" class="myread-action-btn" onclick="confirmMyReadingSelection()">
       📌 Conferma
@@ -25751,6 +26557,7 @@ function closeBmSelectModal() {
 }
 
 function openCustomSelectMenu(selectEl) {
+  cancelBmDualPendingLaunch(true);
   if (!selectEl || !selectEl.options || selectEl.options.length === 0) return;
   const modal = document.getElementById("bmSelectModal");
   const titleEl = document.getElementById("bmSelectModalTitle");
@@ -25910,6 +26717,10 @@ function isAnyBmOverlayOpen() {
 }
 
 function closeTopmostBmOverlay(skipExitModal = false) {
+  if (bmDualPendingLaunch) {
+    cancelBmDualPendingLaunch(true);
+    return "dual_launch";
+  }
   for (const o of BM_OVERLAY_STACK) {
     if (skipExitModal && o.id === "bmExitModal") continue;
     if (o.isOpen()) {
@@ -26060,7 +26871,7 @@ document.getElementById("mainContainer")?.addEventListener("touchend", function(
 // ============================================================================
 // 3. LONG-PRESS SU "🔊 ASCOLTA" (Velocità Voce 0.85x..1.3x & Auto-Capitolo)
 // ============================================================================
-const bmTtsLP = createLongPressHandlers(() => toggleChapterTTS(), () => openTtsSettingsModal(), 550);
+const bmTtsLP = createLongPressHandlers(() => toggleChapterTTS(), () => { bmChimeHaptic(); launchBmDualSecondary("ttsChapterBtn", () => openTtsSettingsModal()); }, 550);
 function onTtsBtnDown(ev) { bmTtsLP.down(ev); }
 function onTtsBtnUp() { bmTtsLP.up(); }
 function onTtsBtnClick(ev) { bmTtsLP.click(ev); }
@@ -26073,6 +26884,7 @@ function openTtsSettingsModal() {
     return `<button type="button" class="myread-action-btn" style="flex:1; padding:10px 6px; --bm-bg:${isSel ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${isSel ? '#041a42' : '#ffffff'}; --bm-bdr:${isSel ? '#84ffff' : '#29b6f6'};" onclick="setBmTtsRate(${r})">${r}x</button>`;
   }).join("");
 
+  bmDialogModalPendingOwner = "ttsChapterBtn";
   openDialogModal(`
     <div style="text-align:center; padding:4px 0 12px 0;">
       <div style="font-size:28px; margin-bottom:6px;">🔊</div>
@@ -26399,7 +27211,6 @@ async function executeOmniSearch() {
   cachedOmniQuery = rawQuery;
   cachedOmniHtml = html;
   resDiv.innerHTML = html;
-  syncBmDualActionHints();
 }
 
 async function executeStudyNotesOmniSearch(rawQueryStr, searchAllInstalled = false) {
@@ -26413,7 +27224,6 @@ async function executeStudyNotesOmniSearch(rawQueryStr, searchAllInstalled = fal
   const qTokens = normFullQuery.split(/\s+/).filter(Boolean);
   if (!qTokens.length) {
     resDiv.innerHTML = `<div class="loader">Digita almeno una parola valida da cercare nelle Note di Studio.</div>`;
-    syncBmDualActionHints();
     return;
   }
   resDiv.innerHTML = `<div class="loader">🎓 Ricerca nelle Note di Studio per "<b>${escapeHtml(rawQuery)}</b>"...</div>`;
@@ -26527,7 +27337,6 @@ async function executeStudyNotesOmniSearch(rawQueryStr, searchAllInstalled = fal
   cachedOmniQuery = rawQuery;
   cachedOmniHtml = outHtml;
   resDiv.innerHTML = outHtml;
-  syncBmDualActionHints();
 }
 
 // ============================================================================
@@ -26755,6 +27564,7 @@ function armBmBackGuard(requireActivation = true) {
 }
 
 function openBmExitModal() {
+  cancelBmDualPendingLaunch(true);
   const modal = document.getElementById("bmExitModal");
   if (!modal) return;
   bmSaveOverlayFocus("bmExitModal");
@@ -28651,6 +29461,7 @@ function renderMessianicWidgetUI(chapterMatches = []) {
   if (descEl) {
     const moreBadge = p.isTruncated ? `<span class="bm-pb-readmore">📖 Leggi tutto</span>` : "";
     descEl.innerHTML = `${escapeHtml(p.desc)}${moreBadge}`;
+    descEl.setAttribute("aria-label", `${p.desc}. Tocca per leggere la nota integrale e i riferimenti`);
   }
 
   if (greekBtn && greekLbl) {
@@ -28673,6 +29484,10 @@ function renderMessianicWidgetUI(chapterMatches = []) {
   if (bubble) {
     bubble.classList.toggle("minimized", !bmBubbleExpanded);
   }
+  const orbBtn = document.getElementById("bmBulbOrb");
+  if (orbBtn) {
+    orbBtn.setAttribute("aria-expanded", bmBubbleExpanded ? "true" : "false");
+  }
 
   widget.classList.add("visible");
   applySavedBulbPosition();
@@ -28684,6 +29499,10 @@ function toggleMessianicBubble(forceState) {
   const bubble = document.getElementById("bmProphecyBubble");
   if (bubble) {
     bubble.classList.toggle("minimized", !bmBubbleExpanded);
+  }
+  const orbBtn = document.getElementById("bmBulbOrb");
+  if (orbBtn) {
+    orbBtn.setAttribute("aria-expanded", bmBubbleExpanded ? "true" : "false");
   }
 }
 
@@ -28846,7 +29665,7 @@ async function openMessianicCatalogModal(onlyNtCited = false) {
   if (!openProModal(`💡 Profezie Messianiche (${curatedCnt} curate · ${bmProphecyList.length} tot.)`, `
     ${originBanner}
     <div class="search-box" style="margin-bottom:8px;">
-      <input type="search" id="bmMessianicSearchInput" class="search-input" value="${escapeHtml(bmMessianicSearchQ)}" placeholder="🔍 Cerca passo, tema o citazione greca (es. Betleem, Sal 22, Matteo)..." oninput="bmMessianicSearchQ=this.value; renderMessianicCatalogModalBody();" autocomplete="off">
+      <input type="search" id="bmMessianicSearchInput" class="search-input" aria-label="Cerca nel catalogo Profezie Messianiche" value="${escapeHtml(bmMessianicSearchQ)}" placeholder="🔍 Cerca passo, tema o citazione greca (es. Betleem, Sal 22, Matteo)..." oninput="bmMessianicSearchQ=this.value; renderMessianicCatalogModalBody();" autocomplete="off">
     </div>
     <div id="bmMessianicFilterBar" style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;"></div>
     <div id="bmMessianicCatalogList" style="max-height:54vh; overflow-y:auto; padding-right:2px;"></div>
@@ -30809,7 +31628,7 @@ async function showStudyDocsView(selectedDocId = null, fromBack = false, forcedB
     ${missingDocNoticeHtml}
     ${imgInfo ? `<div style="font-size:12px; color:var(--text-muted); margin:-4px 0 8px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;"><span>${imgInfo}</span><span>${realDocCount} documenti</span></div>` : ""}
     <div class="search-box" style="margin-bottom:8px; flex-wrap:nowrap;">
-      <input type="search" id="bmStudyDocsSearchInput" class="search-input" placeholder="🔍 Cerca appendici, domande, cartine, temi, approfondimenti..." value="${escapeHtml(bmStudyDocsSearchQuery)}" oninput="onStudyDocsSearchInput(this.value)">
+      <input type="search" id="bmStudyDocsSearchInput" class="search-input" aria-label="Cerca nei documenti della Bibbia per lo Studio" placeholder="🔍 Cerca appendici, domande, cartine, temi, approfondimenti..." value="${escapeHtml(bmStudyDocsSearchQuery)}" oninput="onStudyDocsSearchInput(this.value)">
       <button type="button" id="bmStudyDocsClearBtn" class="nav-btn" style="display:${bmStudyDocsSearchQuery ? 'inline-flex' : 'none'}; align-items:center; justify-content:center; padding:0 12px; flex-shrink:0;" onclick="clearStudyDocsSearch()" title="Cancella ricerca" aria-label="Cancella ricerca">✕</button>
     </div>
     <div id="bmStudyDocsCatBar" class="bm-study-doc-cat-bar">
@@ -31314,6 +32133,7 @@ function bindStudyLightboxGestures() {
 }
 
 async function openStudyImageLightbox(fileName, label = "", caption = "", credit = "", langHint = "", defaultBookId = state.bookId) {
+  cancelBmDualPendingLaunch(true);
   bmHaptic(14);
   bindStudyLightboxGestures();
   const lb = document.getElementById("bmStudyLightbox");
