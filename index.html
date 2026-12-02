@@ -4847,6 +4847,145 @@ body.oled-mode .pub-ref-badge {
     outline-color: #8c5818;
   }
 
+  /* ===== SUGGERIMENTO NATIVO DOPPIA FUNZIONE (3 PULSAZIONI ORO STILE PRO → VERDE-GIALLO DELICATO) ===== */
+  .tab-btn .tab-icon {
+    position: relative;
+    isolation: isolate;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle closest-side at 50% 50%,
+      rgba(255, 240, 178, 0.72) 0%,
+      rgba(244, 196, 68, 0.42) 34%,
+      rgba(212, 155, 26, 0.16) 58%,
+      rgba(212, 155, 26, 0) 78%
+    );
+    filter: blur(4px);
+    z-index: -2;
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale3d(0.72, 0.72, 1);
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: bmDualGoldHalo 3.15s cubic-bezier(0.22, 0.61, 0.36, 1) 1 both;
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 42%,
+      rgba(255, 247, 209, 0.52) 0%,
+      rgba(247, 211, 106, 0.34) 58%,
+      rgba(212, 155, 26, 0.20) 100%
+    );
+    box-shadow:
+      0 0 11px rgba(255, 234, 154, 0.85),
+      0 0 22px rgba(212, 155, 26, 0.50),
+      inset 0 0 0 1.35px rgba(255, 236, 166, 0.88);
+    z-index: -1;
+    opacity: 0;
+    transform: scale3d(0.96, 0.96, 1);
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: bmDualGoldDisc 3.15s ease-in-out 1 both;
+  }
+  .tab-btn {
+    --bm-dual-label: #d6f798;
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(196, 246, 102, 0.30) 0%,
+      rgba(154, 226, 78, 0.17) 68%,
+      rgba(124, 206, 62, 0.10) 100%
+    );
+    --bm-dual-shadow:
+      0 0 8px rgba(182, 242, 84, 0.42),
+      inset 0 0 0 1.2px rgba(202, 246, 112, 0.64);
+  }
+  #tabSearch,
+  #parallelBtn {
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(192, 244, 96, 0.42) 0%,
+      rgba(128, 206, 74, 0.30) 68%,
+      rgba(2, 136, 209, 0.42) 100%
+    );
+    --bm-dual-shadow:
+      0 0 9px rgba(182, 242, 84, 0.48),
+      inset 0 0 0 1.25px rgba(204, 248, 116, 0.70);
+  }
+  body.oled-mode .tab-btn {
+    --bm-dual-label: #c6ec88;
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(184, 238, 86, 0.22) 0%,
+      rgba(136, 212, 68, 0.12) 70%,
+      rgba(104, 186, 52, 0.06) 100%
+    );
+    --bm-dual-shadow:
+      0 0 7px rgba(172, 234, 78, 0.34),
+      inset 0 0 0 1.1px rgba(192, 242, 98, 0.52);
+  }
+  body.oled-mode #tabSearch,
+  body.oled-mode #parallelBtn {
+    --bm-dual-bg: radial-gradient(
+      circle at 50% 42%,
+      rgba(184, 238, 86, 0.32) 0%,
+      rgba(116, 194, 66, 0.22) 68%,
+      rgba(2, 136, 209, 0.30) 100%
+    );
+    --bm-dual-shadow:
+      0 0 8px rgba(172, 234, 78, 0.40),
+      inset 0 0 0 1.15px rgba(192, 242, 98, 0.58);
+  }
+  .tab-btn.bm-dual-ready:not(.active):not(:active) {
+    color: var(--bm-dual-label);
+  }
+  .tab-btn.bm-dual-ready:not(.active):not(:active) .tab-icon,
+  #tabSearch.bm-dual-ready:not(.active):not(:active) .tab-icon,
+  #parallelBtn.bm-dual-ready:not(.active):not(:active) .tab-icon {
+    background: var(--bm-dual-bg);
+    box-shadow: var(--bm-dual-shadow);
+  }
+  .tab-btn.bm-dual-pulsing:not(.active):not(:active) {
+    animation: bmDualGoldLabel 3.15s ease-in-out 1 both;
+  }
+  @keyframes bmDualGoldHalo {
+    0%, 4%, 30%, 36%, 62%, 68%, 94%, 100% {
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0) scale3d(0.72, 0.72, 1);
+    }
+    14%, 46%, 78% {
+      opacity: 0.88;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.18, 1.18, 1);
+    }
+    24%, 56%, 88% {
+      opacity: 0.28;
+      transform: translate3d(-50%, -50%, 0) scale3d(1.44, 1.44, 1);
+    }
+  }
+  @keyframes bmDualGoldDisc {
+    0%, 4%, 30%, 36%, 62%, 68%, 94%, 100% {
+      opacity: 0;
+      transform: scale3d(0.96, 0.96, 1);
+    }
+    15%, 47%, 79% {
+      opacity: 1;
+      transform: scale3d(1.04, 1.04, 1);
+    }
+  }
+  @keyframes bmDualGoldLabel {
+    0%, 32%, 64%, 100% { color: var(--bm-dual-label); text-shadow: none; }
+    15%, 47%, 79% { color: #ffe58f; text-shadow: 0 0 8px rgba(245, 200, 76, 0.62); }
+  }
+
   } /* fine @layer bm-base */
 
   @layer bm-interactive {
@@ -4983,7 +5122,10 @@ body.oled-mode .pub-ref-badge {
       .tab-btn:not(#tabSearch):not(#parallelBtn).active .tab-icon,
       .btn-color-anim:active,
       .btn-color-anim.bm-exit-lit,
-      .jw-btn:active {
+      .jw-btn:active,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active),
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::before,
+      .tab-btn.bm-dual-pulsing:not(.active):not(:active) .tab-icon::after {
         animation: none;
       }
       .bm-biblical-scroll.bm-scroll-animating .bm-scroll-sheet-window,
@@ -5275,7 +5417,7 @@ body.oled-mode .pub-ref-badge {
     <button type="button" id="siTabBtn" class="quick-pill" onclick="showSiView()">📘 Tutta la Scrittura</button>
     <button type="button" id="mapsTabBtn" class="quick-pill" onclick="showMapsView()">🗺️ Cartine Bibliche</button>
     <button type="button" id="dailyTabBtn" class="quick-pill highlight" onclick="showDailyTextView()">☀️ Scrittura del Giorno</button>
-    <button type="button" id="diffBtn" class="quick-pill" style="display:none;" onclick="toggleDiffMode()">🔍 Diff: OFF</button>
+    <button type="button" id="diffBtn" class="quick-pill" style="display:none;" onclick="toggleDiffMode()">🖍️ Diff: OFF</button>
   </div>
   <!-- Filamento di Progresso Lettura 120Hz (Compositor-Only scaleX) -->
   <div id="bmReadProgressTrack" class="bm-read-progress-track" aria-hidden="true">
@@ -5480,15 +5622,15 @@ body.oled-mode .pub-ref-badge {
       <span class="tab-icon">🔍</span><span>Cerca</span>
     </button>
     <button type="button" class="tab-btn" id="parallelBtn" onpointerdown="onParallelBtnDown(event)" onpointerup="onParallelBtnUp()" onpointerleave="onParallelBtnUp()" onpointercancel="onParallelBtnUp()" oncontextmenu="event.preventDefault()" onclick="onParallelBtnClick(event)" title="Tocca per Parallelo 1x/2x/3x • Tieni premuto per Sinossi Multi-Pericope (Armonia Vangeli & AT→NT)">
-      <span class="tab-icon">⚖️</span><span id="parallelLabel">Parallelo: 1x</span>
+      <span class="tab-icon">🪟</span><span id="parallelLabel">Parallelo: 1x</span>
     </button>
     <button type="button" class="tab-btn" id="whereBtn" onpointerdown="onWhereBtnDown(event)" onpointerup="onWhereBtnUp()" onpointerleave="onWhereBtnUp()" onpointercancel="onWhereBtnUp()" oncontextmenu="event.preventDefault()" onclick="onWhereBtnClick(event)" title="Tocca per 📍 Dove? (Cartine e Luoghi) • Tieni premuto per ⏳ Quando? (Cronologia sincronizzata)">
       <span class="tab-icon">📍</span><span>Dove?</span>
     </button>
     <button type="button" class="tab-btn" id="ttsChapterBtn" onpointerdown="onTtsBtnDown(event)" onpointerup="onTtsBtnUp()" onpointerleave="onTtsBtnUp()" onpointercancel="onTtsBtnUp()" oncontextmenu="event.preventDefault()" onclick="onTtsBtnClick(event)" title="Tocca per avviare/fermare la lettura • Tieni premuto per velocità e opzioni audio">
-      <span class="tab-icon">🔊</span><span>Ascolta</span>
+      <span class="tab-icon" id="ttsChapterIcon">🔊</span><span id="ttsChapterLabel">Ascolta</span>
     </button>
-    <button type="button" class="tab-btn" onpointerdown="onMyReadBtnDown(event)" onpointerup="onMyReadBtnUp()" onpointerleave="onMyReadBtnUp()" onpointercancel="onMyReadBtnUp()" oncontextmenu="event.preventDefault()" onclick="onMyReadBtnClick(event)" title="Tocca per aprire Mia lettura • Tieni premuto per azzerare il segnalibro">
+    <button type="button" class="tab-btn" id="myReadBtn" onpointerdown="onMyReadBtnDown(event)" onpointerup="onMyReadBtnUp()" onpointerleave="onMyReadBtnUp()" onpointercancel="onMyReadBtnUp()" oncontextmenu="event.preventDefault()" onclick="onMyReadBtnClick(event)" title="Tocca per aprire Mia lettura • Tieni premuto per azzerare il segnalibro">
       <span class="tab-icon">🕯️</span><span id="myReadLabel">Mia lettura</span>
     </button>
     <button type="button" class="tab-btn" id="tabSaved" onclick="showSavedView()">
@@ -7396,7 +7538,7 @@ async function importStrongExtJson(event) {
   const setStatus = msg => { if (statusEl) statusEl.innerHTML = msg; };
   await runExclusiveImport(inputEl, async () => {
     try {
-      setStatus(`⏳ Caricamento Lessico Strong esteso <b>${escapeHtml(file.name)}</b>...`);
+      setStatus(`🔄 Caricamento Lessico Strong esteso <b>${escapeHtml(file.name)}</b>...`);
       const parsed = JSON.parse(await file.text());
       const rawMap = (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? (parsed.entries || parsed) : null;
       const mapObj = sanitizeStrongMap(rawMap);
@@ -7434,7 +7576,7 @@ async function importXrefsExtJson(event) {
   const setStatus = msg => { if (statusEl) statusEl.innerHTML = msg; };
   await runExclusiveImport(inputEl, async () => {
     try {
-      setStatus(`⏳ Caricamento Riferimenti Incrociati <b>${escapeHtml(file.name)}</b>...`);
+      setStatus(`🔄 Caricamento Riferimenti Incrociati <b>${escapeHtml(file.name)}</b>...`);
       const parsed = JSON.parse(await file.text());
       const rawMap = (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? (parsed.refs || parsed) : null;
       const mapObj = sanitizeXrefsMap(rawMap);
@@ -8393,6 +8535,13 @@ function onHeaderPillDown(ev) { bmHeaderPillLP.down(ev); }
 function onHeaderPillUp() { bmHeaderPillLP.up(); }
 function onHeaderPillClick(ev) { bmHeaderPillLP.click(ev); }
 
+function setTtsChapterBtnContent(icon, label) {
+  const ic = document.getElementById("ttsChapterIcon");
+  const lb = document.getElementById("ttsChapterLabel");
+  if (ic) ic.textContent = icon;
+  if (lb) lb.textContent = label;
+}
+
 function setActiveTab(tabId, quickPillId = null) {
   disconnectStudyImgObserver("main");
   flushPendingStudyBlobRevokes(false);
@@ -8410,7 +8559,10 @@ function setActiveTab(tabId, quickPillId = null) {
   });
   if (tabId && !topMap[tabId]) {
     const el = document.getElementById(tabId);
-    if (el) el.classList.add("active");
+    if (el) {
+      el.classList.add("active");
+      el.classList.remove("bm-dual-pulsing");
+    }
   }
 
   document.querySelectorAll(".quick-menu-bar .quick-pill").forEach(b => {
@@ -8420,6 +8572,7 @@ function setActiveTab(tabId, quickPillId = null) {
     const qp = document.getElementById(resolvedQuickPill);
     if (qp) qp.classList.add("highlight");
   }
+  syncParallelAndDiffUI();
   if (bmXRayReturnState) {
     const keepForSearch = bmXRayReturnState.target === "search" && tabId === "tabSearch";
     const keepForInsight = bmXRayReturnState.target === "insight" && resolvedQuickPill === "insightTabBtn";
@@ -9735,7 +9888,7 @@ function openBiblicalUnitPeekModal(unitId, qty = 1, matchedText = "") {
   if (!unitObj) return;
   const q = Number.isFinite(Number(qty)) && Number(qty) > 0 ? Number(qty) : 1;
   const isCal = unitObj.cat === "calendar";
-  const catLabels = { length: "📏 Lunghezza / Distanza", volume: "🏺 Capacità Biblica", weight: "⚖️ Peso / Moneta Biblica", calendar: "🗓️ Calendario & Tempo Biblico" };
+  const catLabels = { length: "📏 Lunghezza / Distanza", volume: "🫗 Capacità Biblica", weight: "⚖️ Peso / Moneta Biblica", calendar: "🗓️ Calendario & Tempo Biblico" };
   const res = formatUnitMetricValue(unitObj, q);
   const qtyDisplay = q.toLocaleString("it-IT", { maximumFractionDigits: 2 });
 
@@ -9882,7 +10035,7 @@ function renderBiblicalUnitsModalBody() {
   const tabsHtml = `
     <div class="bm-unit-tabs">
       <button type="button" class="bm-unit-tab-btn ${bmUnitsModalTab === "length" ? "active" : ""}" onclick="switchBiblicalUnitsTab('length')">📏<br>Lunghezze</button>
-      <button type="button" class="bm-unit-tab-btn ${bmUnitsModalTab === "volume" ? "active" : ""}" onclick="switchBiblicalUnitsTab('volume')">🏺<br>Capacità</button>
+      <button type="button" class="bm-unit-tab-btn ${bmUnitsModalTab === "volume" ? "active" : ""}" onclick="switchBiblicalUnitsTab('volume')">🫗<br>Capacità</button>
       <button type="button" class="bm-unit-tab-btn ${bmUnitsModalTab === "weight" ? "active" : ""}" onclick="switchBiblicalUnitsTab('weight')">⚖️<br>Pesi/Mon.</button>
       <button type="button" class="bm-unit-tab-btn ${bmUnitsModalTab === "calendar" ? "active" : ""}" onclick="switchBiblicalUnitsTab('calendar')">🗓️<br>Calendario</button>
     </div>`;
@@ -9935,7 +10088,7 @@ function renderBiblicalUnitsModalBody() {
 }
 
 // ============================================================================
-// 🏛️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v20.0.0)
+// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v20.0.11)
 // ============================================================================
 let bmMorphStrongIndex = null;
 
@@ -11005,7 +11158,7 @@ async function importExternalMorphCorpus(event, lang) {
 
   await runExclusiveImport(inputEl, async () => {
     try {
-      setStatus(`⏳ Analisi ${label} (${files.length} file)...`);
+      setStatus(`🔄 Analisi ${label} (${files.length} file)...`);
       const mergedVerses = {};
       const mergedForms = {};
       let totalTokens = 0;
@@ -11135,7 +11288,7 @@ function linkOriginalMorphWordsInHtml(html, lang, transId, verseNum, bookId = st
       if (lang === "he" && stripHebrewNiqqud(word).length === 0) return word;
       if (lang === "gr" && stripGreekDiacritics(word).length === 0) return word;
       const wIdx = wordCounter++;
-      return `<span class="bm-morph-word" title="🏛️ Tocca per analisi morfologica" onclick="event.stopPropagation(); openMorphPeekModal('${lang}', this, '${safeTrans}', ${vNum}, ${bId}, ${chNum}, ${wIdx})">${word}</span>`;
+      return `<span class="bm-morph-word" title="🖋️ Tocca per analisi morfologica" onclick="event.stopPropagation(); openMorphPeekModal('${lang}', this, '${safeTrans}', ${vNum}, ${bId}, ${chNum}, ${wIdx})">${word}</span>`;
     });
   }).join("");
 }
@@ -11214,9 +11367,9 @@ async function openMorphPeekModal(lang, elOrSurface, transId = "", verseNum = 1,
   const sourceLabels = {
     external_verse: "📦 Corpus Morfologico Integrale (contesto esatto)",
     external_form: "📦 Corpus Morfologico Integrale Offline",
-    curated: "🏛️ Lessico Morfologico Curato",
-    curated_prefixed: "🏛️ Lessico Curato + Prefissi",
-    curated_affixed: "🏛️ Lessico Curato + Affissi",
+    curated: "🖋️ Lessico Morfologico Curato",
+    curated_prefixed: "🖋️ Lessico Curato + Prefissi",
+    curated_affixed: "🖋️ Lessico Curato + Affissi",
     strong: "🏺 Dizionario Strong Integrato",
     rules: "⚙️ Analisi Strutturale Koinè / Masoretica"
   };
@@ -11251,7 +11404,7 @@ async function openMorphPeekModal(lang, elOrSurface, transId = "", verseNum = 1,
   openDialogModal(`
     ${wordNavHtml}
     <div class="bm-morph-hero">
-      <div class="bm-morph-kicker">🏛️ Interlineare Inverso · ${langLabel}</div>
+      <div class="bm-morph-kicker">🖋️ Interlineare Inverso · ${langLabel}</div>
       <div class="bm-morph-surface"${dirAttr}>${escapeHtml(cleanWord)}</div>
       <div class="bm-morph-translit">${escapeHtml(info.translit)}</div>
       <div class="bm-morph-lemma-row">
@@ -11316,7 +11469,7 @@ async function openVerseInterlinearModal() {
 
   const corpusBanner = corpus
     ? `<div style="font-size:11.5px; color:#69f0ae; font-weight:700; margin-bottom:8px;">📦 Analisi alimentata dal Corpus Morfologico Integrale Offline (${(corpus.formCount || 0).toLocaleString("it-IT")} forme).</div>`
-    : `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">🏛️ Analisi offline integrata (${badge}). Puoi importare corpus integrali MorphGNT / MorphHB da <b>💾 Backup</b>.</div>`;
+    : `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:8px;">🖋️ Analisi offline integrata (${badge}). Puoi importare corpus integrali MorphGNT / MorphHB da <b>💾 Backup</b>.</div>`;
 
   openProModal(`🧬 Interlineare — ${refLabel}`, `
     ${corpusBanner}
@@ -11491,7 +11644,7 @@ async function renderChapterView(preserveAudio = false) {
   setHeaderCenterPill(`${book.abbr} ${state.chapter}`, "bible");
   const main = document.getElementById("mainContainer");
   main.innerHTML = `<div class="loader">Caricamento di <b>${escapeHtml(book.name)} ${state.chapter}</b>...</div>`;
-  syncBmPaperMode();
+  syncBmPaperMode(false, true);
   main.scrollTop = 0;
   try {
     const activeStudyBibleId = getActiveStudyBibleId();
@@ -11674,6 +11827,7 @@ async function renderChapterView(preserveAudio = false) {
         <button type="button" class="nav-btn" onclick="nextChapter()">Capitolo Succ.▶</button>
       </div>
     `;
+    bmBibleChapterRendered = true;
     syncBmPaperMode(true);
     if (preserveAudio && bmSelectionReadingActive && selectedVersesMap.size > 0) {
       selectedVersesMap.forEach((_, vNum) => {
@@ -11696,7 +11850,6 @@ async function renderChapterView(preserveAudio = false) {
     main.scrollTop = 0;
     clearTimeout(lastScrollSaveTimer);
     lastScrollSaveTimer = null;
-    bmBibleChapterRendered = true;
     return true;
   } catch (err) {
     if (reqId !== currentViewReqId) return false;
@@ -11821,6 +11974,7 @@ function onTranslationChange() {
 function syncParallelAndDiffUI() {
   state.parallelCount = Math.min(3, Math.max(1, Number(state.parallelCount) || 1));
   state.diffMode = Boolean(state.diffMode);
+  const isBibleView = Boolean(currentViewContext && currentViewContext.type === "bible");
   const btn = document.getElementById("parallelBtn");
   const lbl = document.getElementById("parallelLabel");
   const diffBtn = document.getElementById("diffBtn");
@@ -11831,22 +11985,20 @@ function syncParallelAndDiffUI() {
     if (btn) btn.classList.remove("active");
     if (sel2) sel2.style.display = "none";
     if (sel3) sel3.style.display = "none";
-    if (diffBtn) diffBtn.style.display = "none";
   } else if (state.parallelCount === 2) {
     if (lbl) lbl.textContent = "Parallelo: 2x";
-    if (btn) btn.classList.add("active");
+    if (btn) { btn.classList.add("active"); btn.classList.remove("bm-dual-pulsing"); }
     if (sel2) sel2.style.display = "block";
     if (sel3) sel3.style.display = "none";
-    if (diffBtn) diffBtn.style.display = "inline-flex";
   } else {
     if (lbl) lbl.textContent = "Parallelo: 3x";
-    if (btn) btn.classList.add("active");
+    if (btn) { btn.classList.add("active"); btn.classList.remove("bm-dual-pulsing"); }
     if (sel2) sel2.style.display = "block";
     if (sel3) sel3.style.display = "block";
-    if (diffBtn) diffBtn.style.display = "inline-flex";
   }
   if (diffBtn) {
-    diffBtn.textContent = state.diffMode ? "🔍Diff: ON" : "🔍Diff: OFF";
+    diffBtn.style.display = (state.parallelCount > 1 && isBibleView) ? "inline-flex" : "none";
+    diffBtn.textContent = state.diffMode ? "🖍️ Diff: ON" : "🖍️ Diff: OFF";
     diffBtn.classList.toggle("highlight", state.diffMode);
   }
 }
@@ -11877,7 +12029,7 @@ function toggleDiffMode() {
 }
 
 // ============================================================================
-// 📑 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v20.0.0)
+// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v20.0.11)
 // ============================================================================
 const bmParallelLP = createLongPressHandlers(() => toggleParallel(), () => openSynopsisView(), 550);
 function onParallelBtnDown(ev) { bmParallelLP.down(ev); }
@@ -12233,7 +12385,7 @@ function applySynopsisColumnInputs() {
 function openSynopsisPresetsModal(catFilter = null) {
   bmChimeHaptic();
   if (catFilter) bmSynopsisState.presetCat = catFilter;
-  openProModal("📑 Preset Sinossi & Armonia", `<div id="bmSynPresetsWrap"></div>`);
+  openProModal("🔀 Preset Sinossi & Armonia", `<div id="bmSynPresetsWrap"></div>`);
   renderSynopsisPresetsModalBody();
 }
 
@@ -12255,7 +12407,7 @@ function renderSynopsisPresetsModalBody() {
   const list = BM_SYNOPSIS_PRESETS.filter(p => cat === "all" || p.cat === cat);
   const tabsHtml = `
     <div class="bm-unit-tabs">
-      <button type="button" class="bm-unit-tab-btn ${cat === "all" ? "active" : ""}" onclick="switchSynopsisPresetCat('all')">📚<br>Tutti (${BM_SYNOPSIS_PRESETS.length})</button>
+      <button type="button" class="bm-unit-tab-btn ${cat === "all" ? "active" : ""}" onclick="switchSynopsisPresetCat('all')">🗂️<br>Tutti (${BM_SYNOPSIS_PRESETS.length})</button>
       <button type="button" class="bm-unit-tab-btn ${cat === "gospels" ? "active" : ""}" onclick="switchSynopsisPresetCat('gospels')">📖<br>Sinottici</button>
       <button type="button" class="bm-unit-tab-btn ${cat === "ot_nt" ? "active" : ""}" onclick="switchSynopsisPresetCat('ot_nt')">🔗<br>AT → NT</button>
       <button type="button" class="bm-unit-tab-btn ${cat === "ot_par" ? "active" : ""}" onclick="switchSynopsisPresetCat('ot_par')">📜<br>Re / Cr</button>
@@ -12346,7 +12498,7 @@ function openSynopsisColInReader(colIdx) {
 function formatSynopsisPlainExport(snap) {
   if (!snap || !snap.columns || !snap.columns.length) return "";
   const lines = [
-    `━━━ 📑 SINOSSI MULTI-PERICOPE: ${snap.title} ━━━`,
+    `━━━ 🔀 SINOSSI MULTI-PERICOPE: ${snap.title} ━━━`,
     snap.note ? `ℹ️ ${snap.note}` : "",
     ""
   ];
@@ -12374,7 +12526,7 @@ function saveCurrentSynopsisAsNote(btnEl) {
   bmChimeHaptic();
   const snap = bmLastSynopsisSnapshot;
   const dateStr = new Date().toLocaleDateString("it-IT");
-  const baseTitle = `📑 Sinossi: ${snap.title}`;
+  const baseTitle = `🔀 Sinossi: ${snap.title}`;
   let uniqueRef = baseTitle;
   let dupN = 2;
   while (state.notes.some(x => x.ref === uniqueRef)) uniqueRef = `${baseTitle} (${dupN++})`;
@@ -12406,10 +12558,10 @@ async function renderSynopsisView() {
   currentViewContext = {
     type: "synopsis",
     presetId: bmSynopsisState.presetId || "",
-    label: `📑 ${bmSynopsisState.title.slice(0, 22)}`
+    label: `🔀 ${bmSynopsisState.title.slice(0, 22)}`
   };
   setActiveTab(null);
-  setHeaderCenterPill(`📑 ${bmSynopsisState.title}`, "synopsis");
+  setHeaderCenterPill(`🔀 ${bmSynopsisState.title}`, "synopsis");
   const main = document.getElementById("mainContainer");
   if (!main) return;
 
@@ -12446,23 +12598,23 @@ async function renderSynopsisView() {
 
   const headerHtml = `
     <div class="section-title">
-      <span>📑 Sinossi Multi-Pericope</span>
+      <span>🔀 Sinossi Multi-Pericope</span>
       <span>${getBackBtnHtml()}</span>
     </div>
     <div class="bm-syn-controls">
       <div class="bm-syn-top-row">
-        <button type="button" class="search-btn" style="padding:7px 11px; font-size:12.5px;" onclick="openSynopsisPresetsModal()">📚 Preset (${BM_SYNOPSIS_PRESETS.length})</button>
+        <button type="button" class="search-btn" style="padding:7px 11px; font-size:12.5px;" onclick="openSynopsisPresetsModal()">🗂️ Preset (${BM_SYNOPSIS_PRESETS.length})</button>
         <button type="button" class="nav-btn" style="padding:6px 9px; font-size:12px; ${cnt === 2 ? "--bm-bg:#00e5ff;--bm-color:#041a42;--bm-bdr:#84ffff;font-weight:900;" : ""}" onclick="setSynopsisColCount(2)">2 Col.</button>
         <button type="button" class="nav-btn" style="padding:6px 9px; font-size:12px; ${cnt === 3 ? "--bm-bg:#00e5ff;--bm-color:#041a42;--bm-bdr:#84ffff;font-weight:900;" : ""}" onclick="setSynopsisColCount(3)">3 Col.</button>
-        <button type="button" class="nav-btn" style="padding:6px 9px; font-size:12px; ${bmSynopsisState.diff ? "--bm-bg:#ffd54f;--bm-color:#041a42;--bm-bdr:#fff;font-weight:900;" : ""}" onclick="toggleSynopsisDiff()">🔍 Diff: ${bmSynopsisState.diff ? "ON" : "OFF"}</button>
+        <button type="button" class="nav-btn" style="padding:6px 9px; font-size:12px; ${bmSynopsisState.diff ? "--bm-bg:#ffd54f;--bm-color:#041a42;--bm-bdr:#fff;font-weight:900;" : ""}" onclick="toggleSynopsisDiff()">🖍️ Diff: ${bmSynopsisState.diff ? "ON" : "OFF"}</button>
         <button type="button" class="nav-btn" style="padding:6px 10px; font-size:12px; --bm-bg:linear-gradient(135deg,#1b5e20,#2e7d32);--bm-color:#fff;--bm-bdr:#69f0ae;" onclick="applySynopsisColumnInputs()">▶ Confronta</button>
       </div>
       <div class="bm-syn-cols-editor">${colsEditorHtml}</div>
     </div>
     ${bmSynopsisState.note ? `<div class="bm-syn-note-banner">💡 <b>${escapeHtml(bmSynopsisState.title)}:</b> ${escapeHtml(bmSynopsisState.note)}</div>` : ""}`;
 
-  main.innerHTML = `${headerHtml}<div id="bmSynResultsWrap"><div class="loader">📑 Caricamento sincronizzato dei ${cnt} passi in corso...</div></div>`;
-  syncBmPaperMode(true);
+  main.innerHTML = `${headerHtml}<div id="bmSynResultsWrap"><div class="loader">🔀 Caricamento sincronizzato dei ${cnt} passi in corso...</div></div>`;
+  syncBmPaperMode(false, true);
   main.scrollTop = 0;
 
   const colTargets = bmSynopsisState.cols.slice(0, cnt).map(c => {
@@ -12576,7 +12728,7 @@ async function renderSynopsisView() {
       <div class="bm-syn-grid-head ${colsCls}">${headCellsHtml}</div>
       <div>${rowsHtml.join("")}</div>
     </div>`;
-  syncBmPaperMode();
+  syncBmPaperMode(true);
 }
     let activeNoteTarget = null;
     let selectedVersesMap = new Map();
@@ -12646,7 +12798,7 @@ function triggerViewAnim() {
   requestAnimationFrame(() => mainEl.classList.add("bm-view-anim"));
 }
 
-function syncBmPaperMode(animateView = false) {
+function syncBmPaperMode(animateView = false, isTransientLoader = false) {
   const main = document.getElementById("mainContainer");
   if (!main) return;
   const t = currentViewContext ? currentViewContext.type : "";
@@ -12656,8 +12808,123 @@ function syncBmPaperMode(animateView = false) {
     !isGridView && main.children.length > 0;
   main.classList.toggle("bm-paper-reading", Boolean(bmSettings.paperMode && isReading));
   scheduleBmReadProgressUpdate();
+  if (!isTransientLoader) syncBmDualActionHints();
   if (animateView) triggerViewAnim();
 }
+
+// ============================================================================
+// ✨ INDICATORE NATIVO DOPPIA FUNZIONE (3 PULSAZIONI ORO STILE PRO → VERDE-GIALLO)
+// ============================================================================
+const bmSeenDualHintScopes = new Set();
+const bmPulsedDualButtons = new Set();
+let bmDualHintPendingAfterSplash = false;
+
+function computeBmDualActionReadyMap() {
+  const ctx = currentViewContext || { type: "" };
+  const t = ctx.type || "";
+  const main = document.getElementById("mainContainer");
+  const isImportPrompt = Boolean(main && main.querySelector('input[type="file"]'));
+  const isBibleRendered = t === "bible" && Boolean(bmBibleChapterRendered && main && main.querySelector(".verse-row, .parallel-row, .parallel-row-3"));
+  const hasSpeakable = Boolean(
+    bmAudioPlaying || bmAudioPaused ||
+    (main && main.querySelector(".verse-row, .parallel-row, .parallel-row-3")) ||
+    (typeof currentInsightSpeechText === "string" && currentInsightSpeechText.trim()) ||
+    (typeof currentDailySpeechText === "string" && currentDailySpeechText.trim())
+  );
+  const isPubArticle = !isImportPrompt && (
+    (t === "daily" && hasSpeakable)
+    || (t === "insight" && ctx.idx !== null && ctx.idx !== undefined)
+    || (t === "si" && ctx.mode === "reader")
+    || (t === "study_docs" && ctx.docId !== null && ctx.docId !== undefined)
+  );
+  const isReadingScope = isBibleRendered || isPubArticle || t === "synopsis";
+  const isPubIndex = !isImportPrompt && (
+    (t === "insight" && (ctx.idx === null || ctx.idx === undefined))
+    || (t === "si" && ctx.mode !== "reader")
+    || (t === "study_docs" && (ctx.docId === null || ctx.docId === undefined))
+  );
+
+  const scopeKey = isBibleRendered ? "bible"
+    : (isPubArticle ? t : (t === "synopsis" ? "synopsis" : "other"));
+
+  const hasSearchCards = t === "search" && Boolean(main && main.querySelector("#searchResults .result-card, #searchResults .bp-card"));
+  const hasNotesCards = t === "notes" && Boolean(main && main.querySelector("#bmNotesListWrap .result-card"));
+  const hasSavedCards = t === "saved" && Boolean(main && main.querySelector(".result-card"));
+
+  return {
+    scopeKey,
+    isReadingScope,
+    ready: {
+      tabSearch: t !== "catalog",
+      parallelBtn: isReadingScope || isPubIndex || t === "search" || t === "notes" || t === "saved",
+      whereBtn: isReadingScope || hasSearchCards || hasNotesCards || hasSavedCards,
+      ttsChapterBtn: hasSpeakable && (isBibleRendered || isPubArticle),
+      myReadBtn: hasSavedPersonalReading()
+    }
+  };
+}
+
+function syncBmDualActionHints(forcePulseAll = false) {
+  const { scopeKey, isReadingScope, ready } = computeBmDualActionReadyMap();
+  const splashVisible = Boolean(document.getElementById("splashScreen"));
+  const enteredNewReadingScope = !splashVisible && isReadingScope && !bmSeenDualHintScopes.has(scopeKey);
+  if (!splashVisible) {
+    if (isReadingScope) bmSeenDualHintScopes.add(scopeKey);
+    bmDualHintPendingAfterSplash = false;
+  } else {
+    bmDualHintPendingAfterSplash = true;
+  }
+
+  const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const toPulse = [];
+  Object.keys(ready).forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    const isNowReady = Boolean(ready[btnId]);
+    if (!isNowReady) {
+      btn.classList.remove("bm-dual-ready", "bm-dual-pulsing");
+      return;
+    }
+    btn.classList.add("bm-dual-ready");
+    if (splashVisible || reducedMotion || btn.classList.contains("active")) {
+      btn.classList.remove("bm-dual-pulsing");
+      return;
+    }
+    const firstTimeEver = !bmPulsedDualButtons.has(btnId);
+    if (forcePulseAll || firstTimeEver || enteredNewReadingScope) {
+      bmPulsedDualButtons.add(btnId);
+      toPulse.push(btn);
+    }
+  });
+
+  if (toPulse.length) {
+    const nowTs = Date.now();
+    for (let i = 0; i < toPulse.length; i++) toPulse[i].classList.remove("bm-dual-pulsing");
+    const nav = document.querySelector("nav.bottom-nav");
+    void (nav || toPulse[0]).offsetWidth;
+    for (let i = 0; i < toPulse.length; i++) {
+      toPulse[i]._bmDualPulseAt = nowTs;
+      toPulse[i].classList.add("bm-dual-pulsing");
+    }
+  }
+}
+
+(function initBmDualHintCleanup() {
+  const nav = document.querySelector("nav.bottom-nav");
+  if (!nav) return;
+  const clearPulsing = (ev) => {
+    if (ev.animationName && ev.animationName !== "bmDualGoldDisc" && ev.animationName !== "bmDualGoldHalo" && ev.animationName !== "bmDualGoldLabel") return;
+    const tEl = getEventElement(ev.target);
+    const btn = tEl ? tEl.closest(".tab-btn") : null;
+    if (!btn) return;
+    if (ev.type === "animationcancel" && !btn.classList.contains("active") && !btn.matches(":active") && (Date.now() - (btn._bmDualPulseAt || 0)) < 120) {
+      return;
+    }
+    btn.classList.remove("bm-dual-pulsing");
+  };
+  nav.addEventListener("animationend", clearPulsing);
+  nav.addEventListener("animationcancel", clearPulsing);
+})();
 
 function applyBmSettingsToDOM() {
   document.documentElement.style.setProperty("--verse-line-height", bmSettings.lineHeight || "1.58");
@@ -12667,7 +12934,6 @@ function applyBmSettingsToDOM() {
   document.body.classList.toggle("bm-paper-on", bmSettings.paperMode === true);
   syncBmPaperMode();
 }
-applyBmSettingsToDOM();
 
 let bmHapticAudioCtx = null;
 let bmHapticSuspendTimer = null;
@@ -13013,7 +13279,7 @@ function renderSettingsDrawerContent() {
           </label>
         </div>
         <div class="bm-set-row">
-          <span>🏛️ Analisi morfologica Greco / Ebraico</span>
+          <span>🖋️ Analisi morfologica Greco / Ebraico</span>
           <label class="bm-switch">
             <input type="checkbox" ${bmSettings.morphLinks !== false ? 'checked' : ''} onchange="setMorphLinksSetting(this.checked)">
             <span class="bm-slider"></span>
@@ -13021,7 +13287,7 @@ function renderSettingsDrawerContent() {
         </div>
         <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); margin-top:4px; font-size:13px;" onclick="closeSettingsDrawer(); openBiblicalUnitsModal();">⚖️ Apri Convertitore Pesi, Misure & Calendario</button>
         <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); margin-top:4px; font-size:13px;" onclick="closeSettingsDrawer(); openWhenIsItModal();">⏳ Apri Cronologia Biblica «Quando?»</button>
-        <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); margin-top:4px; font-size:13px;" onclick="closeSettingsDrawer(); openSynopsisView();">📑 Apri Sinossi Multi-Pericope (Armonia & AT→NT)</button>
+        <button type="button" class="myread-action-btn" style="--bm-bg:var(--bg-main); margin-top:4px; font-size:13px;" onclick="closeSettingsDrawer(); openSynopsisView();">🔀 Apri Sinossi Multi-Pericope (Armonia & AT→NT)</button>
       </div>
     </div>
 
@@ -14531,7 +14797,7 @@ function renderEditorialDossierInnerHtml(data, resolvedVersesMap, transBadge, is
       ${notesHtml}
       ${indexSectionHtml}
       <div class="bm-ed-colophon">
-        Generato offline da <b>Bibbia Multilingue PRO v20.0.5</b> &middot; ${escapeHtml(data.dateStr)}
+        Generato offline da <b>Bibbia Multilingue PRO v20.0.11</b> &middot; ${escapeHtml(data.dateStr)}
       </div>
     </div>`;
 }
@@ -14795,6 +15061,7 @@ function renderNotesListOnly() {
   if (countEl) countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "nota" : "note"}`;
   if (!filtered.length) {
     listWrap.innerHTML = `<div class="loader" style="padding:18px;">Nessun appunto corrisponde al filtro corrente.</div>`;
+    syncBmDualActionHints();
     return;
   }
   const tagChipTxt = state.activeTagFilter ? ` (#${escapeHtml(state.activeTagFilter)})` : "";
@@ -14821,6 +15088,7 @@ function renderNotesListOnly() {
       ${(n.tags && n.tags.length) ? `<div style="margin-top:8px;">${n.tags.map(t => `<span class="tag-badge" onclick="event.stopPropagation();filterNotesByTag('${escapeJsStr(t)}')">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
     </div>`;
   }).join("");
+  syncBmDualActionHints();
 }
 
 function filterNotesByTag(tagVal) {
@@ -15010,7 +15278,7 @@ async function showCatalogView() {
   const main = document.getElementById("mainContainer");
   const knownCount = getKnownCatalogCount();
   main.innerHTML = `<div class="loader">Caricamento catalogo globale${knownCount > 0 ? ` (${knownCount.toLocaleString("it-IT")} traduzioni + edizioni Strong)` : " (traduzioni mondiali + edizioni Strong)"}...</div>`;
-  syncBmPaperMode();
+  syncBmPaperMode(false, true);
   main.scrollTop = 0;
   await Promise.all([
     loadFullGlobalCatalog(),
@@ -15056,7 +15324,7 @@ function renderCatalogItems(list) {
     let modeTag;
     if (isBusy) {
       const needsNetDownload = !isHelloAo && !isLocalEpub && !isOffline;
-      btnLabel = needsNetDownload ? "⏳ Scarico..." : (isActive ? "⏳ Aggiorno..." : "⏳ Aggiungo...");
+      btnLabel = needsNetDownload ? "🔄 Scarico..." : (isActive ? "🔄 Aggiorno..." : "🔄 Aggiungo...");
       btnClass = "downloading";
       modeTag = isHelloAo ? " • Streaming Online" : (isLocalEpub ? " • EPUB Locale" : " • Offline JSON");
     } else if (isActive && isHelloAo) {
@@ -15117,7 +15385,7 @@ async function downloadAndActivateCatalogBible(id) {
   bmActiveDownloads.add(id);
   if (btn) {
     btn.disabled = true;
-    btn.textContent = needsNetDownload ? "⏳ Scarico..." : "⏳ Aggiungo...";
+    btn.textContent = needsNetDownload ? "🔄 Scarico..." : "🔄 Aggiungo...";
     btn.classList.remove("downloaded", "active-online", "active-stream");
     btn.classList.add("downloading");
   }
@@ -15969,6 +16237,7 @@ async function executeSearch(page = 1) {
           if (navigator.onLine === false) {
             if (reqId !== searchReqId || currentViewContext.type !== "search") return;
             resDiv.innerHTML = `<div class="loader">📡 <b>Sei offline</b>: <b>${escapeHtml(bibleLabel)}</b> non è scaricata sul dispositivo.<br><br>Scegli qui sopra una Bibbia già <b>Offline</b> oppure scaricala dal Catalogo quando tornerai connesso.<br><br><button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`;
+            syncBmDualActionHints();
             return;
           }
           const code = resolveGetBibleApiCode(searchTransId);
@@ -16013,6 +16282,7 @@ async function executeSearch(page = 1) {
           } else {
             resDiv.innerHTML = `<div class="loader">📡 Impossibile caricare <b>${escapeHtml(bibleLabel)}</b> per la ricerca online.<br><br>Riprova tra un istante oppure scaricala dal Catalogo per cercarci sempre offline.<br><br><button type="button" class="search-btn" onclick="showCatalogView()">⬇️ Apri Catalogo</button></div>`;
           }
+          syncBmDualActionHints();
           return;
         }
       }
@@ -16046,6 +16316,7 @@ async function executeSearch(page = 1) {
       resDiv.innerHTML = isNetErr
         ? `<div class="loader">📡 Impossibile caricare <b>${escapeHtml(bibleLabel)}</b> (connessione assente o timeout).<br><br>Scegli qui sopra una Bibbia già <b>Offline</b> oppure riprova quando sei online.</div>`
         : `<div class="loader">Errore durante la ricerca.</div>`;
+      syncBmDualActionHints();
       return;
     }
   }
@@ -16058,6 +16329,7 @@ function renderSearchResultsPage(preserveScroll = false) {
   const allFound = cachedSearchMatches.length;
   if (allFound === 0) {
     resDiv.innerHTML = `<div class="loader">Nessun risultato trovato per "<b>${escapeHtml(cachedSearchMeta.query)}</b>".</div>`;
+    syncBmDualActionHints();
     return;
   }
   // Distribuzione per libro (Faceting cliccabile istantaneo senza nuova scansione)
@@ -16182,6 +16454,7 @@ function renderSearchResultsPage(preserveScroll = false) {
 
   const mainEl = document.getElementById("mainContainer");
   if (mainEl && !preserveScroll) mainEl.scrollTop = 0;
+  syncBmDualActionHints();
 }
 
 function buildSearchLexicalHeatmapHtml(bookCountsMap, bookFacets, allFound) {
@@ -16926,6 +17199,7 @@ function renderSavedListsOnly() {
             </div>`).join("")}
       </div>`
     : `<div class="loader" style="padding:14px;">${qTokens.length ? "Nessun versetto evidenziato corrisponde alla ricerca." : "Nessun versetto evidenziato con questo colore."}</div>`;
+  syncBmDualActionHints();
 }
 
 async function showSavedView(fromBack = false) {
@@ -17045,7 +17319,7 @@ function deleteBookmark(idx) {
     }
   );
 }
-// (currentViewContext dichiarata più in alto, prima di applyBmSettingsToDOM)
+// (currentViewContext dichiarata nella sezione impostazioni prima del boot unificato)
 const bmBackLP = createLongPressHandlers(
   () => goBackHistory(),
   () => { bmChimeHaptic(); openNavHistoryTrailModal(); },
@@ -17126,7 +17400,7 @@ function buildCurrentHistorySnapshot(targetBookId = null, targetCh = null) {
     };
   }
   if (currentViewContext.type === "synopsis") {
-    const lbl = currentViewContext.label || "📑 Sinossi";
+    const lbl = currentViewContext.label || "🔀 Sinossi";
     return {
       type: "synopsis",
       presetId: currentViewContext.presetId || bmSynopsisState.presetId || "",
@@ -17140,7 +17414,7 @@ function buildCurrentHistorySnapshot(targetBookId = null, targetCh = null) {
       },
       scrollTop: scrollPos,
       label: lbl,
-      fullLabel: `📑 ${bmSynopsisState.title || "Sinossi Multi-Pericope"}`,
+      fullLabel: `🔀 ${bmSynopsisState.title || "Sinossi Multi-Pericope"}`,
       ts
     };
   }
@@ -18522,7 +18796,8 @@ function toggleMiniPlayerPauseResume() {
   const btn = document.getElementById("ttsChapterBtn");
   if (btn) {
     btn.classList.add("active");
-    btn.innerHTML = '<span class="tab-icon">▶️</span><span>Riprendi</span>';
+    btn.classList.remove("bm-dual-pulsing");
+    setTtsChapterBtnContent("▶️", "Riprendi");
   }
   updateMediaSessionMetadata(bmAudioMediaMeta.title, bmAudioMediaMeta.sub, "paused");
   updateAudioMiniPlayerUI();
@@ -18665,8 +18940,11 @@ function stopAllAudio(preserveSleep = false) {
   updateAudioMiniPlayerUI();
   const btn = document.getElementById("ttsChapterBtn");
   if (btn) {
-    btn.classList.remove("active");
-    btn.innerHTML = `<span class="tab-icon">🔊</span><span>${bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta"}</span>`;
+    btn.classList.remove("active", "bm-dual-pulsing");
+    setTtsChapterBtnContent("🔊", bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta");
+    if (!computeBmDualActionReadyMap().ready.ttsChapterBtn) {
+      btn.classList.remove("bm-dual-ready");
+    }
   }
 }
 
@@ -18865,7 +19143,8 @@ function startQueueSpeech(queueItems, updateMainBtn = true, autoNext = false, me
   const btn = document.getElementById("ttsChapterBtn");
   if (updateMainBtn && btn) {
     btn.classList.add("active");
-    btn.innerHTML = '<span class="tab-icon">⏹️</span><span>Ferma</span>';
+    btn.classList.remove("bm-dual-pulsing");
+    setTtsChapterBtnContent("⏹️", "Ferma");
   }
   if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
     let idx = 0;
@@ -19520,14 +19799,14 @@ async function openBackupModal() {
       </div>
       <div style="display:flex; gap:6px;">
         <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #006064, #00838f);">
-          <span>🏛️ Carica Morfologia Greca Integrale (MorphGNT .zip/.txt/.tsv/.json)</span>${impBadge("bm:morph_gr")}
+          <span>🖋️ Carica Morfologia Greca Integrale (MorphGNT .zip/.txt/.tsv/.json)</span>${impBadge("bm:morph_gr")}
           <input type="file" accept=".zip,.txt,.tsv,.json,application/zip,application/json,text/plain" multiple style="display:none;" onchange="importExternalMorphCorpus(event, 'gr')">
         </label>
         <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_gr')" title="Mostra formati MorphGNT / TSV / JSON compatibili">ℹ️</button>
       </div>
       <div style="display:flex; gap:6px;">
         <label class="search-btn bm-imp-btn" style="flex:1; padding:9px; --bm-bg:linear-gradient(135deg, #4e342e, #6d4c41);">
-          <span>📜 Carica Morfologia Ebraica Integrale (MorphHB .zip/.tsv/.json)</span>${impBadge("bm:morph_he")}
+          <span>🖋️ Carica Morfologia Ebraica Integrale (MorphHB .zip/.tsv/.json)</span>${impBadge("bm:morph_he")}
           <input type="file" accept=".zip,.txt,.tsv,.json,application/zip,application/json,text/plain" multiple style="display:none;" onchange="importExternalMorphCorpus(event, 'he')">
         </label>
         <button type="button" class="nav-btn" style="padding:8px 10px;" onclick="openExegeticalSchemaInfo('morph_he')" title="Mostra formati MorphHB / TSV / JSON compatibili">ℹ️</button>
@@ -19570,8 +19849,8 @@ function openExegeticalSchemaInfo(kind) {
   const metaMap = {
     strong: { title: "🏺 Schema JSON — Lessico Strong Esteso", desc: "Ogni chiave è il lemma in minuscolo; i campi sono <code>code</code>, <code>orig</code> e <code>def</code>. Le voci caricate ampliano il dizionario integrato." },
     xrefs: { title: "🔗 Schema JSON — Riferimenti Incrociati Estesi", desc: "Ogni chiave usa il formato <code>bookId_capitolo_versetto</code> (1–66) seguito dall'array di passi collegati. I nuovi passi si uniscono a quelli integrati." },
-    morph_gr: { title: "🏛️ Formati Supportati — Morfologia Greca (MorphGNT)", desc: "Accetta file <b>MorphGNT SBLGNT</b> (<code>.zip</code> o <code>.txt</code>), <b>TSV</b> (<code>book ch v word lemma morph strong gloss</code>) oppure <b>JSON</b> con codici MorphGNT o Robinson (es. <code>V-AAI-3S</code>)." },
-    morph_he: { title: "📜 Formati Supportati — Morfologia Ebraica (MorphHB)", desc: "Accetta pacchetti <b>OpenScriptures MorphHB</b> convertiti in <b>TSV</b> o <b>JSON</b> (<code>.zip/.tsv/.json</code>) con codici OSHB (es. <code>HVqp3ms</code>, <code>HR/Ncfsa</code>)." }
+    morph_gr: { title: "🖋️ Formati Supportati — Morfologia Greca (MorphGNT)", desc: "Accetta file <b>MorphGNT SBLGNT</b> (<code>.zip</code> o <code>.txt</code>), <b>TSV</b> (<code>book ch v word lemma morph strong gloss</code>) oppure <b>JSON</b> con codici MorphGNT o Robinson (es. <code>V-AAI-3S</code>)." },
+    morph_he: { title: "🖋️ Formati Supportati — Morfologia Ebraica (MorphHB)", desc: "Accetta pacchetti <b>OpenScriptures MorphHB</b> convertiti in <b>TSV</b> o <b>JSON</b> (<code>.zip/.tsv/.json</code>) con codici OSHB (es. <code>HVqp3ms</code>, <code>HR/Ncfsa</code>)." }
   };
   const info = metaMap[kind] || metaMap.xrefs;
   showBlueInfoModal(
@@ -19595,12 +19874,12 @@ let bmImportBusy = false;
 async function runExclusiveImport(inputEl, taskFn, onBusyFn = null) {
   if (bmImportBusy) {
     if (inputEl) inputEl.value = "";
-    const busyMsg = "⏳ Un'altra importazione è già in corso. Attendi il completamento.";
+    const busyMsg = "🔄 Un'altra importazione è già in corso. Attendi il completamento.";
     if (typeof onBusyFn === "function") onBusyFn(busyMsg);
     else {
       const statusEl = getActiveEpubStatusEl();
       if (statusEl) statusEl.innerHTML = busyMsg;
-      else showBlueInfoModal("⏳ Importazione in Corso", busyMsg);
+      else showBlueInfoModal("🔄 Importazione in Corso", busyMsg);
     }
     return;
   }
@@ -19635,7 +19914,7 @@ async function importUniversalEpubFiles(event, targetId, labelName) {
     const safeStatusProxy = statusEl || { innerHTML: "" };
     let totalExtractedThisImport = 0;
     for (const file of files) {
-      setStatus(`⏳ Analisi di <b>${escapeHtml(file.name)}</b> in corso...`);
+      setStatus(`🔄 Analisi di <b>${escapeHtml(file.name)}</b> in corso...`);
       const zip = await JSZip.loadAsync(file);
       const allFiles = Object.keys(zip.files);
       const isJwEpub = targetId.startsWith("gb:nwt") || targetId.startsWith("gb:bi12") ||
@@ -20248,7 +20527,7 @@ async function extractCalibreSplitEpub(zip, allFiles, mergedBooksMap, statusEl, 
     for (let i = 0; i < pdbChapterFiles.length; i++) {
       const fPath = pdbChapterFiles[i];
       if (i % 60 === 0 && statusEl) {
-        statusEl.innerHTML = `⏳ Estrazione <b>${escapeHtml(labelName)}</b> (${Math.round(((i + 1) / pdbChapterFiles.length) * 100)}%)...`;
+        statusEl.innerHTML = `🔄 Estrazione <b>${escapeHtml(labelName)}</b> (${Math.round(((i + 1) / pdbChapterFiles.length) * 100)}%)...`;
       }
       const fm = fPath.match(/(?:^|\/)b(\d{2})c(\d{3})\.xhtml$/i);
       if (!fm) continue;
@@ -20440,7 +20719,7 @@ async function extractCalibreSplitEpub(zip, allFiles, mergedBooksMap, statusEl, 
   for (let fIdx = 0; fIdx < orderedHtmlFiles.length; fIdx++) {
     const fPath = orderedHtmlFiles[fIdx];
     if (fIdx % 4 === 0 && statusEl) {
-      statusEl.innerHTML = `⏳ Estrazione <b>${escapeHtml(labelName)}</b> (${Math.round(((fIdx + 1) / orderedHtmlFiles.length) * 100)}%)...`;
+      statusEl.innerHTML = `🔄 Estrazione <b>${escapeHtml(labelName)}</b> (${Math.round(((fIdx + 1) / orderedHtmlFiles.length) * 100)}%)...`;
     }
     const rawHtml = await zip.files[fPath].async("string");
     const doc = getSharedDomParser().parseFromString(rawHtml, "text/html");
@@ -20549,7 +20828,7 @@ async function importDailyTextEpub(event) {
   await runExclusiveImport(inputEl, async ({ startSid }) => {
   if (!requireJsZip()) return;
   try {
-    setStatus(`⏳ Estrazione dei 365 giorni da <b>${escapeHtml(file.name)}</b>...`);
+    setStatus(`🔄 Estrazione dei 365 giorni da <b>${escapeHtml(file.name)}</b>...`);
     const zip = await JSZip.loadAsync(file);
     const allFiles = Object.keys(zip.files);
 
@@ -20581,7 +20860,7 @@ async function importDailyTextEpub(event) {
     for (let mIdx = 0; mIdx < 12; mIdx++) {
       const monthNum = mIdx + 1;
       const { prefix: basePrefix, ext: baseExt } = monthBaseEntries[mIdx];
-      setStatus(`⏳ Estrazione mese ${monthNum}/12...`);
+      setStatus(`🔄 Estrazione mese ${monthNum}/12...`);
 
       for (let dayNum = 1; dayNum <= 31; dayNum++) {
         const candidatePath = dayNum === 1
@@ -21025,7 +21304,7 @@ async function importInsightFiles(event) {
     const parser = getSharedDomParser();
     for (const file of files) {
       const fName = file.name.toLowerCase();
-      setStatus(`⏳ Analisi di <b>${escapeHtml(file.name)}</b> in corso...`);
+      setStatus(`🔄 Analisi di <b>${escapeHtml(file.name)}</b> in corso...`);
       if (fName.endsWith(".rtf")) {
         const buf = await file.arrayBuffer();
         const head = new Uint8Array(buf.slice(0, 4));
@@ -21546,7 +21825,7 @@ async function importSiFile(event) {
   };
   await runExclusiveImport(inputEl, async ({ startSid }) => {
   try {
-    setStatus(`⏳ Analisi di <b>${escapeHtml(file.name)}</b> in corso...`);
+    setStatus(`🔄 Analisi di <b>${escapeHtml(file.name)}</b> in corso...`);
     const parsed = JSON.parse(await file.text());
     if (!parsed || !Array.isArray(parsed.books)) {
       throw new Error("File non valido: manca l'elenco dei libri (books). Carica tutta_la_scrittura.json.");
@@ -22103,7 +22382,7 @@ async function importMapsArchive(event) {
     if (!/\.json$/i.test(file.name || "")) {
       throw new Error("Carica il file vedete_il_buon_paese.json (il .jwpub contiene testi cifrati e non può essere letto direttamente dall'app).");
     }
-    setStatus(`⏳ Lettura di <b>${escapeHtml(file.name)}</b> in corso...`);
+    setStatus(`🔄 Lettura di <b>${escapeHtml(file.name)}</b> in corso...`);
     const parsed = JSON.parse(await file.text());
     if (!parsed || parsed.format !== "vedete-il-buon-paese" || !Array.isArray(parsed.chapters) || !Array.isArray(parsed.places)) {
       throw new Error("File non valido: serve vedete_il_buon_paese.json.");
@@ -22754,7 +23033,7 @@ function computeRpPaceStatus(doneCount, todayIdx) {
   if (doneCount === 0) return `<span style="color:var(--text-muted);">Inizia il tuo viaggio</span>`;
   if (diff > 0) return `<span style="color:#ccff00; font-weight:800;">🔥 +${diff} gg in anticipo</span>`;
   if (diff === 0) return `<span style="color:#00e5ff; font-weight:800;">✨ Perfettamente in pari!</span>`;
-  return `<span style="color:#ffd54f; font-weight:800;">⏳ ${Math.abs(diff)} gg da recuperare</span>`;
+  return `<span style="color:#ffd54f; font-weight:800;">⏱️ ${Math.abs(diff)} gg da recuperare</span>`;
 }
 
 function toggleReadingPlanDay(dayIdx) {
@@ -22910,7 +23189,7 @@ function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
     schema: BM_BACKUP_SCHEMA_VER,
-    version: "PRO_v20.0.5",
+    version: "PRO_v20.0.11",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -22995,8 +23274,7 @@ function applyStudioBackupObject(parsed, mode = "replace") {
       bmTtsRate = Math.min(1.5, Math.max(0.75, Number(parsed.ttsRate) || 1.0));
       saveKey("bm_tts_rate", String(bmTtsRate));
       if (!bmAudioPlaying && !bmAudioPaused) {
-        const ttsBtn = document.getElementById("ttsChapterBtn");
-        if (ttsBtn) ttsBtn.innerHTML = `<span class="tab-icon">🔊</span><span>${bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta"}</span>`;
+        setTtsChapterBtnContent("🔊", bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta");
       }
     }
     if (parsed.ttsAutoNext !== undefined) {
@@ -23372,8 +23650,8 @@ function describeIdbMigrationModule(id, extraCount = 0) {
   if (id === "bm:maps_bundle") return { icon: "🗺️", title: `Cartine Bibliche HD${extraCount ? ` (${extraCount} tavole)` : ""}`, fileSlug: "cartine_hd", prio: 4 };
   if (id === "bm:strong_ext") return { icon: "🏺", title: "Lessico Strong Esteso", fileSlug: "strong_esteso", prio: 5 };
   if (id === "bm:xrefs_ext") return { icon: "🔗", title: "Riferimenti Incrociati Estesi", fileSlug: "riferimenti_estesi", prio: 6 };
-  if (id === "bm:morph_gr") return { icon: "🏛️", title: "Morfologia Greca Integrale (MorphGNT)", fileSlug: "morfologia_greca", prio: 6.2 };
-  if (id === "bm:morph_he") return { icon: "📜", title: "Morfologia Ebraica Integrale (MorphHB)", fileSlug: "morfologia_ebraica", prio: 6.4 };
+  if (id === "bm:morph_gr") return { icon: "🖋️", title: "Morfologia Greca Integrale (MorphGNT)", fileSlug: "morfologia_greca", prio: 6.2 };
+  if (id === "bm:morph_he") return { icon: "🖋️", title: "Morfologia Ebraica Integrale (MorphHB)", fileSlug: "morfologia_ebraica", prio: 6.4 };
   if (id === "bm:nwtsty_media_bundle") return { icon: "🖼️", title: `Immagini & Mappe Studio${extraCount ? ` (${extraCount} file)` : ""}`, fileSlug: "nwtsty_media", prio: 7 };
   if (id.startsWith("bm:nwtsty_media_part:")) {
     const [pIdx, pTot] = id.slice("bm:nwtsty_media_part:".length).split("/");
@@ -23539,7 +23817,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.5","date":',
+    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.11","date":',
     JSON.stringify(new Date().toISOString()),
     ',"expectedEntries":',
     String(keysList.length)
@@ -23586,7 +23864,7 @@ function confirmDeleteLibraryModule(modIdx) {
   const mod = bmMigrationModulesCache[Number(modIdx)];
   if (!mod) return;
   if (bmActiveDownloads.has(mod.id)) {
-    setMigrationStatus("⏳ Download o aggiornamento già in corso per questa traduzione. Attendi il completamento.");
+    setMigrationStatus("🔄 Download o aggiornamento già in corso per questa traduzione. Attendi il completamento.");
     return;
   }
   const isStudyBible = Boolean(BM_STUDY_BIBLE_REGISTRY[mod.id]);
@@ -23605,10 +23883,10 @@ function confirmDeleteLibraryModule(modIdx) {
 async function deleteSingleLibraryModule(modId, modKeys, modTitle) {
   await runExclusiveImport(null, async ({ startSid }) => {
     if (bmActiveDownloads.has(modId)) {
-      setMigrationStatus("⏳ Download o aggiornamento già in corso per questa traduzione. Attendi il completamento.");
+      setMigrationStatus("🔄 Download o aggiornamento già in corso per questa traduzione. Attendi il completamento.");
       return;
     }
-    setMigrationStatus(`⏳ Eliminazione di <b>${escapeHtml(modTitle)}</b> in corso...`);
+    setMigrationStatus(`🔄 Eliminazione di <b>${escapeHtml(modTitle)}</b> in corso...`);
     const isBibleId = Boolean(
       BM_STUDY_BIBLE_REGISTRY[modId]
       || LOCAL_EPUB_ID_SET.has(modId)
@@ -23817,7 +24095,7 @@ async function importLibraryMigrationFiles(event) {
   try {
     for (let fIdx = 0; fIdx < files.length; fIdx++) {
       const file = files[fIdx];
-      setMigrationStatus(`⏳ Lettura file ${fIdx + 1}/${files.length}: <b>${escapeHtml(file.name)}</b>...`);
+      setMigrationStatus(`🔄 Lettura file ${fIdx + 1}/${files.length}: <b>${escapeHtml(file.name)}</b>...`);
       const parsed = JSON.parse(await file.text());
       if (!parsed || typeof parsed !== "object") continue;
       const rootSch = getBackupSchemaStatus(parsed);
@@ -24055,7 +24333,7 @@ function bpGetViewText() {
     return out;
   }
   out.full = main.innerText || main.textContent || "";
-  out.scope = ({ daily: "Scrittura del Giorno", insight: "Perspicacia", si: "Tutta la Scrittura", notes: "Appunti", maps: "Cartine" })[type] || "pagina aperta";
+  out.scope = ({ daily: "Scrittura del Giorno", insight: "Perspicacia", si: "Tutta la Scrittura", study_docs: "Bibbia per lo Studio", synopsis: "Sinossi", notes: "Appunti", saved: "Preferiti", search: "Ricerca", maps: "Cartine" })[type] || "pagina aperta";
   return out;
 }
 
@@ -24943,6 +25221,9 @@ function fadeOutSplashNow() {
   splash.style.opacity = "0";
   setTimeout(() => {
     splash.remove();
+    if (bmDualHintPendingAfterSplash) {
+      syncBmDualActionHints(true);
+    }
     schedulePendingBmSwUpdateFlush(160);
   }, 400);
 }
@@ -25178,7 +25459,7 @@ async function checkBmPwaUpdates() {
     if (reg) bmSwReg = reg;
     if (hasWaitingUpdate) clearBmSwUpdatePendingQueue();
     if (hasInstallingUpdate) {
-      statusLine += `<br><span style="color:#ffd54f; font-weight:800;">⏳ Aggiornamento in download/installazione in background...</span>`;
+      statusLine += `<br><span style="color:#ffd54f; font-weight:800;">🔄 Aggiornamento in download/installazione in background...</span>`;
     }
     const stHtml = await getBmStorageSummaryHtml();
     const errLogHtml = `<div id="bmPwaErrLogBox">${bmRuntimeErrorLog.length
@@ -25226,11 +25507,12 @@ function updateMyReadingLabel() {
   if (!lbl) return;
   if (!hasSavedPersonalReading()) {
     lbl.textContent = "Mia lettura";
-    return;
+  } else {
+    const pers = getPersonalReadingState();
+    const bMeta = getBook(pers.bookId);
+    lbl.textContent = `${bMeta.abbr} ${pers.chapter}`;
   }
-  const pers = getPersonalReadingState();
-  const bMeta = getBook(pers.bookId);
-  lbl.textContent = `${bMeta.abbr} ${pers.chapter}`;
+  syncBmDualActionHints();
 }
 
 function onMyReadBtnDown(ev) { bmMyReadLP.down(ev); }
@@ -25481,8 +25763,8 @@ function openCustomSelectMenu(selectEl) {
 
   const titleMap = {
     trans1: "📖 Scegli Traduzione Principale",
-    trans2: "⚖️ Scegli 2ª Traduzione Parallela",
-    trans3: "⚖️ Scegli 3ª Traduzione Parallela",
+    trans2: "🪟 Scegli 2ª Traduzione Parallela",
+    trans3: "🪟 Scegli 3ª Traduzione Parallela",
     myReadBookSel: "🕯️ Scegli Libro Biblico",
     myReadChSel: "🕯️ Scegli Capitolo",
     searchBibleSelect: "🔍 Versione in cui Cercare",
@@ -25829,8 +26111,7 @@ function setBmTtsRate(newRate, refreshTarget = "modal") {
     updateAudioMiniPlayerUI();
   }
   if (!bmAudioPlaying && !bmAudioPaused) {
-    const btn = document.getElementById("ttsChapterBtn");
-    if (btn) btn.innerHTML = `<span class="tab-icon">🔊</span><span>${bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta"}</span>`;
+    setTtsChapterBtnContent("🔊", bmTtsRate !== 1 ? "Ascolta " + bmTtsRate + "x" : "Ascolta");
   }
   if (refreshTarget === "drawer") renderSettingsDrawerContent();
   else openTtsSettingsModal();
@@ -26118,6 +26399,7 @@ async function executeOmniSearch() {
   cachedOmniQuery = rawQuery;
   cachedOmniHtml = html;
   resDiv.innerHTML = html;
+  syncBmDualActionHints();
 }
 
 async function executeStudyNotesOmniSearch(rawQueryStr, searchAllInstalled = false) {
@@ -26131,6 +26413,7 @@ async function executeStudyNotesOmniSearch(rawQueryStr, searchAllInstalled = fal
   const qTokens = normFullQuery.split(/\s+/).filter(Boolean);
   if (!qTokens.length) {
     resDiv.innerHTML = `<div class="loader">Digita almeno una parola valida da cercare nelle Note di Studio.</div>`;
+    syncBmDualActionHints();
     return;
   }
   resDiv.innerHTML = `<div class="loader">🎓 Ricerca nelle Note di Studio per "<b>${escapeHtml(rawQuery)}</b>"...</div>`;
@@ -26244,6 +26527,7 @@ async function executeStudyNotesOmniSearch(rawQueryStr, searchAllInstalled = fal
   cachedOmniQuery = rawQuery;
   cachedOmniHtml = outHtml;
   resDiv.innerHTML = outHtml;
+  syncBmDualActionHints();
 }
 
 // ============================================================================
@@ -29839,7 +30123,7 @@ async function importStudyBibleArchive(event, targetId = "gb:nwtsty") {
     for (let fIdx = 0; fIdx < files.length; fIdx++) {
       const file = files[fIdx];
       const lowerName = String(file.name || "").toLowerCase();
-      setStatus(`⏳ Lettura file ${fIdx + 1}/${files.length}: <b>${escapeHtml(file.name)}</b>...`);
+      setStatus(`🔄 Lettura file ${fIdx + 1}/${files.length}: <b>${escapeHtml(file.name)}</b>...`);
 
       if (lowerName.endsWith(".json")) {
         const parsed = JSON.parse(await file.text());
@@ -29865,7 +30149,7 @@ async function importStudyBibleArchive(event, targetId = "gb:nwtsty") {
       }
 
       if (appEntry) {
-        setStatus(`⏳ Estrazione <b>app.json</b> da ${escapeHtml(file.name)}...`);
+        setStatus(`🔄 Estrazione <b>app.json</b> da ${escapeHtml(file.name)}...`);
         const rawApp = await zip.files[appEntry].async("string");
         const parsedApp = JSON.parse(rawApp);
         await ingestAppJsonObj(parsedApp);
@@ -30853,9 +31137,9 @@ async function renderStudyDocReader(doc, data, reqId) {
     (id) => `showStudyDocsView(${Number(doc.id)}, true, '${escapeJsStr(id)}')`
   );
   const targetReadCh = docBookId ? (extractStudyDocChapterNumber(doc) || 1) : 1;
-  const rawDocSpeech = speechChunks.join(". ");
+  const rawDocSpeech = isMediaOnlyBook ? "" : speechChunks.join(". ");
   currentInsightSpeechText = rawDocSpeech.length > 24000 ? rawDocSpeech.slice(0, 24000).replace(/\s+\S*$/, "") : rawDocSpeech;
-  const hasDocSpeech = Boolean(currentInsightSpeechText.trim()) && !isMediaOnlyBook;
+  const hasDocSpeech = Boolean(currentInsightSpeechText.trim());
 
   main.innerHTML = `
     <div class="chapter-header" style="flex-wrap:wrap; gap:8px;">
@@ -31046,7 +31330,7 @@ async function openStudyImageLightbox(fileName, label = "", caption = "", credit
   bmStudyLbState.nw = 0;
   bmStudyLbState.nh = 0;
   if (titleEl) titleEl.textContent = `${isSvg ? "🗺️" : "🖼️"} ${label || fileName}`;
-  if (msg) msg.textContent = "⏳ Caricamento immagine HD offline...";
+  if (msg) msg.textContent = "🔄 Caricamento immagine HD offline...";
   img.onload = null;
   img.onerror = null;
   img.style.display = "none";
@@ -31117,13 +31401,13 @@ function closeStudyImageLightbox() {
 // AVVIO APPLICAZIONE (BOOT UNIFICATO — TUTTI I MODULI CARICATI)
 // ============================================================================
 document.documentElement.style.setProperty("--font-size-verse", state.fontSize + "px");
+applyBmSettingsToDOM();
 applySavedTheme();
 syncParallelAndDiffUI();
 updateReadingPlanHeaderBtn();
 updateMyReadingLabel();
 if (bmTtsRate !== 1) {
-  const ttsBootBtn = document.getElementById("ttsChapterBtn");
-  if (ttsBootBtn) ttsBootBtn.innerHTML = `<span class="tab-icon">🔊</span><span>Ascolta ${bmTtsRate}x</span>`;
+  setTtsChapterBtnContent("🔊", `Ascolta ${bmTtsRate}x`);
 }
 try {
   if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {

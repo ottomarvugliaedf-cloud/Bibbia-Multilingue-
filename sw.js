@@ -1,5 +1,5 @@
-// Service Worker — Bibbia Multilingue PRO (v20.0.5 — App Shell 100% Atomica Whitelist, Timeout API Adattivo 3.2s su Cache, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
-const BM_SW_VERSION = "bm-pro-shell-v20-0-5";
+// Service Worker — Bibbia Multilingue PRO (v20.0.11 — App Shell 100% Atomica Whitelist, Timeout API Adattivo 3.2s su Cache, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
+const BM_SW_VERSION = "bm-pro-shell-v20-0-11";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_API_NET_TIMEOUT_MS = 3200;
