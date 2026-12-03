@@ -725,80 +725,163 @@
       font-weight: 800;
     }
 
-    /* Cerca, Parallelo e Dove?: lente in vetro bombato trasparente (riprende il gradiente retrostante con riflessi 3D accentuati e perimetro netto) */
+    /* Cerca, Parallelo e Dove?: lente B2 Cristallo Bombato 3D Scolpito — anello 2.5px cangiante cavo su ::before, ombra 3D profonda e rifrazione direzionale sx→dx sul gradiente */
     #tabSearch .bm-coin-front,
     #parallelBtn .bm-coin-front,
     #whereBtn .bm-coin-front {
       font-size: 15px;
     }
-    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #c6f2ff;
-      text-shadow: 0 1px 3px rgba(2, 12, 36, 0.72);
+    #tabSearch,
+    #parallelBtn {
+      --bm-rest-ring: conic-gradient(
+        from 0deg,
+        rgba(150, 212, 255, 0.98) 0deg,
+        rgba(24, 104, 255, 1) 35deg,
+        rgba(8, 54, 158, 1) 110deg,
+        rgba(124, 194, 255, 1) 155deg,
+        rgba(8, 48, 144, 1) 215deg,
+        rgba(32, 112, 255, 1) 290deg,
+        rgba(244, 251, 255, 1) 332deg,
+        rgba(150, 212, 255, 0.98) 360deg
+      );
+      --bm-rest-caustic: radial-gradient(ellipse 64% 24% at 50% 88%, rgba(122, 206, 255, 0.42) 0%, rgba(78, 178, 255, 0.14) 58%, rgba(255, 255, 255, 0) 100%);
+      --bm-rest-shadow:
+        0 3.4px 8px rgba(0, 5, 18, 0.76),
+        0 0 8px rgba(36, 122, 255, 0.24),
+        0 0 0 1.2px rgba(1, 9, 30, 0.88),
+        inset 0 2.8px 1.8px rgba(255, 255, 255, 0.42);
     }
-    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    #tabSearch {
+      --bm-rest-refract: linear-gradient(98deg, rgba(2, 12, 38, 0.44) 0%, rgba(8, 36, 94, 0.18) 44%, rgba(32, 112, 218, 0.22) 66%, rgba(74, 172, 255, 0.42) 100%);
+    }
+    #parallelBtn {
+      --bm-rest-refract: linear-gradient(98deg, rgba(4, 22, 62, 0.42) 0%, rgba(16, 66, 152, 0.14) 45%, rgba(58, 162, 248, 0.32) 66%, rgba(124, 214, 255, 0.52) 100%);
+    }
+    #whereBtn {
+      --bm-rest-ring: conic-gradient(
+        from 0deg,
+        rgba(234, 251, 255, 1) 0deg,
+        rgba(116, 226, 255, 1) 35deg,
+        rgba(88, 208, 255, 1) 100deg,
+        rgba(242, 253, 255, 1) 150deg,
+        rgba(16, 124, 214, 0.98) 215deg,
+        rgba(52, 182, 246, 0.98) 285deg,
+        rgba(255, 255, 255, 1) 332deg,
+        rgba(234, 251, 255, 1) 360deg
+      );
+      --bm-rest-caustic: radial-gradient(ellipse 64% 24% at 50% 88%, rgba(188, 244, 255, 0.46) 0%, rgba(126, 224, 255, 0.16) 58%, rgba(255, 255, 255, 0) 100%);
+      --bm-rest-refract: linear-gradient(98deg, rgba(8, 44, 112, 0.42) 0%, rgba(18, 92, 188, 0.18) 44%, rgba(94, 206, 255, 0.42) 56%, rgba(198, 245, 255, 0.72) 100%);
+      --bm-rest-shadow:
+        0 3.4px 8px rgba(0, 6, 22, 0.68),
+        0 0 8px rgba(96, 218, 255, 0.28),
+        0 0 0 1.2px rgba(2, 14, 42, 0.82),
+        inset 0 2.8px 1.8px rgba(255, 255, 255, 0.48);
+    }
+    :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #a6dcff;
+      text-shadow: 0 1px 3px rgba(0, 6, 22, 0.78);
+    }
+    #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #def8ff;
+      text-shadow: 0 1px 3px rgba(0, 8, 28, 0.78);
+    }
+    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active) .bm-coin-front,
     :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
     :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 76% 38% at 50% 13%, rgba(255, 255, 255, 0.92) 0%, rgba(232, 248, 255, 0.36) 46%, rgba(255, 255, 255, 0) 100%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0) 52%, rgba(168, 238, 255, 0.12) 84%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(ellipse 68% 30% at 50% 90%, rgba(164, 242, 255, 0.56) 0%, rgba(112, 224, 255, 0.16) 58%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 54%, rgba(2, 18, 56, 0.18) 86%, rgba(255, 255, 255, 0.12) 100%);
+        radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.78) 0%, rgba(232, 248, 255, 0.30) 48%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(135deg, rgba(235, 248, 255, 0.16) 0%, rgba(235, 248, 255, 0.04) 38%, rgba(235, 248, 255, 0) 56%, rgba(164, 226, 255, 0.08) 84%, rgba(255, 255, 255, 0) 100%),
+        var(--bm-rest-caustic),
+        var(--bm-rest-refract);
       color: #ffffff;
-      box-shadow:
-        0 3px 8px rgba(0, 8, 28, 0.58),
-        0 0 0 0.85px rgba(2, 16, 48, 0.52),
-        inset 0 1.6px 1.6px rgba(255, 255, 255, 0.94),
-        inset 0 -1.6px 2.2px rgba(2, 34, 88, 0.62),
-        inset 0 0 0 1.25px rgba(178, 240, 255, 0.88);
+      box-shadow: var(--bm-rest-shadow);
+    }
+    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active) .bm-coin-front::before,
+    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front::before,
+    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--bm-rest-ring);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      z-index: 1;
+      pointer-events: none;
     }
     /* Rifrazione ottica leggera su Faccia A in Zaffiro/Dark (esclusi OLED, Faccia B e flip 3D per preservare preserve-3d) */
     body:not(.oled-mode) :is(#tabSearch, #parallelBtn, #whereBtn):not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
-      backdrop-filter: blur(2.5px) saturate(135%) brightness(1.06);
-      -webkit-backdrop-filter: blur(2.5px) saturate(135%) brightness(1.06);
+      backdrop-filter: blur(1px) saturate(148%) brightness(1.16);
+      -webkit-backdrop-filter: blur(1px) saturate(148%) brightness(1.16);
     }
-    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #b4e6ff;
-      text-shadow: 0 1px 3px rgba(0, 6, 18, 0.78);
+    body.dark-mode #tabSearch {
+      --bm-rest-refract: linear-gradient(98deg, rgba(2, 8, 22, 0.42) 0%, rgba(7, 22, 52, 0.16) 44%, rgba(22, 68, 138, 0.20) 66%, rgba(56, 132, 220, 0.34) 100%);
     }
-    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    body.dark-mode #parallelBtn {
+      --bm-rest-refract: linear-gradient(98deg, rgba(3, 14, 38, 0.40) 0%, rgba(12, 38, 86, 0.14) 45%, rgba(42, 114, 198, 0.26) 66%, rgba(92, 174, 242, 0.42) 100%);
+    }
+    body.dark-mode #whereBtn {
+      --bm-rest-refract: linear-gradient(98deg, rgba(6, 26, 68, 0.40) 0%, rgba(16, 58, 126, 0.16) 44%, rgba(72, 168, 232, 0.34) 56%, rgba(154, 222, 255, 0.56) 100%);
+    }
+    body.dark-mode :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.dark-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.dark-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #98d4ff;
+      text-shadow: 0 1px 3px rgba(0, 4, 14, 0.82);
+    }
+    body.dark-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.dark-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.dark-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #cef2ff;
+      text-shadow: 0 1px 3px rgba(0, 6, 18, 0.82);
+    }
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active) .bm-coin-front,
     body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
     body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 76% 38% at 50% 13%, rgba(255, 255, 255, 0.82) 0%, rgba(220, 242, 255, 0.30) 46%, rgba(255, 255, 255, 0) 100%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(255, 255, 255, 0) 52%, rgba(148, 224, 255, 0.10) 84%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(ellipse 68% 30% at 50% 90%, rgba(142, 228, 255, 0.44) 0%, rgba(92, 206, 255, 0.14) 58%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 54%, rgba(0, 10, 30, 0.24) 86%, rgba(255, 255, 255, 0.08) 100%);
-      box-shadow:
-        0 3px 8px rgba(0, 6, 18, 0.68),
-        0 0 0 0.85px rgba(0, 8, 24, 0.65),
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.84),
-        inset 0 -1.5px 2px rgba(2, 20, 52, 0.68),
-        inset 0 0 0 1.2px rgba(156, 228, 255, 0.80);
+        radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.70) 0%, rgba(220, 242, 255, 0.24) 48%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(135deg, rgba(230, 244, 255, 0.13) 0%, rgba(230, 244, 255, 0.03) 38%, rgba(230, 244, 255, 0) 56%, rgba(148, 218, 255, 0.07) 84%, rgba(255, 255, 255, 0) 100%),
+        var(--bm-rest-caustic),
+        var(--bm-rest-refract);
     }
-    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #a6e0ff;
-      text-shadow: 0 0 4px rgba(56, 189, 248, 0.25);
+    body.oled-mode #tabSearch,
+    body.oled-mode #parallelBtn {
+      --bm-rest-shadow:
+        0 2.5px 8px rgba(36, 122, 255, 0.24),
+        inset 0 2.4px 1.6px rgba(255, 255, 255, 0.36);
     }
-    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode #whereBtn {
+      --bm-rest-shadow:
+        0 2.5px 8px rgba(96, 218, 255, 0.28),
+        inset 0 2.4px 1.6px rgba(255, 255, 255, 0.42);
+    }
+    body.oled-mode :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.oled-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.oled-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #92ceff;
+      text-shadow: 0 0 4px rgba(48, 148, 255, 0.28);
+    }
+    body.oled-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.oled-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.oled-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #c8f0ff;
+      text-shadow: 0 0 4px rgba(96, 218, 255, 0.30);
+    }
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active) .bm-coin-front,
     body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
     body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 76% 38% at 50% 13%, rgba(255, 255, 255, 0.74) 0%, rgba(212, 238, 255, 0.24) 46%, rgba(255, 255, 255, 0) 100%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0) 52%, rgba(136, 220, 255, 0.09) 84%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(ellipse 68% 30% at 50% 90%, rgba(130, 222, 255, 0.38) 0%, rgba(78, 198, 255, 0.12) 58%, rgba(255, 255, 255, 0) 100%),
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 56%, rgba(140, 220, 255, 0.08) 92%, rgba(255, 255, 255, 0.10) 100%);
-      color: #ffffff;
-      box-shadow:
-        0 2px 8px rgba(0, 140, 220, 0.24),
-        inset 0 1.4px 1.4px rgba(255, 255, 255, 0.78),
-        inset 0 -1.4px 2px rgba(2, 24, 58, 0.62),
-        inset 0 0 0 1.2px rgba(146, 224, 255, 0.78);
+        radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.64) 0%, rgba(212, 238, 255, 0.20) 48%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(135deg, rgba(226, 242, 255, 0.11) 0%, rgba(226, 242, 255, 0.02) 38%, rgba(226, 242, 255, 0) 56%, rgba(136, 216, 255, 0.06) 84%, rgba(255, 255, 255, 0) 100%),
+        var(--bm-rest-caustic);
     }
 
     /* TASTI SPECIALI ATTIVI (Cerca, Parallelo, Dove?):
@@ -4068,7 +4151,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== MAPPA TERMICA LESSICALE CONCORDANZA (66 LIBRI — v22.0.0) ===== */
+  /* ===== MAPPA TERMICA LESSICALE CONCORDANZA (66 LIBRI — v24.0.0) ===== */
   .bm-lex-hm-card {
     background: linear-gradient(180deg, rgba(10, 54, 126, 0.72), rgba(4, 26, 66, 0.88));
     border: 1px solid rgba(41, 182, 246, 0.55);
@@ -4267,7 +4350,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== FASCICOLO EDITORIALE A4 APPUNTI #TAG (v22.0.0) ===== */
+  /* ===== FASCICOLO EDITORIALE A4 APPUNTI #TAG (v24.0.0) ===== */
   #bmPrintDossierRoot {
     display: none;
   }
@@ -4389,7 +4472,7 @@ body.oled-mode .pub-ref-badge {
     gap: 8px;
   }
 
-  /* ===== CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v22.0.0) ===== */
+  /* ===== CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v24.0.0) ===== */
   .bm-unit-peek-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.85), rgba(4, 26, 66, 0.95));
     border: 1.5px solid #ffd54f;
@@ -4521,7 +4604,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
 
-  /* ===== CRONOLOGIA SINCRONIZZATA «⏳ QUANDO?» (v22.0.0) ===== */
+  /* ===== CRONOLOGIA SINCRONIZZATA «⏳ QUANDO?» (v24.0.0) ===== */
   .bm-when-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.86), rgba(4, 26, 66, 0.96));
     border: 1.5px solid #00e5ff;
@@ -4649,7 +4732,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
 
-  /* ===== SINOSSI MULTI-PERICOPE (ARMONIA VANGELI & AT → NT — v22.0.0) ===== */
+  /* ===== SINOSSI MULTI-PERICOPE (ARMONIA VANGELI & AT → NT — v24.0.0) ===== */
   .bm-syn-controls {
     background: linear-gradient(180deg, rgba(10, 54, 126, 0.78), rgba(4, 26, 66, 0.92));
     border: 1px solid rgba(41, 182, 246, 0.52);
@@ -4885,7 +4968,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== PARSING MORFOLOGICO GRECO / EBRAICO — INTERLINEARE INVERSO (v22.0.0) ===== */
+  /* ===== PARSING MORFOLOGICO GRECO / EBRAICO — INTERLINEARE INVERSO (v24.0.0) ===== */
   .bm-morph-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.88), rgba(4, 26, 66, 0.96));
     border: 1.5px solid #00e5ff;
@@ -6409,7 +6492,7 @@ body.oled-mode .pub-ref-badge {
   </nav>
 
 <!-- ============================================================================
-     MODULO PRO v2: ASSISTENTE LAMPADINA ANIMATA DELLE PROFEZIE MESSIANICHE
+     MODULO PRO: ASSISTENTE LAMPADINA ANIMATA DELLE PROFEZIE MESSIANICHE
      Testo Integrale nel Modale • Switch Impostazioni • Icona Strong 🏺 Dedicata
      ============================================================================ -->
 
@@ -10406,7 +10489,7 @@ async function setNameLinksSetting(on) {
 }
 
 // ============================================================================
-// ⚖️ CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v22.0.0)
+// ⚖️ CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v24.0.0)
 // ============================================================================
 const BM_BIBLICAL_UNITS = [
   // ─── LUNGHEZZE & DISTANZE (base: metri) ───
@@ -10966,7 +11049,7 @@ function renderBiblicalUnitsModalBody() {
 }
 
 // ============================================================================
-// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v22.0.0)
+// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v24.0.0)
 // ============================================================================
 let bmMorphStrongIndex = null;
 
@@ -11383,7 +11466,9 @@ const BM_HEBREW_MORPH_RAW = [
   ["כלים", "כְּלִי", "H3627", "Sostantivo", ["Maschile", "Plurale"], "vasi, utensili, strumenti", "Plurale di כְּלִי (H3627)."],
   ["עצה", "עֵצָה", "H6098", "Sostantivo", ["Femminile", "Singolare"], "consiglio, proposito, disegno", "Dalla radice יָעַץ (consigliare): il proposito fermo di Geova (Sal 33:11; Pr 19:21)."],
   ["מגן", "מָגֵן", "H4043", "Sostantivo", ["Maschile", "Singolare"], "scudo, protezione", "Metafora frequente di Geova come protettore fedele (Gen 15:1; Sal 3:3; 84:11)."],
-  ["בכי", "בְּכִי", "H1065", "Sostantivo", ["Maschile", "Singolare"], "pianto, lamento", "Dalla radice בָּכָה (piangere); es. Sal 30:5 («la sera può albergare il pianto»)."]
+  ["בכי", "בְּכִי", "H1065", "Sostantivo", ["Maschile", "Singolare"], "pianto, lamento", "Dalla radice בָּכָה (piangere); es. Sal 30:5 («la sera può albergare il pianto»)."],
+  ["אחד", "אֶחָד", "H259", "Numerale / Aggettivo", ["Maschile", "Singolare"], "uno, unico, unito", "Cardinale di unità composta o unicità assoluta (~970x nell'AT; es. Gen 1:5; 2:24 «una sola carne»; Deu 6:4 «Geova nostro Dio è un solo Geova»; Zac 14:9)."],
+  ["אחת", "אֶחָד", "H259", "Numerale / Aggettivo", ["Femminile", "Singolare"], "una, unica, una sola", "Forma femminile di אֶחָד (H259; es. Gen 11:1 «una sola lingua»; Sal 27:4 «una cosa ho chiesto a Geova»)."]
 ];
 
 const BM_GREEK_MORPH_MAP = new Map(BM_GREEK_MORPH_RAW.map(r => [r[0], { lemma: r[1], code: r[2], pos: r[3], tags: r[4], gloss: r[5], note: r[6] }]));
@@ -14269,7 +14354,7 @@ function toggleDiffMode() {
 }
 
 // ============================================================================
-// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v22.0.0)
+// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v24.0.0)
 // ============================================================================
 const bmParallelLP = createLongPressHandlers(() => toggleParallel(), () => { setBmDualBackActive("parallelBtn", true, true); openSynopsisView(); }, 550);
 function onParallelBtnDown(ev) { bmParallelLP.down(ev); }
@@ -15091,7 +15176,7 @@ function syncBmPaperMode(animateView = false, isTransientLoader = false) {
 }
 
 // ============================================================================
-// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (3 TASTI SPECIALI INDIPENDENTI — v22.0.0)
+// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (3 TASTI SPECIALI INDIPENDENTI — v24.0.0)
 // ============================================================================
 const bmPrevDualReady = {
   tabSearch: false,
@@ -16979,7 +17064,7 @@ async function exportFilteredNotesDossier(btnEl) {
 }
 
 // ============================================================================
-// 🖨️ FASCICOLO EDITORIALE A4 APPUNTI #TAG + INDICE CANONICO VERSETTI (v22.0.0)
+// 🖨️ FASCICOLO EDITORIALE A4 APPUNTI #TAG + INDICE CANONICO VERSETTI (v24.0.0)
 // ============================================================================
 let bmEditorialIncludeVersesPref = true;
 let bmEditorialActionSeq = 0;
@@ -17265,7 +17350,7 @@ function renderEditorialDossierInnerHtml(data, resolvedVersesMap, transBadge, is
       ${notesHtml}
       ${indexSectionHtml}
       <div class="bm-ed-colophon">
-        Generato offline da <b>Bibbia Multilingue PRO v22.0.0</b> &middot; ${escapeHtml(data.dateStr)}
+        Generato offline da <b>Bibbia Multilingue PRO v24.0.0</b> &middot; ${escapeHtml(data.dateStr)}
       </div>
     </div>`;
 }
@@ -25791,7 +25876,7 @@ function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
     schema: BM_BACKUP_SCHEMA_VER,
-    version: "PRO_v22.0.0",
+    version: "PRO_v24.0.0",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -26326,7 +26411,7 @@ async function scanOfflineLibraryModules() {
 
   const attachedStatusKeys = new Set();
   for (const k of allKeys) {
-    // Esclude chiavi già raggruppate, cache ricreabili e la chiave legacy pre-v16 bm:maps_it
+    // Esclude chiavi già raggruppate, cache ricreabili e la chiave legacy bm:maps_it
     if (k === BP_DB_META || k.startsWith(BP_DB_IMG) || k.startsWith("bm:nwtsty_img:") || k.startsWith("bm:nwtsty_status:") || k === "bm:maps_it" || k === "bm:messianic_enriched_v1") continue;
     const desc = describeIdbMigrationModule(k);
     const modKeys = [k];
@@ -26423,7 +26508,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v22.0.0","date":',
+    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v24.0.0","date":',
     JSON.stringify(new Date().toISOString()),
     ',"expectedEntries":',
     String(keysList.length)
@@ -27224,7 +27309,7 @@ async function openWhereIsItModal() {
 }
 
 // ============================================================================
-// ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v22.0.0)
+// ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v24.0.0)
 // ============================================================================
 const bmWhereLP = createLongPressHandlers(() => openWhereIsItModal(), () => { bmChimeHaptic(); launchBmDualSecondary("whereBtn", () => openWhenIsItModal("chapter", true)); }, 550);
 function onWhereBtnDown(ev) { bmWhereLP.down(ev); }
@@ -30875,7 +30960,7 @@ function toggleBmZenMode() {
   applySavedBulbPosition();
 }
 // ============================================================================
-// MODULO PRO v2: ASSISTENTE LAMPADINA PROFEZIE MESSIANICHE
+// MODULO PRO: ASSISTENTE LAMPADINA PROFEZIE MESSIANICHE
 // ============================================================================
 const CORE_MESSIANIC_PROPHECIES = [
   { b: 1, c: 3, v: "15", cat: "Origine", desc: "Il 'seme' (discendenza) della donna schiaccerà la testa al serpente.", nt: ["Galati 4:4", "Ebrei 2:14", "Rivelazione 12:9", "1 Giovanni 3:8"], ntCited: true },
