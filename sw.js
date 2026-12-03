@@ -1,5 +1,5 @@
-// Service Worker — Bibbia Multilingue PRO (v21.0.1 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
-const BM_SW_VERSION = "bm-pro-shell-v21-0-1";
+// Service Worker — Bibbia Multilingue PRO (v20.0.0 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
+const BM_SW_VERSION = "bm-pro-shell-v20-0-0";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_API_NET_TIMEOUT_MS = 3200;

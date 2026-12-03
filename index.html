@@ -726,7 +726,7 @@
       font-weight: 800;
     }
 
-    /* Cerca e Parallelo: Blu Notte Intenso Apple Liquid Glass a riposo (zero-blur su OLED e durante flip 3D) */
+    /* Cerca e Parallelo: Blu Notte Intenso con riflessi opalescenti identici a Dove? a riposo (zero-blur su OLED e durante flip 3D) */
     #tabSearch .bm-coin-front,
     #parallelBtn .bm-coin-front {
       font-size: 15px;
@@ -747,13 +747,15 @@
     #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
     #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 76% 36% at 50% 10%, rgba(214, 234, 255, 0.46) 0%, rgba(154, 202, 255, 0.11) 52%, rgba(154, 202, 255, 0) 100%),
+        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.94) 0%, rgba(236, 250, 255, 0.44) 48%, rgba(236, 250, 255, 0) 100%),
+        linear-gradient(132deg, rgba(255, 255, 255, 0.48) 0%, rgba(212, 246, 255, 0.14) 38%, rgba(255, 255, 255, 0.36) 56%, rgba(164, 232, 255, 0.12) 76%, rgba(242, 252, 255, 0.44) 100%),
+        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(218, 249, 255, 0.56) 0%, rgba(164, 234, 255, 0.14) 58%, rgba(164, 234, 255, 0) 100%),
         linear-gradient(160deg, rgba(18, 58, 148, 0.90) 0%, rgba(9, 32, 94, 0.94) 52%, rgba(4, 15, 52, 0.98) 100%);
       color: #ffffff;
       box-shadow:
         0 3px 10px rgba(8, 52, 178, 0.56),
-        inset 0 1.3px 1.5px rgba(196, 224, 255, 0.66),
-        inset 0 -1.5px 2.2px rgba(2, 10, 42, 0.78),
+        inset 0 1.6px 1.8px rgba(255, 255, 255, 0.96),
+        inset 0 -1.3px 1.8px rgba(132, 218, 255, 0.68),
         inset 0 0 0 1.6px rgba(62, 138, 255, 0.92);
     }
     /* Blur ottico Apple Liquid Glass montato SOLO fuori da OLED e mai durante flip 3D (preserva preserve-3d) */
@@ -779,12 +781,14 @@
     body.dark-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
     body.dark-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 76% 36% at 50% 10%, rgba(204, 228, 255, 0.38) 0%, rgba(144, 194, 255, 0.09) 52%, rgba(144, 194, 255, 0) 100%),
+        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.88) 0%, rgba(230, 248, 255, 0.36) 48%, rgba(230, 248, 255, 0) 100%),
+        linear-gradient(132deg, rgba(255, 255, 255, 0.42) 0%, rgba(204, 242, 255, 0.12) 38%, rgba(255, 255, 255, 0.30) 56%, rgba(154, 226, 255, 0.10) 76%, rgba(234, 250, 255, 0.38) 100%),
+        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(208, 245, 255, 0.48) 0%, rgba(154, 228, 255, 0.12) 58%, rgba(154, 228, 255, 0) 100%),
         linear-gradient(160deg, rgba(16, 52, 134, 0.90) 0%, rgba(8, 28, 84, 0.94) 52%, rgba(3, 13, 46, 0.98) 100%);
       box-shadow:
         0 3px 9px rgba(10, 48, 166, 0.48),
-        inset 0 1.2px 1.4px rgba(186, 218, 255, 0.58),
-        inset 0 -1.4px 2px rgba(2, 8, 36, 0.76),
+        inset 0 1.5px 1.7px rgba(255, 255, 255, 0.90),
+        inset 0 -1.2px 1.6px rgba(124, 210, 248, 0.60),
         inset 0 0 0 1.55px rgba(56, 130, 248, 0.88);
     }
     body.oled-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
@@ -803,13 +807,15 @@
     body.oled-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
     body.oled-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 76% 36% at 50% 10%, rgba(196, 224, 255, 0.34) 0%, rgba(138, 188, 255, 0.08) 52%, rgba(138, 188, 255, 0) 100%),
+        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.84) 0%, rgba(224, 246, 255, 0.32) 48%, rgba(224, 246, 255, 0) 100%),
+        linear-gradient(132deg, rgba(255, 255, 255, 0.38) 0%, rgba(196, 238, 255, 0.10) 38%, rgba(255, 255, 255, 0.28) 56%, rgba(146, 220, 252, 0.08) 76%, rgba(228, 248, 255, 0.34) 100%),
+        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(200, 242, 255, 0.42) 0%, rgba(146, 222, 252, 0.10) 58%, rgba(146, 222, 252, 0) 100%),
         linear-gradient(160deg, rgba(14, 48, 126, 0.90) 0%, rgba(7, 24, 74, 0.94) 52%, rgba(2, 10, 38, 0.98) 100%);
       color: #ffffff;
       box-shadow:
         0 3px 9px rgba(12, 52, 168, 0.42),
-        inset 0 1.2px 1.4px rgba(178, 214, 255, 0.54),
-        inset 0 -1.3px 1.8px rgba(2, 8, 32, 0.72),
+        inset 0 1.4px 1.6px rgba(255, 255, 255, 0.86),
+        inset 0 -1.2px 1.6px rgba(116, 204, 244, 0.54),
         inset 0 0 0 1.5px rgba(52, 124, 242, 0.86);
     }
 
@@ -4141,7 +4147,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== MAPPA TERMICA LESSICALE CONCORDANZA (66 LIBRI — v21.0.1) ===== */
+  /* ===== MAPPA TERMICA LESSICALE CONCORDANZA (66 LIBRI — v20.0.0) ===== */
   .bm-lex-hm-card {
     background: linear-gradient(180deg, rgba(10, 54, 126, 0.72), rgba(4, 26, 66, 0.88));
     border: 1px solid rgba(41, 182, 246, 0.55);
@@ -4340,7 +4346,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== FASCICOLO EDITORIALE A4 APPUNTI #TAG (v21.0.1) ===== */
+  /* ===== FASCICOLO EDITORIALE A4 APPUNTI #TAG (v20.0.0) ===== */
   #bmPrintDossierRoot {
     display: none;
   }
@@ -4462,7 +4468,7 @@ body.oled-mode .pub-ref-badge {
     gap: 8px;
   }
 
-  /* ===== CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v21.0.1) ===== */
+  /* ===== CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v20.0.0) ===== */
   .bm-unit-peek-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.85), rgba(4, 26, 66, 0.95));
     border: 1.5px solid #ffd54f;
@@ -4594,7 +4600,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
 
-  /* ===== CRONOLOGIA SINCRONIZZATA «⏳ QUANDO?» (v21.0.1) ===== */
+  /* ===== CRONOLOGIA SINCRONIZZATA «⏳ QUANDO?» (v20.0.0) ===== */
   .bm-when-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.86), rgba(4, 26, 66, 0.96));
     border: 1.5px solid #00e5ff;
@@ -4722,7 +4728,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
 
-  /* ===== SINOSSI MULTI-PERICOPE (ARMONIA VANGELI & AT → NT — v21.0.1) ===== */
+  /* ===== SINOSSI MULTI-PERICOPE (ARMONIA VANGELI & AT → NT — v20.0.0) ===== */
   .bm-syn-controls {
     background: linear-gradient(180deg, rgba(10, 54, 126, 0.78), rgba(4, 26, 66, 0.92));
     border: 1px solid rgba(41, 182, 246, 0.52);
@@ -4958,7 +4964,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== PARSING MORFOLOGICO GRECO / EBRAICO — INTERLINEARE INVERSO (v21.0.1) ===== */
+  /* ===== PARSING MORFOLOGICO GRECO / EBRAICO — INTERLINEARE INVERSO (v20.0.0) ===== */
   .bm-morph-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.88), rgba(4, 26, 66, 0.96));
     border: 1.5px solid #00e5ff;
@@ -10480,7 +10486,7 @@ async function setNameLinksSetting(on) {
 }
 
 // ============================================================================
-// ⚖️ CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v21.0.1)
+// ⚖️ CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v20.0.0)
 // ============================================================================
 const BM_BIBLICAL_UNITS = [
   // ─── LUNGHEZZE & DISTANZE (base: metri) ───
@@ -11040,7 +11046,7 @@ function renderBiblicalUnitsModalBody() {
 }
 
 // ============================================================================
-// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v21.0.1)
+// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v20.0.0)
 // ============================================================================
 let bmMorphStrongIndex = null;
 
@@ -14343,7 +14349,7 @@ function toggleDiffMode() {
 }
 
 // ============================================================================
-// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v21.0.1)
+// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v20.0.0)
 // ============================================================================
 const bmParallelLP = createLongPressHandlers(() => toggleParallel(), () => { setBmDualBackActive("parallelBtn", true, true); openSynopsisView(); }, 550);
 function onParallelBtnDown(ev) { bmParallelLP.down(ev); }
@@ -15165,7 +15171,7 @@ function syncBmPaperMode(animateView = false, isTransientLoader = false) {
 }
 
 // ============================================================================
-// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (3 TASTI SPECIALI INDIPENDENTI — v21.0.1)
+// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (3 TASTI SPECIALI INDIPENDENTI — v20.0.0)
 // ============================================================================
 const bmPrevDualReady = {
   tabSearch: false,
@@ -17053,7 +17059,7 @@ async function exportFilteredNotesDossier(btnEl) {
 }
 
 // ============================================================================
-// 🖨️ FASCICOLO EDITORIALE A4 APPUNTI #TAG + INDICE CANONICO VERSETTI (v21.0.1)
+// 🖨️ FASCICOLO EDITORIALE A4 APPUNTI #TAG + INDICE CANONICO VERSETTI (v20.0.0)
 // ============================================================================
 let bmEditorialIncludeVersesPref = true;
 let bmEditorialActionSeq = 0;
@@ -17339,7 +17345,7 @@ function renderEditorialDossierInnerHtml(data, resolvedVersesMap, transBadge, is
       ${notesHtml}
       ${indexSectionHtml}
       <div class="bm-ed-colophon">
-        Generato offline da <b>Bibbia Multilingue PRO v21.0.1</b> &middot; ${escapeHtml(data.dateStr)}
+        Generato offline da <b>Bibbia Multilingue PRO v20.0.0</b> &middot; ${escapeHtml(data.dateStr)}
       </div>
     </div>`;
 }
@@ -25865,7 +25871,7 @@ function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
     schema: BM_BACKUP_SCHEMA_VER,
-    version: "PRO_v21.0.1",
+    version: "PRO_v20.0.0",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -26497,7 +26503,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v21.0.1","date":',
+    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.0","date":',
     JSON.stringify(new Date().toISOString()),
     ',"expectedEntries":',
     String(keysList.length)
@@ -27298,7 +27304,7 @@ async function openWhereIsItModal() {
 }
 
 // ============================================================================
-// ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v21.0.1)
+// ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v20.0.0)
 // ============================================================================
 const bmWhereLP = createLongPressHandlers(() => openWhereIsItModal(), () => { bmChimeHaptic(); launchBmDualSecondary("whereBtn", () => openWhenIsItModal("chapter", true)); }, 550);
 function onWhereBtnDown(ev) { bmWhereLP.down(ev); }
