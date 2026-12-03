@@ -1,5 +1,5 @@
-// Service Worker — Bibbia Multilingue PRO (v20.0.18 — App Shell 100% Atomica Whitelist, Timeout API Adattivo 3.2s su Cache, Memoizzazione Scope, Protezione Cataloghi API & Guardie Redirect/Type)
-const BM_SW_VERSION = "bm-pro-shell-v20-0-18";
+// Service Worker — Bibbia Multilingue PRO (v20.0.35 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
+const BM_SW_VERSION = "bm-pro-shell-v20-0-35";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_API_NET_TIMEOUT_MS = 3200;
@@ -34,8 +34,8 @@ function getAllowedShellUrlSet() {
 }
 
 function isExactOrSubHost(hostname, domain) {
-  const h = String(hostname || "").toLowerCase();
-  const d = String(domain || "").toLowerCase();
+  const h = String(hostname || "").toLowerCase().replace(/\.+$/, "");
+  const d = String(domain || "").toLowerCase().replace(/\.+$/, "");
   return h === d || h.endsWith("." + d);
 }
 
@@ -60,47 +60,108 @@ function isBulkGetBibleJson(url) {
     && !/^\/v2\/translations\.json$/i.test(url.pathname);
 }
 
-function fetchWithSwTimeout(req, ms = BM_API_NET_TIMEOUT_MS) {
-  if (typeof AbortController === "undefined") return fetch(req);
-  const ctrl = new AbortController();
-  const tid = setTimeout(() => ctrl.abort(), ms);
-  return fetch(req, { signal: ctrl.signal }).finally(() => clearTimeout(tid));
-}
-
-function safeCachePut(cache, key, res) {
-  if (!res || !res.ok || res.redirected) return Promise.resolve();
-  if (res.type && res.type !== "basic" && res.type !== "cors") return Promise.resolve();
-  return cache.put(key, res).catch(() => {});
-}
-
-async function precacheExact(cache, relPath) {
-  const canonicalUrl = getCanonicalUrl(relPath);
-  const res = await fetch(new Request(canonicalUrl, { cache: "reload" }));
-  if (!res || !res.ok || res.redirected || (res.type && res.type !== "basic" && res.type !== "cors")) {
-    throw new Error(`Precache non valida per ${relPath}`);
+function isCacheableResponse(res, expectJson = false) {
+  if (!res || res.status !== 200 || res.redirected) return false;
+  if (res.type && res.type !== "basic" && res.type !== "cors") return false;
+  if (expectJson) {
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (ct.includes("text/html")) return false;
   }
-  await cache.put(canonicalUrl, res);
+  return true;
 }
 
-async function pruneApiCache(cache) {
+function cancelResponseBody(res) {
   try {
-    const keys = await cache.keys();
-    const evictable = keys.filter((k) => !isProtectedCatalogApiUrl(k.url));
-    if (evictable.length > BM_API_CACHE_MAX) {
-      const excess = evictable.length - BM_API_CACHE_MAX;
-      await Promise.all(evictable.slice(0, excess).map((k) => cache.delete(k)));
+    if (res && res.body && typeof res.body.cancel === "function") {
+      res.body.cancel().catch(() => {});
     }
   } catch (_e) {}
 }
 
+function makeOfflineResponse() {
+  return new Response("Offline", {
+    status: 503,
+    statusText: "Service Unavailable",
+    headers: { "Content-Type": "text/plain; charset=utf-8" }
+  });
+}
+
+function fetchWithSwTimeout(req, ms = BM_API_NET_TIMEOUT_MS) {
+  if (typeof AbortController === "undefined") return fetch(req);
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  const reqSig = req && req.signal ? req.signal : null;
+  let signal = ctrl.signal;
+  let onClientAbort = null;
+  if (reqSig) {
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.any === "function") {
+      signal = AbortSignal.any([reqSig, ctrl.signal]);
+    } else if (reqSig.aborted) {
+      ctrl.abort();
+    } else {
+      onClientAbort = () => ctrl.abort();
+      reqSig.addEventListener("abort", onClientAbort, { once: true });
+    }
+  }
+  return fetch(req, { signal }).finally(() => {
+    clearTimeout(tid);
+    if (reqSig && onClientAbort) {
+      try { reqSig.removeEventListener("abort", onClientAbort); } catch (_e) {}
+    }
+  });
+}
+
+function safeCachePut(cache, key, res, expectJson = false) {
+  if (!isCacheableResponse(res, expectJson)) {
+    cancelResponseBody(res);
+    return Promise.resolve();
+  }
+  return cache.put(key, res).catch(() => {});
+}
+
+async function fetchValidShellAsset(relPath) {
+  const canonicalUrl = getCanonicalUrl(relPath);
+  const res = await fetch(new Request(canonicalUrl, { cache: "reload" }));
+  if (!isCacheableResponse(res, false)) {
+    cancelResponseBody(res);
+    throw new Error(`Precache non valida per ${relPath}`);
+  }
+  return { canonicalUrl, res };
+}
+
+let _pruneApiInFlight = null;
+function pruneApiCache(cache) {
+  if (_pruneApiInFlight) return _pruneApiInFlight;
+  _pruneApiInFlight = (async () => {
+    try {
+      const keys = await cache.keys();
+      const evictable = keys.filter((k) => !isProtectedCatalogApiUrl(k.url));
+      if (evictable.length > BM_API_CACHE_MAX) {
+        const excess = evictable.length - BM_API_CACHE_MAX;
+        await Promise.all(evictable.slice(0, excess).map((k) => cache.delete(k)));
+      }
+    } catch (_e) {}
+  })().finally(() => {
+    _pruneApiInFlight = null;
+  });
+  return _pruneApiInFlight;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(BM_SW_VERSION);
-    await Promise.all(
-      BM_CRITICAL_SHELL.map((url) => precacheExact(cache, url))
+    // Scarica e valida TUTTA la shell critica prima di aprire/scrivere la cache (atomicità reale zero-residui)
+    const criticalEntries = await Promise.all(
+      BM_CRITICAL_SHELL.map((relPath) => fetchValidShellAsset(relPath))
     );
+    const optionalResults = await Promise.allSettled(
+      BM_OPTIONAL_SHELL.map((relPath) => fetchValidShellAsset(relPath))
+    );
+    const cache = await caches.open(BM_SW_VERSION);
+    await Promise.all(criticalEntries.map(({ canonicalUrl, res }) => cache.put(canonicalUrl, res)));
     await Promise.allSettled(
-      BM_OPTIONAL_SHELL.map((url) => precacheExact(cache, url))
+      optionalResults
+        .filter((r) => r.status === "fulfilled")
+        .map((r) => cache.put(r.value.canonicalUrl, r.value.res))
     );
   })());
 });
@@ -113,32 +174,40 @@ self.addEventListener("activate", (event) => {
         .filter((k) => k.startsWith("bm-pro-") && k !== BM_SW_VERSION && k !== BM_API_CACHE)
         .map((k) => caches.delete(k))
     );
-    const apiCache = await caches.open(BM_API_CACHE);
-    await pruneApiCache(apiCache);
+    if (await caches.has(BM_API_CACHE)) {
+      const apiCache = await caches.open(BM_API_CACHE);
+      await pruneApiCache(apiCache);
+    }
     await self.clients.claim();
   })());
 });
 
 self.addEventListener("message", (event) => {
-  const data = event.data || {};
+  const data = event.data && typeof event.data === "object" ? event.data : null;
+  if (!data) return;
   if (data.type === "SKIP_WAITING") {
-    self.skipWaiting();
+    const p = self.skipWaiting();
+    if (typeof event.waitUntil === "function") event.waitUntil(p);
     return;
   }
   if (data.type === "GET_CACHE_STATUS" && event.ports && event.ports[0]) {
     const port = event.ports[0];
     const task = (async () => {
       try {
-        const [shellCache, apiCache] = await Promise.all([
-          caches.open(BM_SW_VERSION),
-          caches.open(BM_API_CACHE)
+        const [hasShell, hasApi] = await Promise.all([
+          caches.has(BM_SW_VERSION),
+          caches.has(BM_API_CACHE)
         ]);
+        const shellCache = hasShell ? await caches.open(BM_SW_VERSION) : null;
+        const apiCache = hasApi ? await caches.open(BM_API_CACHE) : null;
         const [shellReqs, apiReqs, criticalChecks] = await Promise.all([
-          shellCache.keys(),
-          apiCache.keys(),
-          Promise.all(BM_CRITICAL_SHELL.map((u) => shellCache.match(getCanonicalUrl(u))))
+          shellCache ? shellCache.keys() : Promise.resolve([]),
+          apiCache ? apiCache.keys() : Promise.resolve([]),
+          shellCache
+            ? Promise.all(BM_CRITICAL_SHELL.map((u) => shellCache.match(getCanonicalUrl(u))))
+            : Promise.resolve([])
         ]);
-        const hasCoreShell = criticalChecks.every(Boolean);
+        const hasCoreShell = criticalChecks.length === BM_CRITICAL_SHELL.length && criticalChecks.every(Boolean);
         const hasJszip = Boolean(criticalChecks[BM_CRITICAL_SHELL.indexOf("./jszip.min.js")]);
         port.postMessage({
           version: BM_SW_VERSION,
@@ -165,9 +234,14 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   if (req.cache === "only-if-cached" && req.mode !== "same-origin") return;
-  const url = new URL(req.url);
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (_e) {
+    return;
+  }
 
-  if (!url.protocol.startsWith("http")) return;
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (isExactOrSubHost(url.hostname, "jw.org") || isExactOrSubHost(url.hostname, "translate.googleapis.com")) return;
   if (isBulkGetBibleJson(url)) return;
 
@@ -181,11 +255,20 @@ self.addEventListener("fetch", (event) => {
         const net = cached
           ? await fetchWithSwTimeout(req, BM_API_NET_TIMEOUT_MS)
           : await fetch(req);
-        if (net && net.ok && !net.redirected) {
-          bgWork = safeCachePut(cache, req, net.clone()).then(() => pruneApiCache(cache));
+        if (isCacheableResponse(net, true)) {
+          bgWork = safeCachePut(cache, req, net.clone(), true).then(() => pruneApiCache(cache));
           return net;
         }
-        if (net && cached && (net.status >= 500 || net.status === 408 || net.status === 429)) {
+        const netCt = (net && net.headers ? (net.headers.get("content-type") || "").toLowerCase() : "");
+        const isBadOrCaptive = !net
+          || net.redirected
+          || net.type === "opaque"
+          || net.status >= 500
+          || net.status === 408
+          || net.status === 429
+          || netCt.includes("text/html");
+        if (cached && isBadOrCaptive) {
+          cancelResponseBody(net);
           return cached;
         }
         return net;
@@ -201,21 +284,43 @@ self.addEventListener("fetch", (event) => {
 
   // 2. Navigazione App Shell (HTML principale): Cache-First atomico dalla precache immutabile della release attiva.
   if (url.origin === self.location.origin && req.mode === "navigate") {
+    const rawNavKey = url.origin + url.pathname;
     const indexKey = getCanonicalIndexUrl();
-    event.respondWith((async () => {
+    const isAppShellNav = rawNavKey === self.registration.scope
+      || (rawNavKey + "/") === self.registration.scope
+      || rawNavKey === indexKey;
+    if (!isAppShellNav) return;
+    let bgWork = Promise.resolve();
+    const resPromise = (async () => {
       const cache = await caches.open(BM_SW_VERSION);
       const cached = await cache.match(indexKey);
       if (cached) return cached;
       try {
         const net = await fetch(indexKey, { cache: "no-cache" });
-        if (net && net.ok && !net.redirected) {
-          await safeCachePut(cache, indexKey, net.clone());
+        if (isCacheableResponse(net, false)) {
+          bgWork = safeCachePut(cache, indexKey, net.clone(), false);
+          return net;
+        }
+        // Evita ERR_FAILED su navigazione redirect:manual ricostruendo una Response pulita solo se same-origin 200
+        if (net && net.redirected && net.status === 200 && new URL(net.url).origin === self.location.origin) {
+          const cleanHeaders = new Headers(net.headers);
+          return new Response(net.body, {
+            status: net.status,
+            statusText: net.statusText,
+            headers: cleanHeaders
+          });
+        }
+        if (net && net.redirected) {
+          cancelResponseBody(net);
+          return makeOfflineResponse();
         }
         return net;
       } catch (_e) {
-        return new Response("Offline", { status: 503 });
+        return makeOfflineResponse();
       }
-    })());
+    })();
+    event.respondWith(resPromise);
+    event.waitUntil(resPromise.then(() => bgWork).catch(() => {}));
     return;
   }
 
@@ -226,19 +331,22 @@ self.addEventListener("fetch", (event) => {
     const canonicalShellKey = isScopeRoot ? getCanonicalIndexUrl() : rawShellKey;
     const allowedShell = getAllowedShellUrlSet();
     if (!allowedShell.has(canonicalShellKey)) return;
-    event.respondWith((async () => {
+    let bgWork = Promise.resolve();
+    const resPromise = (async () => {
       const cache = await caches.open(BM_SW_VERSION);
       const cached = await cache.match(canonicalShellKey);
       if (cached) return cached;
       try {
         const net = await fetch(canonicalShellKey, { cache: "no-cache" });
-        if (net && net.ok && !net.redirected) {
-          await safeCachePut(cache, canonicalShellKey, net.clone());
+        if (isCacheableResponse(net, false)) {
+          bgWork = safeCachePut(cache, canonicalShellKey, net.clone(), false);
         }
         return net;
       } catch (_e) {
-        return new Response("Offline", { status: 503 });
+        return makeOfflineResponse();
       }
-    })());
+    })();
+    event.respondWith(resPromise);
+    event.waitUntil(resPromise.then(() => bgWork).catch(() => {}));
   }
 });
