@@ -192,8 +192,7 @@
       color: var(--text-main);
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       text-rendering: optimizeLegibility;
@@ -726,161 +725,80 @@
       font-weight: 800;
     }
 
-    /* Cerca e Parallelo: Blu Notte Intenso con riflessi opalescenti identici a Dove? a riposo (zero-blur su OLED e durante flip 3D) */
+    /* Cerca, Parallelo e Dove?: lente in vetro bombato trasparente (riprende il gradiente retrostante con riflessi 3D accentuati e perimetro netto) */
     #tabSearch .bm-coin-front,
-    #parallelBtn .bm-coin-front {
+    #parallelBtn .bm-coin-front,
+    #whereBtn .bm-coin-front {
       font-size: 15px;
     }
-    #tabSearch:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    #parallelBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready),
-    #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #8cc4ff;
-      text-shadow: 0 0 5px rgba(42, 118, 255, 0.36);
+    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #c6f2ff;
+      text-shadow: 0 1px 3px rgba(2, 12, 36, 0.72);
     }
-    #tabSearch:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    #parallelBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
+    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.94) 0%, rgba(236, 250, 255, 0.44) 48%, rgba(236, 250, 255, 0) 100%),
-        linear-gradient(132deg, rgba(255, 255, 255, 0.48) 0%, rgba(212, 246, 255, 0.14) 38%, rgba(255, 255, 255, 0.36) 56%, rgba(164, 232, 255, 0.12) 76%, rgba(242, 252, 255, 0.44) 100%),
-        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(218, 249, 255, 0.56) 0%, rgba(164, 234, 255, 0.14) 58%, rgba(164, 234, 255, 0) 100%),
-        linear-gradient(160deg, rgba(18, 58, 148, 0.90) 0%, rgba(9, 32, 94, 0.94) 52%, rgba(4, 15, 52, 0.98) 100%);
+        radial-gradient(ellipse 76% 38% at 50% 13%, rgba(255, 255, 255, 0.92) 0%, rgba(232, 248, 255, 0.36) 46%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0) 52%, rgba(168, 238, 255, 0.12) 84%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(ellipse 68% 30% at 50% 90%, rgba(164, 242, 255, 0.56) 0%, rgba(112, 224, 255, 0.16) 58%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 54%, rgba(2, 18, 56, 0.18) 86%, rgba(255, 255, 255, 0.12) 100%);
       color: #ffffff;
       box-shadow:
-        0 3px 10px rgba(8, 52, 178, 0.56),
-        inset 0 1.6px 1.8px rgba(255, 255, 255, 0.96),
-        inset 0 -1.3px 1.8px rgba(132, 218, 255, 0.68),
-        inset 0 0 0 1.6px rgba(62, 138, 255, 0.92);
+        0 3px 8px rgba(0, 8, 28, 0.58),
+        0 0 0 0.85px rgba(2, 16, 48, 0.52),
+        inset 0 1.6px 1.6px rgba(255, 255, 255, 0.94),
+        inset 0 -1.6px 2.2px rgba(2, 34, 88, 0.62),
+        inset 0 0 0 1.25px rgba(178, 240, 255, 0.88);
     }
-    /* Blur ottico Apple Liquid Glass montato SOLO fuori da OLED e mai durante flip 3D (preserva preserve-3d) */
-    body:not(.oled-mode) #tabSearch:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
-    body:not(.oled-mode) #parallelBtn:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
-    body:not(.oled-mode) #whereBtn:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
-      backdrop-filter: blur(8px) saturate(155%);
-      -webkit-backdrop-filter: blur(8px) saturate(155%);
+    /* Rifrazione ottica leggera su Faccia A in Zaffiro/Dark (esclusi OLED, Faccia B e flip 3D per preservare preserve-3d) */
+    body:not(.oled-mode) :is(#tabSearch, #parallelBtn, #whereBtn):not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
+      backdrop-filter: blur(2.5px) saturate(135%) brightness(1.06);
+      -webkit-backdrop-filter: blur(2.5px) saturate(135%) brightness(1.06);
     }
-    body.dark-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.dark-mode #parallelBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.dark-mode #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.dark-mode #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.dark-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready),
-    body.dark-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #84bcff;
-      text-shadow: 0 0 5px rgba(38, 110, 242, 0.30);
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #b4e6ff;
+      text-shadow: 0 1px 3px rgba(0, 6, 18, 0.78);
     }
-    body.dark-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #parallelBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    body.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.88) 0%, rgba(230, 248, 255, 0.36) 48%, rgba(230, 248, 255, 0) 100%),
-        linear-gradient(132deg, rgba(255, 255, 255, 0.42) 0%, rgba(204, 242, 255, 0.12) 38%, rgba(255, 255, 255, 0.30) 56%, rgba(154, 226, 255, 0.10) 76%, rgba(234, 250, 255, 0.38) 100%),
-        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(208, 245, 255, 0.48) 0%, rgba(154, 228, 255, 0.12) 58%, rgba(154, 228, 255, 0) 100%),
-        linear-gradient(160deg, rgba(16, 52, 134, 0.90) 0%, rgba(8, 28, 84, 0.94) 52%, rgba(3, 13, 46, 0.98) 100%);
+        radial-gradient(ellipse 76% 38% at 50% 13%, rgba(255, 255, 255, 0.82) 0%, rgba(220, 242, 255, 0.30) 46%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 36%, rgba(255, 255, 255, 0) 52%, rgba(148, 224, 255, 0.10) 84%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(ellipse 68% 30% at 50% 90%, rgba(142, 228, 255, 0.44) 0%, rgba(92, 206, 255, 0.14) 58%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 54%, rgba(0, 10, 30, 0.24) 86%, rgba(255, 255, 255, 0.08) 100%);
       box-shadow:
-        0 3px 9px rgba(10, 48, 166, 0.48),
-        inset 0 1.5px 1.7px rgba(255, 255, 255, 0.90),
-        inset 0 -1.2px 1.6px rgba(124, 210, 248, 0.60),
-        inset 0 0 0 1.55px rgba(56, 130, 248, 0.88);
+        0 3px 8px rgba(0, 6, 18, 0.68),
+        0 0 0 0.85px rgba(0, 8, 24, 0.65),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.84),
+        inset 0 -1.5px 2px rgba(2, 20, 52, 0.68),
+        inset 0 0 0 1.2px rgba(156, 228, 255, 0.80);
     }
-    body.oled-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.oled-mode #parallelBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.oled-mode #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.oled-mode #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.oled-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready),
-    body.oled-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #7eb6ff;
-      text-shadow: 0 0 5px rgba(34, 104, 236, 0.28);
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #a6e0ff;
+      text-shadow: 0 0 4px rgba(56, 189, 248, 0.25);
     }
-    body.oled-mode #tabSearch:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #parallelBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #tabSearch.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #parallelBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #tabSearch.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #parallelBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
+    body.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
       background:
-        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.84) 0%, rgba(224, 246, 255, 0.32) 48%, rgba(224, 246, 255, 0) 100%),
-        linear-gradient(132deg, rgba(255, 255, 255, 0.38) 0%, rgba(196, 238, 255, 0.10) 38%, rgba(255, 255, 255, 0.28) 56%, rgba(146, 220, 252, 0.08) 76%, rgba(228, 248, 255, 0.34) 100%),
-        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(200, 242, 255, 0.42) 0%, rgba(146, 222, 252, 0.10) 58%, rgba(146, 222, 252, 0) 100%),
-        linear-gradient(160deg, rgba(14, 48, 126, 0.90) 0%, rgba(7, 24, 74, 0.94) 52%, rgba(2, 10, 38, 0.98) 100%);
+        radial-gradient(ellipse 76% 38% at 50% 13%, rgba(255, 255, 255, 0.74) 0%, rgba(212, 238, 255, 0.24) 46%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0) 52%, rgba(136, 220, 255, 0.09) 84%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(ellipse 68% 30% at 50% 90%, rgba(130, 222, 255, 0.38) 0%, rgba(78, 198, 255, 0.12) 58%, rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 56%, rgba(140, 220, 255, 0.08) 92%, rgba(255, 255, 255, 0.10) 100%);
       color: #ffffff;
       box-shadow:
-        0 3px 9px rgba(12, 52, 168, 0.42),
-        inset 0 1.4px 1.6px rgba(255, 255, 255, 0.86),
-        inset 0 -1.2px 1.6px rgba(116, 204, 244, 0.54),
-        inset 0 0 0 1.5px rgba(52, 124, 242, 0.86);
-    }
-
-    /* Dove?: Vetro Opalescente Riflettente cristallino a riposo (netto contrasto luminoso rispetto al Blu Notte di Cerca/Parallelo) */
-    #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #e2f9ff;
-      text-shadow: 0 0 6px rgba(172, 238, 255, 0.48);
-    }
-    #whereBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
-      background:
-        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.94) 0%, rgba(236, 250, 255, 0.44) 48%, rgba(236, 250, 255, 0) 100%),
-        linear-gradient(132deg, rgba(255, 255, 255, 0.48) 0%, rgba(212, 246, 255, 0.14) 38%, rgba(255, 255, 255, 0.36) 56%, rgba(164, 232, 255, 0.12) 76%, rgba(242, 252, 255, 0.44) 100%),
-        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(218, 249, 255, 0.56) 0%, rgba(164, 234, 255, 0.14) 58%, rgba(164, 234, 255, 0) 100%),
-        linear-gradient(160deg, rgba(238, 251, 255, 0.72) 0%, rgba(190, 236, 255, 0.54) 52%, rgba(148, 216, 252, 0.62) 100%);
-      box-shadow:
-        0 0 11px rgba(178, 240, 255, 0.58),
-        0 2px 6px rgba(4, 26, 66, 0.34),
-        inset 0 1.6px 1.8px rgba(255, 255, 255, 0.96),
-        inset 0 -1.3px 1.8px rgba(132, 218, 255, 0.68),
-        inset 0 0 0 1.55px rgba(236, 251, 255, 0.96);
-    }
-    body.dark-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.dark-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.dark-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #d6f4ff;
-      text-shadow: 0 0 5px rgba(156, 230, 255, 0.40);
-    }
-    body.dark-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.dark-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
-      background:
-        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.88) 0%, rgba(230, 248, 255, 0.36) 48%, rgba(230, 248, 255, 0) 100%),
-        linear-gradient(132deg, rgba(255, 255, 255, 0.42) 0%, rgba(204, 242, 255, 0.12) 38%, rgba(255, 255, 255, 0.30) 56%, rgba(154, 226, 255, 0.10) 76%, rgba(234, 250, 255, 0.38) 100%),
-        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(208, 245, 255, 0.48) 0%, rgba(154, 228, 255, 0.12) 58%, rgba(154, 228, 255, 0) 100%),
-        linear-gradient(160deg, rgba(226, 246, 255, 0.64) 0%, rgba(176, 228, 252, 0.46) 52%, rgba(136, 206, 246, 0.54) 100%);
-      box-shadow:
-        0 0 10px rgba(164, 232, 255, 0.50),
-        0 2px 6px rgba(2, 12, 32, 0.40),
-        inset 0 1.5px 1.7px rgba(255, 255, 255, 0.90),
-        inset 0 -1.2px 1.6px rgba(124, 210, 248, 0.60),
-        inset 0 0 0 1.5px rgba(224, 247, 255, 0.92);
-    }
-    body.oled-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.oled-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.oled-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
-      color: #d2f2ff;
-      text-shadow: 0 0 5px rgba(148, 224, 255, 0.36);
-    }
-    body.oled-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready) .bm-coin-front,
-    body.oled-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) .bm-coin-front {
-      background:
-        radial-gradient(ellipse 82% 44% at 50% 10%, rgba(255, 255, 255, 0.84) 0%, rgba(224, 246, 255, 0.32) 48%, rgba(224, 246, 255, 0) 100%),
-        linear-gradient(132deg, rgba(255, 255, 255, 0.38) 0%, rgba(196, 238, 255, 0.10) 38%, rgba(255, 255, 255, 0.28) 56%, rgba(146, 220, 252, 0.08) 76%, rgba(228, 248, 255, 0.34) 100%),
-        radial-gradient(ellipse 72% 34% at 50% 92%, rgba(200, 242, 255, 0.42) 0%, rgba(146, 222, 252, 0.10) 58%, rgba(146, 222, 252, 0) 100%),
-        linear-gradient(160deg, rgba(218, 244, 255, 0.58) 0%, rgba(166, 222, 248, 0.42) 52%, rgba(126, 198, 242, 0.48) 100%);
-      box-shadow:
-        0 0 10px rgba(156, 228, 255, 0.46),
-        inset 0 1.4px 1.6px rgba(255, 255, 255, 0.86),
-        inset 0 -1.2px 1.6px rgba(116, 204, 244, 0.54),
-        inset 0 0 0 1.45px rgba(218, 246, 255, 0.90);
+        0 2px 8px rgba(0, 140, 220, 0.24),
+        inset 0 1.4px 1.4px rgba(255, 255, 255, 0.78),
+        inset 0 -1.4px 2px rgba(2, 24, 58, 0.62),
+        inset 0 0 0 1.2px rgba(146, 224, 255, 0.78);
     }
 
     /* TASTI SPECIALI ATTIVI (Cerca, Parallelo, Dove?):
@@ -1373,6 +1291,9 @@
     }
     /* BARRA INFERIORE A 7 SCHEDE CON SFUMATURA SPECULARE RISPETTO AL TOP */
     nav.bottom-nav {
+      position: relative;
+      isolation: isolate;
+      transform: translateZ(0);
       background: linear-gradient(270deg, var(--primary-dark) 0%, var(--primary-main) 50%, var(--primary-dark) 100%);
       border-top: 1.5px solid var(--border-color);
       display: grid;
@@ -4147,7 +4068,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== MAPPA TERMICA LESSICALE CONCORDANZA (66 LIBRI — v20.0.0) ===== */
+  /* ===== MAPPA TERMICA LESSICALE CONCORDANZA (66 LIBRI — v22.0.0) ===== */
   .bm-lex-hm-card {
     background: linear-gradient(180deg, rgba(10, 54, 126, 0.72), rgba(4, 26, 66, 0.88));
     border: 1px solid rgba(41, 182, 246, 0.55);
@@ -4346,7 +4267,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== FASCICOLO EDITORIALE A4 APPUNTI #TAG (v20.0.0) ===== */
+  /* ===== FASCICOLO EDITORIALE A4 APPUNTI #TAG (v22.0.0) ===== */
   #bmPrintDossierRoot {
     display: none;
   }
@@ -4468,7 +4389,7 @@ body.oled-mode .pub-ref-badge {
     gap: 8px;
   }
 
-  /* ===== CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v20.0.0) ===== */
+  /* ===== CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v22.0.0) ===== */
   .bm-unit-peek-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.85), rgba(4, 26, 66, 0.95));
     border: 1.5px solid #ffd54f;
@@ -4600,7 +4521,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
 
-  /* ===== CRONOLOGIA SINCRONIZZATA «⏳ QUANDO?» (v20.0.0) ===== */
+  /* ===== CRONOLOGIA SINCRONIZZATA «⏳ QUANDO?» (v22.0.0) ===== */
   .bm-when-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.86), rgba(4, 26, 66, 0.96));
     border: 1.5px solid #00e5ff;
@@ -4728,7 +4649,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
 
-  /* ===== SINOSSI MULTI-PERICOPE (ARMONIA VANGELI & AT → NT — v20.0.0) ===== */
+  /* ===== SINOSSI MULTI-PERICOPE (ARMONIA VANGELI & AT → NT — v22.0.0) ===== */
   .bm-syn-controls {
     background: linear-gradient(180deg, rgba(10, 54, 126, 0.78), rgba(4, 26, 66, 0.92));
     border: 1px solid rgba(41, 182, 246, 0.52);
@@ -4964,7 +4885,7 @@ body.oled-mode .pub-ref-badge {
     }
   }
 
-  /* ===== PARSING MORFOLOGICO GRECO / EBRAICO — INTERLINEARE INVERSO (v20.0.0) ===== */
+  /* ===== PARSING MORFOLOGICO GRECO / EBRAICO — INTERLINEARE INVERSO (v22.0.0) ===== */
   .bm-morph-hero {
     background: linear-gradient(135deg, rgba(10, 54, 126, 0.88), rgba(4, 26, 66, 0.96));
     border: 1.5px solid #00e5ff;
@@ -5156,7 +5077,6 @@ body.oled-mode .pub-ref-badge {
   /* ===== MONETA 3D DOPPIA FUNZIONE (1 GIRO SX→DX + 3 BAGLIORI ORO PRO → VERDE FOSFORESCENTE DIFFERENZIATO) ===== */
   .tab-icon.bm-coin-stage {
     position: relative;
-    isolation: isolate;
     background: none;
     box-shadow: none;
     overflow: visible;
@@ -10486,7 +10406,7 @@ async function setNameLinksSetting(on) {
 }
 
 // ============================================================================
-// ⚖️ CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v20.0.0)
+// ⚖️ CONVERTITORE PESI, MISURE, MONETE & CALENDARIO BIBLICO (v22.0.0)
 // ============================================================================
 const BM_BIBLICAL_UNITS = [
   // ─── LUNGHEZZE & DISTANZE (base: metri) ───
@@ -10598,14 +10518,14 @@ function parseItalianBibleQuantity(rawQtyStr) {
     ];
     for (let i = 0; i < hundreds.length; i++) {
       const hWord = hundreds[i][0];
-      const hElided = hWord.slice(0, -1) + "ottant";
-      if (rem.startsWith(hWord)) {
-        acc += hundreds[i][1];
-        rem = rem.slice(hWord.length);
-        break;
-      } else if (rem.startsWith(hElided)) {
+      const hElided = hWord.slice(0, -1) + "ott";
+      if (rem.startsWith(hElided)) {
         acc += hundreds[i][1];
         rem = rem.slice(hWord.length - 1);
+        break;
+      } else if (rem.startsWith(hWord)) {
+        acc += hundreds[i][1];
+        rem = rem.slice(hWord.length);
         break;
       }
     }
@@ -10624,7 +10544,7 @@ function parseItalianBibleQuantity(rawQtyStr) {
         if (simpleMap[rest] !== undefined && simpleMap[rest] < 10) return acc + val + simpleMap[rest];
       }
     }
-    return acc;
+    return 0;
   };
   const parts = s.replace(/\b(?:e|di|d)\b/g, " ").split(/\s+/).filter(Boolean);
   let total = 0;
@@ -10705,7 +10625,7 @@ function getBiblicalUnitsMatcher() {
     .replace(/[òó]/gi, "[oòó]");
   const unitAlt = allForms.map(escForm).join("|");
   const tensPat = "(?:vent|trent|quarant|cinquant|sessant|settant|ottant|novant)[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?";
-  const under1000Pat = `(?:due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o(?:${tensPat}|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)?|ottant[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?)`;
+  const under1000Pat = `(?:due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o(?:${tensPat}|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)?|otto|ottant[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?)`;
   const baseSmallPat = `(?:${under1000Pat}|${tensPat}|un[oa]?|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)`;
   const numWord = `(?:(?:un\\s+(?:decimo|quarto|terzo)|(?:due|tre)\\s+decimi|tre\\s+quarti|due\\s+terzi)\\s+(?:di|d(?=['‘’ʼ]))|(?:(?:mezz[oa]|${baseSmallPat})\\s+milion[ei](?:\\s+e\\s+mezz[oa])?\\s+(?:di|d(?=['‘’ʼ])))|(?:${baseSmallPat})?mila|mille|mezz[oa]|${baseSmallPat})`;
   const qtyPart = `(?:(\\d{1,3}(?:\\.\\d{3})+|\\d+(?:[.,]\\d+)?|${numWord}(?:\\s+(?:e\\s+)?${numWord}){0,2})(?:\\s+|['‘’ʼ]\\s*))`;
@@ -11046,7 +10966,7 @@ function renderBiblicalUnitsModalBody() {
 }
 
 // ============================================================================
-// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v20.0.0)
+// 🖋️ PARSING MORFOLOGICO CLICCABILE GRECO & EBRAICO — INTERLINEARE INVERSO (v22.0.0)
 // ============================================================================
 let bmMorphStrongIndex = null;
 
@@ -11395,11 +11315,11 @@ const BM_HEBREW_MORPH_RAW = [
   ["ויהי", "הָיָה", "H1961", "Verbo", ["Qal", "Wayyiqtol apocopato", "3ª Masc. Sing."], "e fu, e avvenne, e vi fu", "Formula narrativa classica («e vi fu sera e vi fu mattina», Gen 1:5)."],
   ["היה", "הָיָה", "H1961", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "fu, divenne, esistette", "Verbo essere/divenire (affine alla radice del Tetragramma)."],
   ["ויעש", "עָשָׂה", "H6213", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e fece, fabbricò", "Wayyiqtol narrativo di עָשָׂה (Gen 1:7)."],
-  ["עשה", "עָשָׂה", "H6213", "Verbo", ["Qal", "Perfetto", "3ª Masc. Sing."], "fece, operò, compì", "Indica fare/modellare (usato accanto a בָּרָא nella creazione)."],
+  ["עשה", "עָשָׂה", "H6213", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "fece, operò, compì", "Indica fare/modellare (usato accanto a בָּרָא nella creazione)."],
   ["וירא", "רָאָה", "H7200", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e vide", "Wayyiqtol di רָאָה («e Dio vide che era buono», Gen 1:4)."],
   ["ויקרא", "קָרָא", "H7121", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e chiamò, proclamò", "Wayyiqtol di קָרָא (dare un nome significa esercitare sovranità, Gen 1:5)."],
   ["ויתן", "נָתַן", "H5414", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e diede, pose", "Wayyiqtol di נָתַן."],
-  ["נתן", "נָתַן", "H5414", "Verbo", ["Qal", "Perfetto", "3ª Masc. Sing."], "diede, consegnò", "Verbo fondamentale del dare."],
+  ["נתן", "נָתַן", "H5414", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "diede, consegnò", "Verbo fondamentale del dare."],
   ["שמע", "שָׁמַע", "H8085", "Verbo", ["Qal", "Radice / Imperativo"], "ascoltare, ubbidire", "Apre lo Shemà (Deu 6:4: שְׁמַע יִשְׂרָאֵל): ascoltare implica ubbidire."],
   ["ידע", "יָדַע", "H3045", "Verbo", ["Qal", "Radice"], "conoscere (per esperienza intima)", "Conoscenza relazionale e concreta, non solo teorica."],
   ["אהב", "אָהַב", "H157", "Verbo", ["Qal", "Radice"], "amare", "Amore devoto e affettuoso (Deu 6:5)."],
@@ -14349,7 +14269,7 @@ function toggleDiffMode() {
 }
 
 // ============================================================================
-// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v20.0.0)
+// 🔀 SINOSSI MULTI-PERICOPE — ARMONIA DEI VANGELI & AT → NT (v22.0.0)
 // ============================================================================
 const bmParallelLP = createLongPressHandlers(() => toggleParallel(), () => { setBmDualBackActive("parallelBtn", true, true); openSynopsisView(); }, 550);
 function onParallelBtnDown(ev) { bmParallelLP.down(ev); }
@@ -15171,7 +15091,7 @@ function syncBmPaperMode(animateView = false, isTransientLoader = false) {
 }
 
 // ============================================================================
-// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (3 TASTI SPECIALI INDIPENDENTI — v20.0.0)
+// ✨ MONETA 3D DOPPIA FUNZIONE CONTESTUALE & FACCIA B ATTIVA (3 TASTI SPECIALI INDIPENDENTI — v22.0.0)
 // ============================================================================
 const bmPrevDualReady = {
   tabSearch: false,
@@ -17059,7 +16979,7 @@ async function exportFilteredNotesDossier(btnEl) {
 }
 
 // ============================================================================
-// 🖨️ FASCICOLO EDITORIALE A4 APPUNTI #TAG + INDICE CANONICO VERSETTI (v20.0.0)
+// 🖨️ FASCICOLO EDITORIALE A4 APPUNTI #TAG + INDICE CANONICO VERSETTI (v22.0.0)
 // ============================================================================
 let bmEditorialIncludeVersesPref = true;
 let bmEditorialActionSeq = 0;
@@ -17345,7 +17265,7 @@ function renderEditorialDossierInnerHtml(data, resolvedVersesMap, transBadge, is
       ${notesHtml}
       ${indexSectionHtml}
       <div class="bm-ed-colophon">
-        Generato offline da <b>Bibbia Multilingue PRO v20.0.0</b> &middot; ${escapeHtml(data.dateStr)}
+        Generato offline da <b>Bibbia Multilingue PRO v22.0.0</b> &middot; ${escapeHtml(data.dateStr)}
       </div>
     </div>`;
 }
@@ -18226,13 +18146,13 @@ function showSearchView(fromBack = false) {
     </div>
     ${renderWolLibraryPillsHtml('searchInput')}
     <div class="search-box" style="margin-top:-4px;">
-      <select id="searchBibleSelect" class="trans-select" aria-label="Traduzione in cui cercare" onchange="if(document.getElementById('searchInput').value.trim()) executeSearch(1)">${bibleOptionsHtml}</select>
-      <select id="searchMode" class="trans-select" style="max-width:210px;" aria-label="Modalità corrispondenza ricerca" onchange="lastSearchModePref=this.value; if(document.getElementById('searchInput').value.trim()) executeSearch(1)">
+      <select id="searchBibleSelect" class="trans-select" aria-label="Traduzione in cui cercare" onchange="if((document.getElementById('searchInput')?.value||'').trim()) executeSearch(1)">${bibleOptionsHtml}</select>
+      <select id="searchMode" class="trans-select" style="max-width:210px;" aria-label="Modalità corrispondenza ricerca" onchange="lastSearchModePref=this.value; if((document.getElementById('searchInput')?.value||'').trim()) executeSearch(1)">
         <option value="whole_word"${lastSearchModePref === "whole_word" ? " selected" : ""}>Parola intera (es. dio ≠ odio)</option>
         <option value="all_words"${lastSearchModePref === "all_words" ? " selected" : ""}>Tutte le parole (anche parti)</option>
         <option value="exact_phrase"${lastSearchModePref === "exact_phrase" ? " selected" : ""}>Frase esatta in sequenza</option>
       </select>
-      <select id="searchScope" class="trans-select" style="max-width:185px;" aria-label="Ambito biblico della ricerca" onchange="if(document.getElementById('searchInput').value.trim()) executeSearch(1)">
+      <select id="searchScope" class="trans-select" style="max-width:185px;" aria-label="Ambito biblico della ricerca" onchange="if((document.getElementById('searchInput')?.value||'').trim()) executeSearch(1)">
         <option value="all">Tutta la Bibbia (66)</option>
         <option value="ot">Scritture Ebraico-Aramaiche</option>
         <option value="nt">Scritture Greche Cristiane</option>
@@ -25871,7 +25791,7 @@ function buildStudioBackupObject() {
   return {
     app: "BibbiaMultilingue_PRO",
     schema: BM_BACKUP_SCHEMA_VER,
-    version: "PRO_v20.0.0",
+    version: "PRO_v22.0.0",
     date: new Date().toISOString(),
     bookId: state.bookId,
     chapter: state.chapter,
@@ -26503,7 +26423,7 @@ function setMigrationStatus(htmlMsg) {
 
 async function buildAndDeliverLibraryBundle(keysList, includeStudio, fileName, shareTitle) {
   const parts = [
-    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v20.0.0","date":',
+    '{"app":"BibbiaMultilingue_PRO","schema":' + BM_BACKUP_SCHEMA_VER + ',"bmLibraryBundle":true,"version":"PRO_v22.0.0","date":',
     JSON.stringify(new Date().toISOString()),
     ',"expectedEntries":',
     String(keysList.length)
@@ -27304,7 +27224,7 @@ async function openWhereIsItModal() {
 }
 
 // ============================================================================
-// ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v20.0.0)
+// ⏳ MODULO «QUANDO?» — CRONOLOGIA BIBLICA SINCRONIZZATA PER CAPITOLO (v22.0.0)
 // ============================================================================
 const bmWhereLP = createLongPressHandlers(() => openWhereIsItModal(), () => { bmChimeHaptic(); launchBmDualSecondary("whereBtn", () => openWhenIsItModal("chapter", true)); }, 550);
 function onWhereBtnDown(ev) { bmWhereLP.down(ev); }
@@ -27957,7 +27877,7 @@ function fadeOutSplashNow() {
   setTimeout(() => {
     splash.remove();
     if (bmDualHintPendingAfterSplash) {
-      syncBmDualActionHints(true);
+      requestAnimationFrame(() => syncBmDualActionHints(true));
     }
     schedulePendingBmSwUpdateFlush(160);
   }, 400);
@@ -28098,6 +28018,7 @@ function schedulePendingBmSwUpdateFlush(delayMs = 180) {
 
 function applyPendingBmSwUpdate() {
   clearBmSwUpdatePendingQueue();
+  closeMyReadModal();
   try {
     if (bmSwReg && bmSwReg.waiting) {
       bmSwReg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -28110,7 +28031,10 @@ function applyPendingBmSwUpdate() {
       return;
     }
   } catch (e) { console.debug(e); }
-  window.location.reload();
+  if (!bmSwReloading) {
+    bmSwReloading = true;
+    window.location.reload();
+  }
 }
 
 function initBmServiceWorker() {
