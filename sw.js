@@ -1,5 +1,5 @@
-// Service Worker — Bibbia Multilingue PRO (v24.0.0 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
-const BM_SW_VERSION = "bm-pro-shell-v24-0-0";
+// Service Worker — Bibbia Multilingue PRO (v23.7.78-r8 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
+const BM_SW_VERSION = "bm-pro-shell-v23-7-78-r8";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_API_NET_TIMEOUT_MS = 3200;
@@ -60,13 +60,36 @@ function isBulkGetBibleJson(url) {
     && !/^\/v2\/translations\.json$/i.test(url.pathname);
 }
 
-function isCacheableResponse(res, expectJson = false) {
+function isBadJsonContentType(res) {
+  if (!res || !res.headers) return true;
+  const ct = (res.headers.get("content-type") || "").toLowerCase().trim();
+  if (!ct) return true;
+  if (ct.includes("html") || ct.includes("xml") || ct.includes("text/plain")) return true;
+  return !ct.includes("json");
+}
+
+function isValidShellAssetResponse(urlOrPath, res) {
+  if (!res || !res.headers) return false;
+  const ct = (res.headers.get("content-type") || "").toLowerCase().trim();
+  if (!ct) return true;
+  let pathname = String(urlOrPath || "");
+  try { pathname = new URL(pathname, self.registration.scope).pathname; } catch (_e) {}
+  const low = pathname.toLowerCase();
+  if (low.endsWith(".html") || low.endsWith("/")) {
+    return ct.includes("text/html") || ct.includes("application/xhtml");
+  }
+  if (ct.includes("text/html")) return false;
+  if (low.endsWith(".js")) return ct.includes("javascript") || ct.includes("ecmascript") || ct.includes("text/plain");
+  if (low.endsWith(".json")) return ct.includes("json");
+  if (low.endsWith(".png")) return ct.includes("image/png") || ct.includes("image/");
+  return true;
+}
+
+function isCacheableResponse(res, expectJson = false, shellAssetUrl = "") {
   if (!res || res.status !== 200 || res.redirected) return false;
   if (res.type && res.type !== "basic" && res.type !== "cors") return false;
-  if (expectJson) {
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    if (ct.includes("text/html")) return false;
-  }
+  if (expectJson && isBadJsonContentType(res)) return false;
+  if (shellAssetUrl && !isValidShellAssetResponse(shellAssetUrl, res)) return false;
   return true;
 }
 
@@ -111,18 +134,18 @@ function fetchWithSwTimeout(req, ms = BM_API_NET_TIMEOUT_MS) {
   });
 }
 
-function safeCachePut(cache, key, res, expectJson = false) {
-  if (!isCacheableResponse(res, expectJson)) {
+function safeCachePut(cache, key, res, expectJson = false, shellAssetUrl = "") {
+  if (!isCacheableResponse(res, expectJson, shellAssetUrl)) {
     cancelResponseBody(res);
     return Promise.resolve();
   }
-  return cache.put(key, res).catch(() => {});
+  return cache.put(key, res).catch(() => cancelResponseBody(res));
 }
 
 async function fetchValidShellAsset(relPath) {
   const canonicalUrl = getCanonicalUrl(relPath);
   const res = await fetch(new Request(canonicalUrl, { cache: "reload" }));
-  if (!isCacheableResponse(res, false)) {
+  if (!isCacheableResponse(res, false, canonicalUrl)) {
     cancelResponseBody(res);
     throw new Error(`Precache non valida per ${relPath}`);
   }
@@ -149,19 +172,36 @@ function pruneApiCache(cache) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
-    // Scarica e valida TUTTA la shell critica prima di aprire/scrivere la cache (atomicità reale zero-residui)
-    const criticalEntries = await Promise.all(
+    // Scarica e valida TUTTA la shell critica prima di aprire/scrivere la cache (atomicità reale zero-residui e zero stream leak)
+    const criticalSettled = await Promise.allSettled(
       BM_CRITICAL_SHELL.map((relPath) => fetchValidShellAsset(relPath))
     );
+    const firstCriticalFail = criticalSettled.find((r) => r.status === "rejected");
+    if (firstCriticalFail) {
+      criticalSettled.forEach((r) => {
+        if (r.status === "fulfilled" && r.value) cancelResponseBody(r.value.res);
+      });
+      throw firstCriticalFail.reason;
+    }
+    const criticalEntries = criticalSettled.map((r) => r.value);
     const optionalResults = await Promise.allSettled(
       BM_OPTIONAL_SHELL.map((relPath) => fetchValidShellAsset(relPath))
     );
     const cache = await caches.open(BM_SW_VERSION);
-    await Promise.all(criticalEntries.map(({ canonicalUrl, res }) => cache.put(canonicalUrl, res)));
+    try {
+      await Promise.all(criticalEntries.map(({ canonicalUrl, res }) => cache.put(canonicalUrl, res)));
+    } catch (putErr) {
+      criticalEntries.forEach(({ res }) => cancelResponseBody(res));
+      optionalResults.forEach((r) => {
+        if (r.status === "fulfilled" && r.value) cancelResponseBody(r.value.res);
+      });
+      await caches.delete(BM_SW_VERSION).catch(() => {});
+      throw putErr;
+    }
     await Promise.allSettled(
       optionalResults
         .filter((r) => r.status === "fulfilled")
-        .map((r) => cache.put(r.value.canonicalUrl, r.value.res))
+        .map((r) => cache.put(r.value.canonicalUrl, r.value.res).catch(() => cancelResponseBody(r.value.res)))
     );
   })());
 });
@@ -259,14 +299,13 @@ self.addEventListener("fetch", (event) => {
           bgWork = safeCachePut(cache, req, net.clone(), true).then(() => pruneApiCache(cache));
           return net;
         }
-        const netCt = (net && net.headers ? (net.headers.get("content-type") || "").toLowerCase() : "");
         const isBadOrCaptive = !net
           || net.redirected
           || net.type === "opaque"
           || net.status >= 500
           || net.status === 408
           || net.status === 429
-          || netCt.includes("text/html");
+          || isBadJsonContentType(net);
         if (cached && isBadOrCaptive) {
           cancelResponseBody(net);
           return cached;
@@ -297,12 +336,12 @@ self.addEventListener("fetch", (event) => {
       if (cached) return cached;
       try {
         const net = await fetch(indexKey, { cache: "no-cache" });
-        if (isCacheableResponse(net, false)) {
-          bgWork = safeCachePut(cache, indexKey, net.clone(), false);
+        if (isCacheableResponse(net, false, indexKey)) {
+          bgWork = safeCachePut(cache, indexKey, net.clone(), false, indexKey);
           return net;
         }
-        // Evita ERR_FAILED su navigazione redirect:manual ricostruendo una Response pulita solo se same-origin 200
-        if (net && net.redirected && net.status === 200 && net.url && new URL(net.url).origin === self.location.origin) {
+        // Evita ERR_FAILED su navigazione redirect:manual ricostruendo una Response pulita solo se same-origin 200 HTML valido
+        if (net && net.redirected && net.status === 200 && net.url && new URL(net.url).origin === self.location.origin && isValidShellAssetResponse(indexKey, net)) {
           const cleanHeaders = new Headers(net.headers);
           return new Response(net.body, {
             status: net.status,
@@ -338,8 +377,8 @@ self.addEventListener("fetch", (event) => {
       if (cached) return cached;
       try {
         const net = await fetch(canonicalShellKey, { cache: "no-cache" });
-        if (isCacheableResponse(net, false)) {
-          bgWork = safeCachePut(cache, canonicalShellKey, net.clone(), false);
+        if (isCacheableResponse(net, false, canonicalShellKey)) {
+          bgWork = safeCachePut(cache, canonicalShellKey, net.clone(), false, canonicalShellKey);
         }
         return net;
       } catch (_e) {
