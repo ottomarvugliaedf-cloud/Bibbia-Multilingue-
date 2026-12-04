@@ -1,5 +1,6 @@
-// Service Worker — Bibbia Multilingue PRO (v23.7.78-r8 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
-const BM_SW_VERSION = "bm-pro-shell-v23-7-78-r8";
+// Service Worker — Bibbia Multilingue PRO (23.7.78 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
+const BM_SW_VERSION = "bm-pro-shell-v23-7-78-lg4";
+const BM_SW_DISPLAY_VERSION = "23.7.78";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
 const BM_API_NET_TIMEOUT_MS = 3200;
@@ -250,7 +251,7 @@ self.addEventListener("message", (event) => {
         const hasCoreShell = criticalChecks.length === BM_CRITICAL_SHELL.length && criticalChecks.every(Boolean);
         const hasJszip = Boolean(criticalChecks[BM_CRITICAL_SHELL.indexOf("./jszip.min.js")]);
         port.postMessage({
-          version: BM_SW_VERSION,
+          version: BM_SW_DISPLAY_VERSION,
           cachedCount: shellReqs.length,
           apiCachedCount: apiReqs.length,
           hasCoreShell,
@@ -258,7 +259,7 @@ self.addEventListener("message", (event) => {
         });
       } catch (_e) {
         port.postMessage({
-          version: BM_SW_VERSION,
+          version: BM_SW_DISPLAY_VERSION,
           cachedCount: 0,
           apiCachedCount: 0,
           hasCoreShell: false,
