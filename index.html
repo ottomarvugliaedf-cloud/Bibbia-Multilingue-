@@ -541,9 +541,8 @@
     /* HEADER CON GRIGLIA A 3 COLONNE E BADGE OVALE CENTRATO */
     header {
       background: linear-gradient(270deg, var(--primary-dark) 0%, var(--primary-main) 50%, var(--primary-dark) 100%);
-      border-bottom: 1.5px solid var(--border-color);
       color: #fff;
-      padding: max(12px, env(safe-area-inset-top, 12px)) max(10px, env(safe-area-inset-right, 10px)) 11px max(10px, env(safe-area-inset-left, 10px));
+      padding: max(12px, env(safe-area-inset-top, 12px)) max(10px, env(safe-area-inset-right, 10px)) 10px max(10px, env(safe-area-inset-left, 10px));
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
@@ -552,6 +551,10 @@
       z-index: 100;
       flex-shrink: 0;
     }
+    body.bm-lg-on header {
+      border-bottom: 1.5px solid var(--border-color);
+      padding-bottom: 11px;
+    }
     .header-left {
       display: flex;
       align-items: center;
@@ -559,6 +562,25 @@
       min-width: 0;
     }
     .book-selector-btn {
+      background: var(--surface-grad);
+      border: 1.5px solid var(--border-subtle);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px rgba(0, 0, 0, 0.38), 0 0 10px rgba(41, 182, 246, 0.28);
+    }
+    body.bm-lg-on .book-selector-btn {
       position: relative;
       isolation: isolate;
       background:
@@ -567,22 +589,13 @@
         var(--bm-lg-sapphire-caustic),
         var(--bm-lg-header-left-refract);
       border: none;
-      color: #ffffff;
       padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
       gap: 5px;
-      max-width: 100%;
-      white-space: nowrap;
+      overflow: visible;
       box-shadow: var(--bm-lg-sapphire-shadow);
       transition: transform 0.14s ease, box-shadow 0.18s ease;
     }
-    .book-selector-btn::before {
+    body.bm-lg-on .book-selector-btn::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -597,8 +610,8 @@
       z-index: 1;
       pointer-events: none;
     }
-    body:not(.oled-mode) .book-selector-btn,
-    body:not(.oled-mode) .header-center-pill {
+    body.bm-lg-on:not(.oled-mode) .book-selector-btn,
+    body.bm-lg-on:not(.oled-mode) .header-center-pill {
       backdrop-filter: blur(1px) saturate(148%) brightness(1.14);
       -webkit-backdrop-filter: blur(1px) saturate(148%) brightness(1.14);
     }
@@ -664,16 +677,10 @@
     }
     /* Campo Adattivo (da Circolare a Ovale) con Scorrimento Loop per Titoli Lunghi */
     .header-center-pill {
-      position: relative;
-      isolation: isolate;
-      background:
-        var(--bm-lg-specular),
-        var(--bm-lg-sheen),
-        var(--bm-lg-ice-caustic),
-        var(--bm-lg-header-center-refract);
+      background: radial-gradient(circle at 50% 50%, #4fc3f7 0%, #1e88e5 42%, #0a367e 82%, #020b1c 100%);
       color: #ffffff;
-      border: none;
-      padding: 5px 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      padding: 5px 11px;
       min-width: 34px;
       min-height: 30px;
       max-width: min(156px, 37vw);
@@ -683,7 +690,7 @@
       letter-spacing: 0.3px;
       white-space: nowrap;
       overflow: hidden;
-      box-shadow: var(--bm-lg-ice-shadow);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 12px rgba(41, 182, 246, 0.45);
       cursor: pointer;
       display: none;
       align-items: center;
@@ -691,9 +698,21 @@
       text-align: center;
       user-select: none;
       -webkit-user-select: none;
+    }
+    body.bm-lg-on .header-center-pill {
+      position: relative;
+      isolation: isolate;
+      background:
+        var(--bm-lg-specular),
+        var(--bm-lg-sheen),
+        var(--bm-lg-ice-caustic),
+        var(--bm-lg-header-center-refract);
+      border: none;
+      padding: 5px 12px;
+      box-shadow: var(--bm-lg-ice-shadow);
       transition: transform 0.14s ease, box-shadow 0.18s ease;
     }
-    .header-center-pill::before {
+    body.bm-lg-on .header-center-pill::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -728,6 +747,9 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      gap: 2px;
+    }
+    body.bm-lg-on .header-controls {
       gap: 4px;
     }
     .icon-btn {
@@ -740,7 +762,7 @@
       font-size: 14.5px;
       font-weight: 700;
     }
-    .header-controls .header-font-btn {
+    body.bm-lg-on .header-controls .header-font-btn {
       font-size: 15.5px;
       font-weight: 900;
       letter-spacing: -0.3px;
@@ -752,7 +774,7 @@
         -1.9px 3.4px 4.8px rgba(0, 4, 16, 0.86),
         -0.85px 1.6px 1.9px rgba(0, 3, 12, 0.74);
     }
-    .header-controls .header-settings-btn {
+    body.bm-lg-on .header-controls .header-settings-btn {
       font-size: 17px;
       padding: 5px 6px;
       line-height: 1;
@@ -763,14 +785,14 @@
         drop-shadow(-2.4px 4.5px 4.4px rgba(0, 4, 16, 0.86))
         drop-shadow(-1px 2.1px 1.8px rgba(0, 3, 12, 0.74));
     }
-    body.oled-mode .header-controls .header-font-btn {
+    body.bm-lg-on.oled-mode .header-controls .header-font-btn {
       color: #f2f8ff;
       text-shadow:
         0 -0.5px 0.5px rgba(255, 255, 255, 0.42),
         0 0.8px 0 rgba(0, 0, 0, 0.96),
         -1.6px 2.8px 4.2px rgba(0, 0, 0, 0.94);
     }
-    body.oled-mode .header-controls .header-settings-btn {
+    body.bm-lg-on.oled-mode .header-controls .header-settings-btn {
       filter:
         drop-shadow(-2px 3.6px 4px rgba(0, 0, 0, 0.94))
         drop-shadow(0 0 6px rgba(56, 189, 248, 0.24));
@@ -816,17 +838,59 @@
     .quick-menu-bar {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border-color);
-      padding: 6px max(10px, env(safe-area-inset-right, 10px)) 11px max(10px, env(safe-area-inset-left, 10px));
+      padding: 6px max(10px, env(safe-area-inset-right, 10px)) 6px max(10px, env(safe-area-inset-left, 10px));
       display: flex;
-      gap: 7px;
+      gap: 6px;
       overflow-x: auto;
       flex-shrink: 0;
       scrollbar-width: none;
     }
+    body.bm-lg-on .quick-menu-bar {
+      padding-bottom: 11px;
+      gap: 7px;
+    }
     .quick-menu-bar::-webkit-scrollbar { display: none; }
 
-    /* Architettura Liquid Glass 3D (B2 Cristallo Bombato) per tutte le pillole della Barra Rapida */
+    /* Pillole Barra Rapida — Stile Classico Nativo (default) */
     .quick-pill {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+    body:not(.bm-lg-on) :is(#booksTabBtn, #readTabBtn) {
+      background-color: var(--cat-2);
+      color: #ffffff;
+      border-color: var(--cat-2);
+    }
+    body:not(.bm-lg-on) :is(#booksTabBtn.highlight, #readTabBtn.highlight, #booksTabBtn:active, #readTabBtn:active) {
+      animation: none;
+      background: #ccff00;
+      color: #0a1b33;
+      border-color: #99cc00;
+      box-shadow: 0 0 12px rgba(204, 255, 0, 0.9);
+      font-weight: 800;
+    }
+    body:not(.bm-lg-on) .quick-pill:not(#booksTabBtn):not(#readTabBtn).highlight {
+      animation: bmRadialToCyanGlow 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background: #00e5ff;
+      color: #041a42;
+      border-color: #00b8d4;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.9);
+      font-weight: 800;
+    }
+
+    /* Architettura Liquid Glass 3D (B2 Cristallo Bombato) per Barra Rapida — attiva SOLO con body.bm-lg-on */
+    body.bm-lg-on .quick-pill {
       position: relative;
       isolation: isolate;
       background:
@@ -838,12 +902,7 @@
       border: none;
       padding: 5.5px 11.5px;
       border-radius: 999px;
-      font-size: 12px;
       font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
       gap: 5px;
       box-shadow: var(--bm-qp-shadow);
       transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -854,7 +913,7 @@
       --bm-qp-refract: var(--bm-lg-ice-refract);
       --bm-qp-shadow: var(--bm-lg-ice-shadow);
     }
-    .quick-pill::before {
+    body.bm-lg-on .quick-pill::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -869,16 +928,13 @@
       z-index: 1;
       pointer-events: none;
     }
-
-    /* Gruppo 1 (Libri Biblici & Lettura): identici a Cerca & Parallelo (Riposo Zaffiro → Attivo/Premuto Lime Liquid Glass) */
-    #booksTabBtn, #readTabBtn {
+    body.bm-lg-on :is(#booksTabBtn, #readTabBtn) {
       --bm-qp-ring: var(--bm-lg-sapphire-ring);
       --bm-qp-caustic: var(--bm-lg-sapphire-caustic);
       --bm-qp-refract: var(--bm-lg-sapphire-refract);
       --bm-qp-shadow: var(--bm-lg-sapphire-shadow);
     }
-    #booksTabBtn.highlight, #readTabBtn.highlight,
-    #booksTabBtn:active, #readTabBtn:active {
+    body.bm-lg-on :is(#booksTabBtn.highlight, #readTabBtn.highlight, #booksTabBtn:active, #readTabBtn:active) {
       animation: none;
       --bm-qp-specular: var(--bm-lg-lime-specular);
       --bm-qp-sheen: var(--bm-lg-lime-sheen);
@@ -886,14 +942,17 @@
       --bm-qp-caustic: var(--bm-lg-lime-caustic);
       --bm-qp-refract: var(--bm-lg-lime-refract);
       --bm-qp-shadow: var(--bm-lg-lime-shadow);
+      background:
+        var(--bm-qp-specular),
+        var(--bm-qp-sheen),
+        var(--bm-qp-caustic),
+        var(--bm-qp-refract);
+      box-shadow: var(--bm-qp-shadow);
       color: #ffffff;
       text-shadow: 0 1px 2.6px rgba(4, 22, 4, 0.85);
       font-weight: 800;
     }
-
-    /* Gruppo 2 (Perspicacia → Scrittura del Giorno & Diff): identici a Dove? (Riposo Ghiaccio → Attivo/Premuto Corallo-Ambra Liquid Glass) */
-    .quick-pill:not(#booksTabBtn):not(#readTabBtn).highlight,
-    .quick-pill:not(#booksTabBtn):not(#readTabBtn):active {
+    body.bm-lg-on .quick-pill:not(#booksTabBtn):not(#readTabBtn):is(.highlight, :active) {
       animation: none;
       --bm-qp-specular: var(--bm-lg-dove-specular);
       --bm-qp-sheen: var(--bm-lg-dove-sheen);
@@ -901,18 +960,27 @@
       --bm-qp-caustic: var(--bm-lg-dove-caustic);
       --bm-qp-refract: var(--bm-lg-dove-refract);
       --bm-qp-shadow: var(--bm-lg-dove-shadow);
+      background:
+        var(--bm-qp-specular),
+        var(--bm-qp-sheen),
+        var(--bm-qp-caustic),
+        var(--bm-qp-refract);
+      box-shadow: var(--bm-qp-shadow);
       color: #ffffff;
       text-shadow: 0 1px 2.6px rgba(34, 6, 2, 0.85);
       font-weight: 800;
     }
 
-    /* Ombreggiatura morbida sotto-sinistra SOLO sulle icone (mai sul testo) nelle pillole e nella barra inferiore */
+    /* Icone pillole e barra inferiore: pulite in Classico, ombreggiatura morbida 3D SOLO in Liquid Glass */
     .bm-pill-ico,
     .bm-nav-glyph {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       line-height: 1;
+    }
+    body.bm-lg-on .bm-pill-ico,
+    body.bm-lg-on .bm-nav-glyph {
       filter: drop-shadow(-1.3px 2.2px 1.8px rgba(0, 4, 16, 0.68));
     }
 
@@ -925,13 +993,76 @@
       font-weight: 800;
     }
 
-    /* Cerca, Parallelo e Dove?: lente B2 Cristallo Bombato 3D Scolpito unificata (Riposo + Illuminati + Attivi)
-       Anello 2.5px cangiante cavo su ::before con stacco scuro netto, cupola di cristallo a 4 strati e ombra portata sotto-sinistra */
+    /* Cerca, Parallelo e Dove? — Stile Classico Nativo (default: pulito, piatto, zero ombre/vetro, differenziato blu intenso→lime vs azzurro→arancione) */
     #tabSearch .bm-coin-front,
     #parallelBtn .bm-coin-front,
     #whereBtn .bm-coin-front {
       font-size: 15px;
       color: #ffffff;
+      box-shadow: none;
+    }
+    #tabSearch .bm-coin-front,
+    #parallelBtn .bm-coin-front {
+      background: var(--cat-2);
+      border: 1.5px solid rgba(79, 195, 247, 0.55);
+    }
+    #whereBtn .bm-coin-front {
+      background: var(--cat-3);
+      border: 1.5px solid rgba(132, 255, 255, 0.65);
+    }
+    body.oled-mode:not(.bm-lg-on) #tabSearch .bm-coin-front,
+    body.oled-mode:not(.bm-lg-on) #parallelBtn .bm-coin-front {
+      background: #0d3a7a;
+      border-color: rgba(56, 189, 248, 0.52);
+    }
+    body.oled-mode:not(.bm-lg-on) #whereBtn .bm-coin-front {
+      background: #0c4f78;
+      border-color: rgba(125, 211, 252, 0.62);
+    }
+    :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #a6dcff;
+    }
+    #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+      color: #def8ff;
+    }
+    :is(#tabSearch, #parallelBtn).active .bm-coin-front {
+      background: #ccff00;
+      color: #0a1b33;
+      border: 1.5px solid #99cc00;
+      box-shadow: 0 0 12px rgba(204, 255, 0, 0.85);
+      animation: none;
+    }
+    #whereBtn.active .bm-coin-front {
+      background: #ff6d00;
+      color: #ffffff;
+      border: 1.5px solid #ffab40;
+      box-shadow: 0 0 12px rgba(255, 109, 0, 0.88);
+      animation: none;
+    }
+    #tabSearch.active:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
+    #parallelBtn.active:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
+    #whereBtn.active:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
+      transform: scale(1.06);
+    }
+    #tabSearch.active:not(.bm-dual-back-active),
+    #parallelBtn.active:not(.bm-dual-back-active),
+    #whereBtn.active:not(.bm-dual-back-active),
+    #tabSearch.active.bm-dual-flip-to-back,
+    #parallelBtn.active.bm-dual-flip-to-back,
+    #whereBtn.active.bm-dual-flip-to-back {
+      color: var(--bm-dual-label);
+      text-shadow: var(--bm-dual-label-shadow);
+      font-weight: 800;
+    }
+
+    /* Cerca, Parallelo e Dove? — Lente B2 Cristallo Bombato 3D Scolpito (attiva SOLO con body.bm-lg-on) */
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn) .bm-coin-front {
+      color: #ffffff;
+      border: none;
       background:
         var(--bm-coin-specular),
         var(--bm-coin-sheen),
@@ -939,9 +1070,7 @@
         var(--bm-coin-refract);
       box-shadow: var(--bm-coin-shadow);
     }
-    #tabSearch .bm-coin-front::before,
-    #parallelBtn .bm-coin-front::before,
-    #whereBtn .bm-coin-front::before {
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn) .bm-coin-front::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -956,9 +1085,7 @@
       z-index: 1;
       pointer-events: none;
     }
-    #tabSearch,
-    #parallelBtn,
-    #whereBtn {
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn) {
       --bm-rest-specular: radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.82) 0%, rgba(232, 248, 255, 0.30) 48%, rgba(255, 255, 255, 0) 100%);
       --bm-rest-sheen: linear-gradient(135deg, rgba(235, 248, 255, 0.17) 0%, rgba(235, 248, 255, 0.04) 38%, rgba(235, 248, 255, 0) 56%, rgba(164, 226, 255, 0.09) 84%, rgba(255, 255, 255, 0) 100%);
       --bm-coin-specular: var(--bm-rest-specular);
@@ -968,8 +1095,7 @@
       --bm-coin-refract: var(--bm-rest-refract);
       --bm-coin-shadow: var(--bm-rest-shadow);
     }
-    #tabSearch,
-    #parallelBtn {
+    body.bm-lg-on :is(#tabSearch, #parallelBtn) {
       --bm-rest-ring: conic-gradient(
         from 0deg,
         rgba(150, 212, 255, 0.98) 0deg,
@@ -991,13 +1117,13 @@
         inset 0 2.8px 1.8px rgba(255, 255, 255, 0.44),
         inset 0 -1.4px 2.2px rgba(1, 10, 36, 0.56);
     }
-    #tabSearch {
+    body.bm-lg-on #tabSearch {
       --bm-rest-refract: linear-gradient(98deg, rgba(2, 12, 38, 0.44) 0%, rgba(8, 36, 94, 0.18) 44%, rgba(32, 112, 218, 0.22) 66%, rgba(74, 172, 255, 0.42) 100%);
     }
-    #parallelBtn {
+    body.bm-lg-on #parallelBtn {
       --bm-rest-refract: linear-gradient(98deg, rgba(4, 22, 62, 0.42) 0%, rgba(16, 66, 152, 0.14) 45%, rgba(58, 162, 248, 0.32) 66%, rgba(124, 214, 255, 0.52) 100%);
     }
-    #whereBtn {
+    body.bm-lg-on #whereBtn {
       --bm-rest-ring: conic-gradient(
         from 0deg,
         rgba(234, 251, 255, 1) 0deg,
@@ -1020,21 +1146,21 @@
         inset 0 2.8px 1.8px rgba(255, 255, 255, 0.48),
         inset 0 -1.4px 2.2px rgba(2, 14, 44, 0.50);
     }
-    :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       color: #a6dcff;
       text-shadow: 0 1px 3px rgba(0, 6, 22, 0.78);
     }
-    #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       color: #def8ff;
       text-shadow: 0 1px 3px rgba(0, 8, 28, 0.78);
     }
-    :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       --bm-coin-specular: var(--bm-rest-specular);
       --bm-coin-sheen: var(--bm-rest-sheen);
       --bm-coin-ring: var(--bm-rest-ring);
@@ -1042,46 +1168,41 @@
       --bm-coin-refract: var(--bm-rest-refract);
       --bm-coin-shadow: var(--bm-rest-shadow);
     }
-    /* Rifrazione ottica leggera su Faccia A in Zaffiro/Dark (esclusi OLED, Faccia B e flip 3D per preservare preserve-3d) */
-    body:not(.oled-mode) :is(#tabSearch, #parallelBtn, #whereBtn):not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
+    /* Rifrazione ottica leggera su Faccia A in Zaffiro/Dark con Liquid Glass ON (esclusi OLED, Faccia B e flip 3D) */
+    body.bm-lg-on:not(.oled-mode) :is(#tabSearch, #parallelBtn, #whereBtn):not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
       backdrop-filter: blur(1px) saturate(152%) brightness(1.14);
       -webkit-backdrop-filter: blur(1px) saturate(152%) brightness(1.14);
     }
-    body.dark-mode #tabSearch,
-    body.dark-mode #parallelBtn,
-    body.dark-mode #whereBtn {
+    body.bm-lg-on.dark-mode :is(#tabSearch, #parallelBtn, #whereBtn) {
       --bm-rest-specular: radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.72) 0%, rgba(220, 242, 255, 0.24) 48%, rgba(255, 255, 255, 0) 100%);
       --bm-rest-sheen: linear-gradient(135deg, rgba(230, 244, 255, 0.14) 0%, rgba(230, 244, 255, 0.03) 38%, rgba(230, 244, 255, 0) 56%, rgba(148, 218, 255, 0.08) 84%, rgba(255, 255, 255, 0) 100%);
     }
-    body.dark-mode #tabSearch {
+    body.bm-lg-on.dark-mode #tabSearch {
       --bm-rest-refract: linear-gradient(98deg, rgba(2, 8, 22, 0.42) 0%, rgba(7, 22, 52, 0.16) 44%, rgba(22, 68, 138, 0.20) 66%, rgba(56, 132, 220, 0.34) 100%);
     }
-    body.dark-mode #parallelBtn {
+    body.bm-lg-on.dark-mode #parallelBtn {
       --bm-rest-refract: linear-gradient(98deg, rgba(3, 14, 38, 0.40) 0%, rgba(12, 38, 86, 0.14) 45%, rgba(42, 114, 198, 0.26) 66%, rgba(92, 174, 242, 0.42) 100%);
     }
-    body.dark-mode #whereBtn {
+    body.bm-lg-on.dark-mode #whereBtn {
       --bm-rest-refract: linear-gradient(98deg, rgba(6, 26, 68, 0.40) 0%, rgba(16, 58, 126, 0.16) 44%, rgba(72, 168, 232, 0.34) 56%, rgba(154, 222, 255, 0.56) 100%);
     }
-    body.dark-mode :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.dark-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.dark-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on.dark-mode :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on.dark-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on.dark-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       color: #98d4ff;
       text-shadow: 0 1px 3px rgba(0, 4, 14, 0.82);
     }
-    body.dark-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.dark-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.dark-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on.dark-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on.dark-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on.dark-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       color: #cef2ff;
       text-shadow: 0 1px 3px rgba(0, 6, 18, 0.82);
     }
-    body.oled-mode #tabSearch,
-    body.oled-mode #parallelBtn,
-    body.oled-mode #whereBtn {
+    body.bm-lg-on.oled-mode :is(#tabSearch, #parallelBtn, #whereBtn) {
       --bm-rest-specular: radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.66) 0%, rgba(212, 238, 255, 0.20) 48%, rgba(255, 255, 255, 0) 100%);
       --bm-rest-sheen: linear-gradient(135deg, rgba(226, 242, 255, 0.11) 0%, rgba(226, 242, 255, 0.02) 38%, rgba(226, 242, 255, 0) 56%, rgba(136, 216, 255, 0.06) 84%, rgba(255, 255, 255, 0) 100%);
     }
-    body.oled-mode #tabSearch,
-    body.oled-mode #parallelBtn {
+    body.bm-lg-on.oled-mode :is(#tabSearch, #parallelBtn) {
       --bm-rest-refract: linear-gradient(98deg, rgba(0, 0, 0, 0.55) 0%, rgba(4, 14, 34, 0.22) 50%, rgba(24, 78, 162, 0.24) 100%);
       --bm-rest-shadow:
         -2px 3.6px 8px rgba(0, 0, 0, 0.92),
@@ -1089,7 +1210,7 @@
         0 0 0 1.15px rgba(0, 0, 0, 0.96),
         inset 0 2.4px 1.6px rgba(255, 255, 255, 0.36);
     }
-    body.oled-mode #whereBtn {
+    body.bm-lg-on.oled-mode #whereBtn {
       --bm-rest-refract: linear-gradient(98deg, rgba(0, 0, 0, 0.52) 0%, rgba(6, 24, 54, 0.22) 50%, rgba(48, 146, 216, 0.28) 100%);
       --bm-rest-shadow:
         -2px 3.6px 8px rgba(0, 0, 0, 0.92),
@@ -1097,24 +1218,19 @@
         0 0 0 1.15px rgba(0, 0, 0, 0.96),
         inset 0 2.4px 1.6px rgba(255, 255, 255, 0.42);
     }
-    body.oled-mode :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.oled-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.oled-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on.oled-mode :is(#tabSearch, #parallelBtn):not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on.oled-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on.oled-mode :is(#tabSearch, #parallelBtn).bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       color: #92ceff;
       text-shadow: 0 0 4px rgba(48, 148, 255, 0.28);
     }
-    body.oled-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
-    body.oled-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
-    body.oled-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
+    body.bm-lg-on.oled-mode #whereBtn:not(.active):not(:active):not(.bm-dual-ready):not(.bm-dual-back-active),
+    body.bm-lg-on.oled-mode #whereBtn.bm-dual-flip-to-back:not(.active):not(.bm-dual-ready),
+    body.bm-lg-on.oled-mode #whereBtn.bm-dual-flip-to-front:not(.active):not(.bm-dual-ready) {
       color: #c8f0ff;
       text-shadow: 0 0 4px rgba(96, 218, 255, 0.30);
     }
-
-    /* TASTI SPECIALI ATTIVI (Cerca, Parallelo, Dove?):
-       Lente B2 Liquid Glass 3D illuminata con anello 2.5px cangiante staccato e ombra portata sotto-sinistra */
-    #tabSearch.active,
-    #parallelBtn.active,
-    #whereBtn.active {
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).active {
       --bm-coin-specular: var(--bm-dual-specular);
       --bm-coin-sheen: var(--bm-dual-sheen);
       --bm-coin-ring: var(--bm-dual-ring-active);
@@ -1122,25 +1238,15 @@
       --bm-coin-refract: var(--bm-dual-refract-active);
       --bm-coin-shadow: var(--bm-dual-shadow-active);
     }
-    #tabSearch.active .bm-coin-front,
-    #parallelBtn.active .bm-coin-front,
-    #whereBtn.active .bm-coin-front {
-      animation: none;
-    }
-    #tabSearch.active:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
-    #parallelBtn.active:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
-    #whereBtn.active:not(.bm-dual-back-active):not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front {
-      transform: scale(1.06);
-    }
-    #tabSearch.active:not(.bm-dual-back-active),
-    #parallelBtn.active:not(.bm-dual-back-active),
-    #whereBtn.active:not(.bm-dual-back-active),
-    #tabSearch.active.bm-dual-flip-to-back,
-    #parallelBtn.active.bm-dual-flip-to-back,
-    #whereBtn.active.bm-dual-flip-to-back {
-      color: var(--bm-dual-label);
-      text-shadow: var(--bm-dual-label-shadow);
-      font-weight: 800;
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).active .bm-coin-front {
+      color: #ffffff;
+      border: none;
+      background:
+        var(--bm-coin-specular),
+        var(--bm-coin-sheen),
+        var(--bm-coin-caustic),
+        var(--bm-coin-refract);
+      box-shadow: var(--bm-coin-shadow);
     }
 
     /* TASTI STANDARD DELLA BARRA INFERIORE (Ascolta, Mia lettura, Preferiti, Appunti Studio):
@@ -2606,7 +2712,7 @@ body.oled-mode .pub-ref-badge {
     main.bm-paper-reading .jw-btn-lang {
       color: #6b4c24;
     }
-    body.oled-mode:not(.bm-paper-on) .jw-btn.bm-jw-current {
+    body.oled-mode:not(.bm-paper-on):not(.bm-lg-on) .jw-btn.bm-jw-current {
       border-color: #38bdf8;
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
     }
@@ -3073,6 +3179,7 @@ body.oled-mode .pub-ref-badge {
     body.bm-paper-on #mapsViewer .bp-msg { color: #5c5446; }
     body.bm-paper-on #mapsViewer .bp-sheet { background: #f5efe2; color: #1e1b16; border-top: 2px solid #8c5818; }
     body.bm-paper-on #mapsViewer .bp-sheet-title { color: #6b4c24; }
+    body.bm-paper-on #mapsViewer .bp-sheet .bp-vbtn { background: #e8dec8; color: #3b2a14; border-color: #b59469; box-shadow: none; }
     body.bm-paper-on #mapsViewer .bp-search { background: #fbf6ea; color: #1e1b16; border: 1px solid #bda982; }
     body.bm-paper-on #mapsViewer .bp-card { background: #ebe3d1; border: 1px solid #cfc3a8; box-shadow: none; }
     body.bm-paper-on #mapsViewer .bp-title { color: #3b2a14; }
@@ -3112,7 +3219,8 @@ body.oled-mode .pub-ref-badge {
     background: #38bdf8;
     border-color: #84ffff;
   }
-  body.oled-mode .bm-drawer-quick-btn,
+  body.oled-mode:not(.bm-lg-on) .bm-drawer-quick-btn:not(.bm-lit),
+  body.oled-mode:not(.bm-lg-on) .book-selector-btn,
   body.oled-mode .rp-banner,
   body.oled-mode:not(.bm-paper-on) .bp-ref {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.9);
@@ -3195,6 +3303,7 @@ body.oled-mode .pub-ref-badge {
     transform-origin: bottom left;
   }
 
+  /* Lampadina Profezie Messianiche — Sfera Classica Nativa (default) */
   .bm-bulb-orb {
     pointer-events: auto;
     padding: 0;
@@ -3205,6 +3314,28 @@ body.oled-mode .pub-ref-badge {
     width: 56px;
     height: 56px;
     border-radius: 50%;
+    border: 2px solid #00e5ff;
+    background: radial-gradient(circle at 35% 30%, #fff9c4 0%, #ffd54f 28%, #1565c0 70%, #041a42 100%);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 213, 79, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    position: relative;
+    flex-shrink: 0;
+    animation: bmBulbFloat 3.2s ease-in-out infinite;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  }
+  body.oled-mode:not(.bm-lg-on) .bm-bulb-orb {
+    border-color: #38bdf8;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.92), 0 0 12px rgba(255, 213, 79, 0.36);
+  }
+  body.bm-paper-on:not(.bm-lg-on) .bm-bulb-orb {
+    border-color: #8c5818;
+    box-shadow: 0 4px 12px rgba(40, 26, 8, 0.26), 0 0 10px rgba(212, 155, 26, 0.35);
+  }
+  /* Lampadina Profezie Messianiche — Cristallo Liquid Glass 3D (SOLO con body.bm-lg-on) */
+  body.bm-lg-on .bm-bulb-orb {
     border: none;
     isolation: isolate;
     background:
@@ -3220,16 +3351,8 @@ body.oled-mode .pub-ref-badge {
       inset 0 0 1.4px 3.2px rgba(2, 12, 34, 0.44),
       inset 0 3px 2.4px rgba(255, 255, 255, 0.64),
       inset 0 -2px 4px rgba(2, 12, 38, 0.58);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: grab;
-    position: relative;
-    flex-shrink: 0;
-    animation: bmBulbFloat 3.2s ease-in-out infinite;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
   }
-  .bm-bulb-orb::before {
+  body.bm-lg-on .bm-bulb-orb::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -3254,7 +3377,7 @@ body.oled-mode .pub-ref-badge {
     z-index: 2;
     pointer-events: none;
   }
-  body:not(.oled-mode) .bm-bulb-orb {
+  body.bm-lg-on:not(.oled-mode) .bm-bulb-orb {
     backdrop-filter: blur(2px) saturate(155%) brightness(1.10);
     -webkit-backdrop-filter: blur(2px) saturate(155%) brightness(1.10);
   }
@@ -3263,8 +3386,12 @@ body.oled-mode .pub-ref-badge {
     z-index: 1;
     width: 34px;
     height: 34px;
-    filter: drop-shadow(-1px 2px 3px rgba(2, 10, 28, 0.58)) drop-shadow(0 0 6px rgba(255, 235, 59, 0.95));
+    filter: drop-shadow(0 0 6px rgba(255, 235, 59, 0.95));
     animation: bmBulbFilamentGlow 1.9s ease-in-out infinite alternate;
+  }
+  body.bm-lg-on .bm-bulb-orb svg {
+    filter: drop-shadow(-1px 2px 3px rgba(2, 10, 28, 0.58)) drop-shadow(0 0 6px rgba(255, 235, 59, 0.95));
+    animation-name: bmBulbFilamentGlowLg;
   }
   .bm-bulb-spark {
     position: absolute;
@@ -3286,16 +3413,19 @@ body.oled-mode .pub-ref-badge {
     padding: 2px 6px;
     border-radius: 999px;
     border: 1.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 4, 16, 0.45);
+  }
+  body.bm-lg-on .bm-bulb-badge {
     box-shadow: -1.5px 3px 6px rgba(0, 4, 16, 0.65);
   }
-  body.oled-mode .bm-bulb-orb {
+  body.bm-lg-on.oled-mode .bm-bulb-orb {
     box-shadow:
       -3.5px 8px 16px rgba(0, 0, 0, 0.95),
       0 0 16px rgba(255, 213, 79, 0.42),
       0 0 0 1.2px rgba(0, 0, 0, 0.96),
       inset 0 2.6px 2px rgba(255, 255, 255, 0.52);
   }
-  body.bm-paper-on .bm-bulb-orb {
+  body.bm-lg-on.bm-paper-on .bm-bulb-orb {
     box-shadow:
       -4px 9px 16px rgba(36, 22, 6, 0.44),
       -2px 4px 6px rgba(36, 22, 6, 0.30),
@@ -3310,6 +3440,10 @@ body.oled-mode .pub-ref-badge {
     75% { transform: translate3d(0, 3px, 0) rotate(3deg); }
   }
   @keyframes bmBulbFilamentGlow {
+    0% { filter: drop-shadow(0 0 4px rgba(255, 213, 79, 0.72)); transform: scale(0.97); }
+    100% { filter: drop-shadow(0 0 12px rgba(255, 255, 141, 1)); transform: scale(1.05); }
+  }
+  @keyframes bmBulbFilamentGlowLg {
     0% { filter: drop-shadow(-1px 2px 3px rgba(2, 10, 28, 0.55)) drop-shadow(0 0 4px rgba(255, 213, 79, 0.72)); transform: scale(0.97); }
     100% { filter: drop-shadow(-1px 2px 3px rgba(2, 10, 28, 0.55)) drop-shadow(0 0 12px rgba(255, 255, 141, 1)); transform: scale(1.05); }
   }
@@ -3326,18 +3460,24 @@ body.oled-mode .pub-ref-badge {
     border: 1.5px solid var(--border-color);
     border-radius: 16px 16px 4px 16px;
     padding: 11px 13px;
-    box-shadow:
-      -7px 14px 28px rgba(0, 4, 16, 0.84),
-      -3px 6px 12px rgba(0, 3, 12, 0.72),
-      0 0 20px rgba(0, 229, 255, 0.30),
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56), 0 0 16px rgba(0, 229, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     transform-origin: bottom right;
     animation: bmBubblePopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     position: relative;
   }
+  body.bm-lg-on .bm-prophecy-bubble {
+    box-shadow:
+      -7px 14px 28px rgba(0, 4, 16, 0.84),
+      -3px 6px 12px rgba(0, 3, 12, 0.72),
+      0 0 20px rgba(0, 229, 255, 0.30),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
+  }
   body.oled-mode .bm-prophecy-bubble {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.94), 0 0 12px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  body.bm-lg-on.oled-mode .bm-prophecy-bubble {
     box-shadow:
       -6px 12px 24px rgba(0, 0, 0, 0.96),
       0 0 14px rgba(56, 189, 248, 0.28),
@@ -3454,11 +3594,14 @@ body.oled-mode .pub-ref-badge {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    box-shadow: -2px 4px 10px rgba(0, 4, 16, 0.56), 0 0 14px rgba(105, 240, 174, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 12px rgba(105, 240, 174, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     transition: transform 0.14s ease, box-shadow 0.18s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  body.bm-lg-on .bm-pb-ref-btn {
+    box-shadow: -2px 4px 10px rgba(0, 4, 16, 0.56), 0 0 14px rgba(105, 240, 174, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   }
 
   .bm-pb-greek-btn {
@@ -3476,7 +3619,7 @@ body.oled-mode .pub-ref-badge {
     align-items: center;
     justify-content: center;
     gap: 5px;
-    box-shadow: -2px 4px 10px rgba(0, 4, 16, 0.56), 0 0 14px rgba(255, 213, 79, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 213, 79, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
     transition: transform 0.14s ease, box-shadow 0.18s ease;
     white-space: nowrap;
     overflow: hidden;
@@ -3491,10 +3634,16 @@ body.oled-mode .pub-ref-badge {
     justify-content: space-between;
     align-items: center;
   }
+  body.bm-lg-on .bm-pb-greek-btn {
+    box-shadow: -2px 4px 10px rgba(0, 4, 16, 0.56), 0 0 14px rgba(255, 213, 79, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
   body.bm-paper-on .bm-prophecy-bubble {
     background: linear-gradient(180deg, #f6f0e2 0%, #ebe1cb 100%);
     color: #241b11;
     border-color: #8c5818;
+    box-shadow: 0 8px 22px rgba(38, 24, 6, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+  body.bm-lg-on.bm-paper-on .bm-prophecy-bubble {
     box-shadow:
       -7px 14px 26px rgba(38, 24, 6, 0.36),
       -3px 6px 11px rgba(38, 24, 6, 0.24),
@@ -3703,7 +3852,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #38bdf8;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.95), 0 0 12px rgba(56, 189, 248, 0.35);
   }
-  body.oled-mode:not(.bm-paper-on) .bm-mp-btn:not(.primary):not(.sleep-on) {
+  body.oled-mode:not(.bm-paper-on):not(.bm-lg-on) .bm-mp-btn:not(.primary):not(.sleep-on) {
     background: #0d0d0d;
     border-color: #2b2b2b;
   }
@@ -3752,7 +3901,7 @@ body.oled-mode .pub-ref-badge {
     -webkit-backdrop-filter: blur(6px);
     cursor: pointer;
   }
-  body.oled-mode .bm-zen-exit-btn {
+  body.oled-mode:not(.bm-lg-on):not(.bm-paper-on) .bm-zen-exit-btn {
     background: rgba(0, 0, 0, 0.92);
     color: #38bdf8;
     border-color: #38bdf8;
@@ -4914,7 +5063,7 @@ body.oled-mode .pub-ref-badge {
   body.dark-mode .bm-unit-peek-hero {
     background: var(--surface-grad);
   }
-  body.dark-mode .bm-unit-tab-btn:not(.active),
+  body.dark-mode:not(.bm-lg-on) .bm-unit-tab-btn:not(.active),
   body.dark-mode .bm-unit-row {
     background: var(--surface-elevated);
     border-color: var(--border-color);
@@ -4924,7 +5073,7 @@ body.oled-mode .pub-ref-badge {
     border-color: #ffd54f;
   }
   body.oled-mode .bm-unit-peek-hero,
-  body.oled-mode .bm-unit-tab-btn:not(.active),
+  body.oled-mode:not(.bm-lg-on) .bm-unit-tab-btn:not(.active),
   body.oled-mode .bm-unit-row {
     background: #0a0a0a;
     border-color: rgba(56, 189, 248, 0.42);
@@ -5524,17 +5673,32 @@ body.oled-mode .pub-ref-badge {
   .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-coin-back {
     transition: background 0.22s ease, box-shadow 0.22s ease, color 0.18s ease, transform 0.18s ease;
   }
+  /* Faccia B — Stile Classico Nativo differenziato (Cerca/Parallelo oro caldo vs Dove? arancio-rame) */
   .bm-coin-back {
     display: none;
     isolation: isolate;
     transform: rotateY(180deg) translateZ(1.75px);
+    background: linear-gradient(145deg, #ffd54f, #d49b1a);
+    border: 1.5px solid #fff3c4;
+    color: #041a42;
+    font-size: 15px;
+    box-shadow: 0 0 10px rgba(255, 213, 79, 0.72);
+  }
+  body:not(.bm-lg-on) #whereBtn .bm-coin-back {
+    background: linear-gradient(145deg, #ffab40, #e65100);
+    border: 1.5px solid #ffe0b2;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 145, 0, 0.76);
+  }
+  /* Faccia B — Medaglione Liquid Glass 3D (SOLO con body.bm-lg-on) */
+  body.bm-lg-on .bm-coin-back {
+    border: none;
     background:
       radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 253, 238, 0.84) 0%, rgba(255, 236, 166, 0.30) 48%, rgba(255, 255, 255, 0) 100%),
       linear-gradient(135deg, rgba(255, 248, 220, 0.20) 0%, rgba(255, 240, 190, 0.05) 38%, rgba(255, 255, 255, 0) 56%, rgba(255, 214, 104, 0.14) 84%, rgba(255, 255, 255, 0) 100%),
       radial-gradient(ellipse 64% 26% at 50% 88%, rgba(255, 224, 118, 0.56) 0%, rgba(212, 155, 26, 0.22) 58%, rgba(255, 255, 255, 0) 100%),
       radial-gradient(circle at 38% 34%, rgba(44, 104, 198, 0.92) 0%, rgba(16, 56, 128, 0.96) 52%, rgba(5, 20, 54, 0.99) 100%);
     color: #fff6cc;
-    font-size: 15px;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
     box-shadow:
       -2.4px 4.5px 9px rgba(0, 4, 16, 0.86),
@@ -5546,7 +5710,7 @@ body.oled-mode .pub-ref-badge {
       inset 0 2.8px 1.8px rgba(255, 250, 224, 0.56),
       inset 0 -1.4px 2.2px rgba(18, 12, 2, 0.56);
   }
-  .bm-coin-back::before {
+  body.bm-lg-on .bm-coin-back::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -5571,14 +5735,14 @@ body.oled-mode .pub-ref-badge {
     z-index: 1;
     pointer-events: none;
   }
-  body.dark-mode .bm-coin-back {
+  body.bm-lg-on.dark-mode .bm-coin-back {
     background:
       radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 250, 230, 0.74) 0%, rgba(255, 228, 148, 0.24) 48%, rgba(255, 255, 255, 0) 100%),
       linear-gradient(135deg, rgba(255, 244, 210, 0.16) 0%, rgba(255, 236, 180, 0.04) 38%, rgba(255, 255, 255, 0) 56%, rgba(255, 206, 92, 0.12) 84%, rgba(255, 255, 255, 0) 100%),
       radial-gradient(ellipse 64% 26% at 50% 88%, rgba(255, 216, 104, 0.48) 0%, rgba(212, 155, 26, 0.18) 58%, rgba(255, 255, 255, 0) 100%),
       radial-gradient(circle at 38% 34%, rgba(28, 66, 122, 0.94) 0%, rgba(12, 28, 52, 0.98) 56%, rgba(5, 13, 26, 1) 100%);
   }
-  body.oled-mode .bm-coin-back {
+  body.bm-lg-on.oled-mode .bm-coin-back {
     background:
       radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 248, 224, 0.68) 0%, rgba(255, 222, 136, 0.22) 48%, rgba(255, 255, 255, 0) 100%),
       radial-gradient(ellipse 64% 26% at 50% 88%, rgba(255, 210, 96, 0.44) 0%, rgba(188, 132, 18, 0.16) 58%, rgba(255, 255, 255, 0) 100%),
@@ -5632,8 +5796,8 @@ body.oled-mode .pub-ref-badge {
      - Cerca & Parallelo: anello 2.5px cangiante giallo/verde staccato + cupola di cristallo lime/oro + ombra portata sotto-sinistra */
   .tab-btn {
     --bm-coin-end-scale: 1;
-    --bm-dual-label: #ffaa72;
-    --bm-dual-label-shadow: 0 1px 3px rgba(0, 4, 14, 0.82), 0 0 7px rgba(255, 94, 28, 0.44);
+    --bm-dual-label: #ffab40;
+    --bm-dual-label-shadow: none;
     --bm-dual-specular: radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.84) 0%, rgba(255, 232, 206, 0.34) 48%, rgba(255, 255, 255, 0) 100%);
     --bm-dual-sheen: linear-gradient(135deg, rgba(255, 244, 230, 0.20) 0%, rgba(255, 238, 218, 0.05) 38%, rgba(255, 255, 255, 0) 56%, rgba(255, 168, 96, 0.14) 84%, rgba(255, 255, 255, 0) 100%);
     --bm-dual-ring: conic-gradient(
@@ -5681,8 +5845,8 @@ body.oled-mode .pub-ref-badge {
   }
   #tabSearch,
   #parallelBtn {
-    --bm-dual-label: #ecff82;
-    --bm-dual-label-shadow: 0 1px 3px rgba(0, 4, 14, 0.82), 0 0 7px rgba(176, 255, 42, 0.48);
+    --bm-dual-label: #ccff00;
+    --bm-dual-label-shadow: none;
     --bm-dual-specular: radial-gradient(ellipse 72% 30% at 50% 16%, rgba(255, 255, 255, 0.86) 0%, rgba(244, 255, 204, 0.34) 48%, rgba(255, 255, 255, 0) 100%);
     --bm-dual-sheen: linear-gradient(135deg, rgba(252, 255, 232, 0.20) 0%, rgba(244, 255, 212, 0.05) 38%, rgba(255, 255, 255, 0) 56%, rgba(206, 255, 96, 0.14) 84%, rgba(255, 255, 255, 0) 100%);
     --bm-dual-ring: conic-gradient(
@@ -5728,16 +5892,23 @@ body.oled-mode .pub-ref-badge {
       inset 0 2.9px 1.9px rgba(254, 255, 240, 0.68),
       inset 0 -1.4px 2.2px rgba(22, 74, 8, 0.58);
   }
-  body.dark-mode .tab-btn {
+  body.bm-lg-on .tab-btn {
+    --bm-dual-label: #ffaa72;
+    --bm-dual-label-shadow: 0 1px 3px rgba(0, 4, 14, 0.82), 0 0 7px rgba(255, 94, 28, 0.44);
+  }
+  body.bm-lg-on :is(#tabSearch, #parallelBtn) {
+    --bm-dual-label: #ecff82;
+    --bm-dual-label-shadow: 0 1px 3px rgba(0, 4, 14, 0.82), 0 0 7px rgba(176, 255, 42, 0.48);
+  }
+  body.bm-lg-on.dark-mode .tab-btn {
     --bm-dual-refract: linear-gradient(98deg, rgba(46, 8, 3, 0.50) 0%, rgba(138, 30, 8, 0.30) 42%, rgba(232, 92, 24, 0.38) 68%, rgba(255, 174, 96, 0.54) 100%);
     --bm-dual-refract-active: linear-gradient(98deg, rgba(58, 10, 4, 0.48) 0%, rgba(166, 38, 10, 0.36) 42%, rgba(248, 108, 30, 0.48) 68%, rgba(255, 194, 118, 0.64) 100%);
   }
-  body.dark-mode #tabSearch,
-  body.dark-mode #parallelBtn {
+  body.bm-lg-on.dark-mode :is(#tabSearch, #parallelBtn) {
     --bm-dual-refract: linear-gradient(98deg, rgba(8, 34, 4, 0.50) 0%, rgba(28, 92, 10, 0.30) 42%, rgba(126, 212, 28, 0.38) 68%, rgba(218, 252, 98, 0.54) 100%);
     --bm-dual-refract-active: linear-gradient(98deg, rgba(12, 44, 6, 0.48) 0%, rgba(38, 114, 14, 0.34) 42%, rgba(148, 232, 34, 0.48) 68%, rgba(234, 255, 124, 0.66) 100%);
   }
-  body.oled-mode .tab-btn {
+  body.bm-lg-on.oled-mode .tab-btn {
     --bm-dual-label: #f89f68;
     --bm-dual-label-shadow: 0 0 5px rgba(245, 92, 26, 0.34);
     --bm-dual-refract: linear-gradient(98deg, rgba(24, 4, 2, 0.62) 0%, rgba(114, 24, 6, 0.28) 48%, rgba(226, 86, 22, 0.38) 100%);
@@ -5753,8 +5924,7 @@ body.oled-mode .pub-ref-badge {
       0 0 0 1.15px rgba(0, 0, 0, 0.96),
       inset 0 2.5px 1.7px rgba(255, 244, 226, 0.54);
   }
-  body.oled-mode #tabSearch,
-  body.oled-mode #parallelBtn {
+  body.bm-lg-on.oled-mode :is(#tabSearch, #parallelBtn) {
     --bm-dual-label: #e0ff72;
     --bm-dual-label-shadow: 0 0 6px rgba(164, 248, 42, 0.42);
     --bm-dual-refract: linear-gradient(98deg, rgba(4, 20, 2, 0.62) 0%, rgba(24, 78, 8, 0.28) 48%, rgba(132, 224, 28, 0.38) 100%);
@@ -5780,9 +5950,31 @@ body.oled-mode .pub-ref-badge {
     color: var(--bm-dual-label);
     text-shadow: var(--bm-dual-label-shadow);
   }
-  :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-ready:not(.active):not(:active),
-  :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-ready.bm-dual-flip-to-back:not(.active),
-  :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-ready.bm-dual-flip-to-front:not(.active) {
+  /* Stato illuminato (doppio tocco disponibile) in Classico: Cerca/Parallelo lime vs Dove? arancione */
+  body:not(.bm-lg-on) :is(#tabSearch, #parallelBtn).bm-dual-ready:not(.active):not(:active) .bm-coin-front,
+  body:not(.bm-lg-on) :is(#tabSearch, #parallelBtn).bm-dual-ready.bm-dual-flip-to-back:not(.active) .bm-coin-front,
+  body:not(.bm-lg-on) :is(#tabSearch, #parallelBtn).bm-dual-ready.bm-dual-flip-to-front:not(.active) .bm-coin-front {
+    background: #ccff00;
+    color: #0a1b33;
+    border: 1.5px solid #99cc00;
+    box-shadow: 0 0 10px rgba(204, 255, 0, 0.72);
+  }
+  body:not(.bm-lg-on) #whereBtn.bm-dual-ready:not(.active):not(:active) .bm-coin-front,
+  body:not(.bm-lg-on) #whereBtn.bm-dual-ready.bm-dual-flip-to-back:not(.active) .bm-coin-front,
+  body:not(.bm-lg-on) #whereBtn.bm-dual-ready.bm-dual-flip-to-front:not(.active) .bm-coin-front {
+    background: #ff9100;
+    color: #1a0800;
+    border: 1.5px solid #ffab40;
+    box-shadow: 0 0 10px rgba(255, 145, 0, 0.72);
+  }
+  body:not(.bm-lg-on) #whereBtn.bm-dual-back-active:not(.bm-dual-flip-to-back),
+  body:not(.bm-lg-on) #whereBtn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-dual-label-b {
+    color: #ffcc80;
+    text-shadow: 0 0 8px rgba(255, 145, 0, 0.72);
+  }
+  body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-ready:not(.active):not(:active),
+  body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-ready.bm-dual-flip-to-back:not(.active),
+  body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn).bm-dual-ready.bm-dual-flip-to-front:not(.active) {
     --bm-coin-specular: var(--bm-dual-specular);
     --bm-coin-sheen: var(--bm-dual-sheen);
     --bm-coin-ring: var(--bm-dual-ring);
@@ -6186,8 +6378,58 @@ body.oled-mode .pub-ref-badge {
   }
 
 
-  /* ===== PULSANTI GRANDI BIBBIA & PUBBLICAZIONI: LIQUID GLASS 3D STILE CERCA/PARALLELO (RIPOSO) + AMBRA/LIME (ATTIVI) ===== */
-  main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn) {
+  /* ===== REGOLE CLASSICHE PULSANTI IN <main> (attive SOLO con Liquid Glass OFF) ===== */
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .chapter-nav-btns .nav-btn.bm-today-active {
+    background: #00e5ff;
+    color: #041a42;
+    border-color: #84ffff;
+    font-weight: 900;
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-back-history-btn {
+    background: var(--primary-main);
+    color: #ffffff;
+    border-color: var(--primary-light);
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) :is(.nav-btn.bm-deepen-btn, .nav-btn.bm-omni-study-btn, .nav-btn.bm-copy-hl-btn) {
+    border-color: #00e5ff;
+    color: #84ffff;
+    font-weight: 800;
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-rp-footer-btn {
+    border-color: #00e5ff;
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-rp-footer-btn.done {
+    border-color: #4caf50;
+    color: #69f0ae;
+  }
+  body:not(.bm-lg-on).oled-mode:not(.bm-paper-on) .bm-study-doc-cat-btn:not(.active) {
+    background: #0a0a0a;
+    border-color: #1f1f1f;
+  }
+  body:not(.bm-lg-on).dark-mode main:not(.bm-paper-reading) .bm-study-ribbon-btn {
+    background: #0d1d33;
+    border-color: #29b6f6;
+    color: #e6f1ff;
+  }
+  body:not(.bm-lg-on).oled-mode main:not(.bm-paper-reading) .bm-study-ribbon-btn {
+    background: #0a0a0a;
+    border-color: #2b2b2b;
+    color: #f5f5f5;
+  }
+  body:not(.bm-lg-on).oled-mode main:not(.bm-paper-reading) .bm-study-ribbon-btn.accent {
+    border-color: #38bdf8;
+    color: #84ffff;
+  }
+
+  /* ===== SISTEMA OTTICO NATIVO B2 LIQUID GLASS 3D (attivo SOLO con body.bm-lg-on) =====
+     Copre: <main>, Pillole WOL/JW.org + cerchi, Cassetto Impostazioni, Controlli Flottanti, Tab Modali, Cartine/Lightbox & Frecce Fumetto */
+
+  /* 1. Superficie base Zaffiro Liquid Glass 3D + anello cangiante cavo su ::before */
+  body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn, .jw-btn),
+  body.bm-lg-on :is(.bm-drawer-quick-btn, .bm-unit-tab-btn, .bp-tool-btn, .bp-chip),
+  body.bm-lg-on :is(.bm-drawer-head .nav-btn, .modal-card .bm-study-lang-btn, .bp-vhead .bp-vbtn),
+  body.bm-lg-on:not(.bm-paper-on) .bp-sheet .bp-vbtn,
+  body.bm-lg-on:not(.bm-paper-on) :is(.bm-pb-arrow, .bm-mp-btn) {
     position: relative;
     isolation: isolate;
     border: none;
@@ -6201,7 +6443,11 @@ body.oled-mode .pub-ref-badge {
     box-shadow: var(--bm-lg-sapphire-shadow);
     transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
-  main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn)::before {
+  body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn, .jw-btn)::before,
+  body.bm-lg-on :is(.bm-drawer-quick-btn, .bm-unit-tab-btn, .bp-tool-btn, .bp-chip)::before,
+  body.bm-lg-on :is(.bm-drawer-head .nav-btn, .modal-card .bm-study-lang-btn, .bp-vhead .bp-vbtn)::before,
+  body.bm-lg-on:not(.bm-paper-on) .bp-sheet .bp-vbtn::before,
+  body.bm-lg-on:not(.bm-paper-on) :is(.bm-pb-arrow, .bm-mp-btn, .bm-zen-exit-btn)::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -6216,20 +6462,108 @@ body.oled-mode .pub-ref-badge {
     z-index: 1;
     pointer-events: none;
   }
-  main:not(.bm-paper-reading) .bm-si-mode-bar {
+  /* Respiro contenitori per zero taglio ombre 3D */
+  body.bm-lg-on main:not(.bm-paper-reading) .bm-si-mode-bar {
     gap: 5px;
     padding: 4px 5px 6px 5px;
     background: transparent;
     border: none;
   }
-  main:not(.bm-paper-reading) .bm-study-lang-bar {
+  body.bm-lg-on main:not(.bm-paper-reading) .bm-study-lang-bar,
+  body.bm-lg-on .modal-card .bm-study-lang-bar {
     padding: 7px 10px 10px 10px;
   }
-  main:not(.bm-paper-reading) .bm-study-lang-pills {
+  body.bm-lg-on main:not(.bm-paper-reading) .bm-study-lang-pills,
+  body.bm-lg-on .modal-card .bm-study-lang-pills {
     gap: 6px;
   }
-  /* Stati attivi / selezionati sui tasti grandi delle pubblicazioni: Liquid Glass Ambra-Lime morbido e mai abbagliante */
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on .bm-unit-tabs {
+    gap: 7px;
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-pill-grid {
+    gap: 9px;
+    padding: 2px 3px 6px 3px;
+  }
+  /* Pillole Biblioteca Online (WOL) & JW.org: forma pillola + cerchio interno Cristallo Bombato */
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn {
+    border-radius: 999px;
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn .jw-btn-lang {
+    color: #c2e3ff;
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn .jw-circle {
+    position: relative;
+    isolation: isolate;
+    box-shadow:
+      -1.6px 3px 6px rgba(0, 4, 16, 0.74),
+      0 0 6px rgba(96, 218, 255, 0.28),
+      0 0 0 1px rgba(1, 10, 32, 0.88),
+      inset 0 2px 1.4px rgba(255, 255, 255, 0.48);
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn .jw-circle:not(.jw-org-circle) {
+    background:
+      var(--bm-lg-specular),
+      var(--bm-lg-sheen),
+      var(--bm-lg-ice-caustic),
+      var(--bm-lg-ice-refract);
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn .jw-circle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border-radius: 50%;
+    padding: 2px;
+    background: var(--bm-lg-ice-ring);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    z-index: 2;
+    pointer-events: none;
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn .jw-circle.jw-org-circle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse 74% 34% at 50% 14%, rgba(255, 255, 255, 0.50) 0%, rgba(232, 248, 255, 0.14) 55%, rgba(255, 255, 255, 0) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  body.bm-lg-on main:not(.bm-paper-reading) .jw-btn .jw-tower-svg {
+    position: relative;
+    z-index: 1;
+    fill: #ffffff;
+    filter: drop-shadow(-1px 1.8px 1.6px rgba(0, 4, 16, 0.65));
+  }
+  /* Proporzione compatta per i bottoni 30px del Mini-Player Audio e le tab modali */
+  body.bm-lg-on:not(.bm-paper-on) .bm-mp-btn,
+  body.bm-lg-on .bm-unit-tab-btn,
+  body.bm-lg-on .modal-card .bm-study-lang-btn {
+    box-shadow:
+      -1.6px 3px 6.5px rgba(0, 4, 16, 0.78),
+      0 0 6px rgba(36, 122, 255, 0.22),
+      0 0 0 1px rgba(1, 9, 30, 0.88),
+      inset 0 2px 1.4px rgba(255, 255, 255, 0.42);
+  }
+  body.bm-lg-on.oled-mode:not(.bm-paper-on) .bm-mp-btn,
+  body.bm-lg-on.oled-mode .bm-unit-tab-btn,
+  body.bm-lg-on.oled-mode .modal-card .bm-study-lang-btn {
+    box-shadow:
+      -1.6px 3px 6.5px rgba(0, 0, 0, 0.94),
+      0 0 6px rgba(36, 122, 255, 0.24),
+      0 0 0 1px rgba(0, 0, 0, 0.96),
+      inset 0 2px 1.4px rgba(255, 255, 255, 0.34);
+  }
+  body.bm-lg-on:not(.bm-paper-on) .bm-mp-btn::before,
+  body.bm-lg-on .bm-unit-tab-btn::before,
+  body.bm-lg-on .modal-card .bm-study-lang-btn::before {
+    padding: 1.8px;
+  }
+
+  /* 2. Stati attivi / selezionati: Liquid Glass Ambra-Lime morbido e uniforme */
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-today-active,
     .bm-si-mode-btn.active,
     .bm-study-doc-cat-btn.active,
@@ -6237,7 +6571,10 @@ body.oled-mode .pub-ref-badge {
     .nav-btn.bm-btn-toggle-active,
     .nav-btn.bm-btn-toggle-gold,
     .bm-study-ribbon-btn.accent
-  ) {
+  ),
+  body.bm-lg-on :is(.bm-unit-tab-btn.active, .modal-card .bm-study-lang-btn.active, .bm-drawer-quick-btn.bm-lit),
+  body.bm-lg-on:not(.bm-paper-on) .bm-mp-btn.pill.sleep-on {
+    animation: none;
     background:
       var(--bm-lg-amberlime-specular),
       var(--bm-lg-amberlime-sheen),
@@ -6248,7 +6585,7 @@ body.oled-mode .pub-ref-badge {
     text-shadow: 0 1px 2.6px rgba(24, 14, 2, 0.88);
     font-weight: 900;
   }
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-today-active,
     .bm-si-mode-btn.active,
     .bm-study-doc-cat-btn.active,
@@ -6256,16 +6593,24 @@ body.oled-mode .pub-ref-badge {
     .nav-btn.bm-btn-toggle-active,
     .nav-btn.bm-btn-toggle-gold,
     .bm-study-ribbon-btn.accent
-  )::before {
+  )::before,
+  body.bm-lg-on :is(.bm-unit-tab-btn.active, .modal-card .bm-study-lang-btn.active, .bm-drawer-quick-btn.bm-lit)::before,
+  body.bm-lg-on:not(.bm-paper-on) .bm-mp-btn.pill.sleep-on::before {
     background: var(--bm-lg-amberlime-ring);
   }
-  /* Pulsanti azione/navigazione elevati (🌐 6 Pilastri, Indietro cronologia, Approfondisci, Note Studio OmniSearch): Liquid Glass Ghiaccio con text-shadow protettivo */
-  main:not(.bm-paper-reading) :is(
+
+  /* 3. Pulsanti elevati / focali (6 Pilastri, Indietro, Approfondisci, Note Studio OmniSearch, Lingua JW corrente, Coordinate Cartine, Esci Focus, Play/Pausa Mini-Player, Freccia ◀ Lampadina): Liquid Glass Ghiaccio */
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .search-btn.bm-btn-action-accent,
     .nav-btn.bm-back-history-btn,
     .nav-btn.bm-deepen-btn,
-    .nav-btn.bm-omni-study-btn
-  ) {
+    .nav-btn.bm-omni-study-btn,
+    .jw-btn.bm-jw-current
+  ),
+  body.bm-lg-on .bp-chip,
+  body.bm-lg-on:not(.bm-paper-on) :is(.bm-zen-exit-btn, .bm-mp-btn.primary, #bmPbPrevBtn) {
+    isolation: isolate;
+    border: none;
     background:
       var(--bm-lg-specular),
       var(--bm-lg-sheen),
@@ -6274,17 +6619,26 @@ body.oled-mode .pub-ref-badge {
     box-shadow: var(--bm-lg-ice-shadow);
     color: #ffffff;
     text-shadow: 0 1px 2.4px rgba(2, 16, 44, 0.85);
+    transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .search-btn.bm-btn-action-accent,
     .nav-btn.bm-back-history-btn,
     .nav-btn.bm-deepen-btn,
-    .nav-btn.bm-omni-study-btn
-  )::before {
+    .nav-btn.bm-omni-study-btn,
+    .jw-btn.bm-jw-current
+  )::before,
+  body.bm-lg-on .bp-chip::before,
+  body.bm-lg-on:not(.bm-paper-on) :is(.bm-zen-exit-btn, .bm-mp-btn.primary, #bmPbPrevBtn)::before {
     background: var(--bm-lg-ice-ring);
   }
-  /* Pulsanti semantici di conferma/completamento/importazione (Confronta / Piano completato / Carica modulo): Liquid Glass smeraldo coerente */
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on.oled-mode:not(.bm-paper-on) .bm-zen-exit-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* 4. Pulsanti semantici di conferma / completamento / importazione: Liquid Glass Smeraldo */
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-btn-action-confirm,
     .search-btn.bm-btn-action-confirm,
     .nav-btn.bm-rp-footer-btn.done
@@ -6298,7 +6652,7 @@ body.oled-mode .pub-ref-badge {
     color: #ffffff;
     text-shadow: 0 1px 2.4px rgba(4, 22, 8, 0.85);
   }
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-btn-action-confirm,
     .search-btn.bm-btn-action-confirm,
     .nav-btn.bm-rp-footer-btn.done
@@ -6309,12 +6663,17 @@ body.oled-mode .pub-ref-badge {
   } /* fine @layer bm-base */
 
   @layer bm-interactive {
-    .modal-card .nav-btn:not(:disabled):active,
-    .bm-drawer-panel .nav-btn:not(:disabled):active,
-    .modal-card .search-btn:not(:disabled):active,
-    .modal-card .bm-study-lang-btn:active,
+    /* Feedback tattile Classico (default — quando Liquid Glass è OFF) */
+    .nav-btn:not(:disabled):active,
+    .search-btn:not(:disabled):active,
+    .bm-si-mode-btn:active,
+    .bm-study-doc-cat-btn:active,
+    .bm-study-lang-btn:active,
+    .bm-study-ribbon-btn:active,
     .badge-btn:not(:disabled):active,
-    .icon-btn:not(.header-font-btn):not(.header-settings-btn):active,
+    .book-selector-btn:active,
+    .header-center-pill:active,
+    .icon-btn:active,
     .chapter-tile:active,
     .book-tile:not(:disabled):active,
     .bm-lex-tile:not(:disabled):active,
@@ -6326,6 +6685,7 @@ body.oled-mode .pub-ref-badge {
     .tag-badge:active,
     .myread-action-btn:not(.btn-color-anim):active,
     .bm-select-opt:active,
+    body:not(.bm-lg-on) .quick-pill:not(#booksTabBtn):not(#readTabBtn):active,
     .tab-btn:not(#tabSearch):not(#parallelBtn):not(#whereBtn):active .tab-icon:not(.bm-coin-stage) {
       animation: bmRadialToCyanGlow 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       background: #00e5ff;
@@ -6335,14 +6695,23 @@ body.oled-mode .pub-ref-badge {
       font-weight: 800;
       transform: scale(0.97);
     }
-    .header-controls .header-font-btn:active,
-    .header-controls .header-settings-btn:active {
+    body:not(.bm-lg-on) :is(#booksTabBtn, #readTabBtn):active {
+      transform: scale(0.97);
+    }
+    /* Feedback tattile Liquid Glass 3D (attivo SOLO con body.bm-lg-on) */
+    body.bm-lg-on .header-controls .header-font-btn:active,
+    body.bm-lg-on .header-controls .header-settings-btn:active {
+      animation: none;
+      background: transparent;
+      box-shadow: none;
       transform: scale(0.92);
       color: #84ffff;
     }
-    .book-selector-btn:active,
-    .header-center-pill:active,
-    main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active {
+    body.bm-lg-on .book-selector-btn:active,
+    body.bm-lg-on .header-center-pill:active,
+    body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn, .jw-btn):not(:disabled):active,
+    body.bm-lg-on :is(.bm-drawer-quick-btn, .bm-drawer-head .nav-btn, .bm-unit-tab-btn, .modal-card .bm-study-lang-btn, .bp-vhead .bp-vbtn, .bp-tool-btn, .bp-chip):not(:disabled):active,
+    body.bm-lg-on:not(.bm-paper-on) :is(.bp-sheet .bp-vbtn, .bm-zen-exit-btn, .bm-mp-btn, .bm-pb-arrow):active {
       animation: none;
       background:
         var(--bm-lg-amberlime-specular),
@@ -6354,17 +6723,52 @@ body.oled-mode .pub-ref-badge {
       text-shadow: 0 1px 2.6px rgba(24, 14, 2, 0.88);
       transform: scale(0.96);
     }
-    .book-selector-btn:active::before,
-    .header-center-pill:active::before,
-    main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active::before {
+    body.bm-lg-on .book-selector-btn:active::before,
+    body.bm-lg-on .header-center-pill:active::before,
+    body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn, .jw-btn):not(:disabled):active::before,
+    body.bm-lg-on :is(.bm-drawer-quick-btn, .bm-drawer-head .nav-btn, .bm-unit-tab-btn, .modal-card .bm-study-lang-btn, .bp-vhead .bp-vbtn, .bp-tool-btn, .bp-chip):not(:disabled):active::before,
+    body.bm-lg-on:not(.bm-paper-on) :is(.bp-sheet .bp-vbtn, .bm-zen-exit-btn, .bm-mp-btn, .bm-pb-arrow):active::before {
       background: var(--bm-lg-amberlime-ring);
     }
-    .quick-pill:active {
+    body.bm-lg-on .quick-pill:active {
       transform: scale(0.96);
     }
-    #tabSearch:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active,
-    #parallelBtn:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active,
-    #whereBtn:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active {
+    body.bm-lg-on main:not(.bm-paper-reading) .jw-btn:active .jw-btn-lang {
+      color: #fff8dc;
+    }
+    body.bm-lg-on main:not(.bm-paper-reading) .jw-btn:active .jw-circle:not(.jw-org-circle) {
+      background:
+        var(--bm-lg-amberlime-specular),
+        var(--bm-lg-amberlime-sheen),
+        var(--bm-lg-amberlime-caustic),
+        var(--bm-lg-amberlime-refract);
+      box-shadow: var(--bm-lg-amberlime-shadow);
+      transform: scale(1.05);
+    }
+    body.bm-lg-on main:not(.bm-paper-reading) .jw-btn:active .jw-circle::before {
+      background: var(--bm-lg-amberlime-ring);
+    }
+    body.bm-lg-on main:not(.bm-paper-reading) .jw-btn:active .jw-circle.jw-org-circle {
+      box-shadow: var(--bm-lg-amberlime-shadow);
+      transform: scale(1.05);
+    }
+    body.bm-lg-on main:not(.bm-paper-reading) .jw-btn:active .jw-circle svg {
+      fill: #ffffff;
+    }
+    /* Feedback tattile 3 Monete (Classico piatto vs Liquid Glass B2) */
+    body:not(.bm-lg-on) :is(#tabSearch, #parallelBtn):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active .bm-coin-front {
+      background: #ccff00;
+      color: #0a1b33;
+      border: 1.5px solid #99cc00;
+      box-shadow: 0 0 13px rgba(204, 255, 0, 0.9);
+    }
+    body:not(.bm-lg-on) #whereBtn:not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active .bm-coin-front {
+      background: #ff6d00;
+      color: #ffffff;
+      border: 1.5px solid #ffab40;
+      box-shadow: 0 0 13px rgba(255, 109, 0, 0.9);
+    }
+    body.bm-lg-on :is(#tabSearch, #parallelBtn, #whereBtn):not(.bm-dual-back-active):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front):active {
       --bm-coin-specular: var(--bm-dual-specular);
       --bm-coin-sheen: var(--bm-dual-sheen);
       --bm-coin-ring: var(--bm-dual-ring-active);
@@ -6387,6 +6791,8 @@ body.oled-mode .pub-ref-badge {
     }
     .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back):active .bm-coin-back {
       transform: scale(0.96);
+    }
+    body.bm-lg-on .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back):active .bm-coin-back {
       box-shadow:
         -2px 3.6px 8px rgba(0, 4, 16, 0.88),
         -0.8px 1.8px 3px rgba(0, 3, 12, 0.74),
@@ -6395,7 +6801,7 @@ body.oled-mode .pub-ref-badge {
         0 0 0 1.25px rgba(14, 9, 2, 0.94),
         inset 0 2.6px 1.8px rgba(255, 250, 224, 0.64);
     }
-    .btn-color-anim:active,
+    .btn-color-anim:not(.jw-btn):active,
     .btn-color-anim.bm-exit-lit {
       animation: bmCenterDarkEdges 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       background: radial-gradient(circle at 50% 50%, #e0f7fa 0%, var(--btn-bg, #00b0ff) 45%, #062356 80%, #010612 100%);
@@ -6405,7 +6811,8 @@ body.oled-mode .pub-ref-badge {
       box-shadow: 0 0 20px var(--btn-glow, rgba(0, 229, 255, 0.85)), inset 0 0 14px rgba(2, 11, 28, 0.85);
       transform: scale(0.95);
     }
-    .jw-btn:active {
+    body:not(.bm-lg-on) .jw-btn:active,
+    main.bm-paper-reading .jw-btn:active {
       animation: bmCenterDarkEdges 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       background: radial-gradient(circle at 50% 50%, #e0f7fa 0%, var(--btn-bg, #00b0ff) 45%, #062356 80%, #010612 100%);
       color: #ffffff;
@@ -6414,19 +6821,23 @@ body.oled-mode .pub-ref-badge {
       box-shadow: 0 0 22px var(--btn-glow, rgba(0, 229, 255, 0.9)), inset 0 0 12px rgba(2, 11, 28, 0.85);
       transform: scale(0.96);
     }
-    .jw-btn:active .jw-btn-lang {
+    body:not(.bm-lg-on) .jw-btn:active .jw-btn-lang,
+    main.bm-paper-reading .jw-btn:active .jw-btn-lang {
       color: #e0f7fa;
     }
-    .jw-btn:active .jw-circle:not(.jw-org-circle) {
+    body:not(.bm-lg-on) .jw-btn:active .jw-circle:not(.jw-org-circle),
+    main.bm-paper-reading .jw-btn:active .jw-circle:not(.jw-org-circle) {
       background: radial-gradient(circle at 50% 50%, #ffffff 0%, #84ffff 48%, #0d47a1 85%, #020b1c 100%);
       box-shadow: 0 0 14px #00e5ff, inset 0 0 6px rgba(2, 11, 28, 0.75);
       transform: scale(1.06);
     }
-    .jw-btn:active .jw-circle.jw-org-circle {
+    body:not(.bm-lg-on) .jw-btn:active .jw-circle.jw-org-circle,
+    main.bm-paper-reading .jw-btn:active .jw-circle.jw-org-circle {
       box-shadow: 0 0 14px #84ffff;
       transform: scale(1.06);
     }
-    .jw-btn:active .jw-circle svg {
+    body:not(.bm-lg-on) .jw-btn:active .jw-circle svg,
+    main.bm-paper-reading .jw-btn:active .jw-circle svg {
       fill: #041a42;
     }
     .bm-il-row:active {
@@ -6461,12 +6872,13 @@ body.oled-mode .pub-ref-badge {
       cursor: grabbing;
       transform: scale(0.94);
     }
-    .bm-pb-arrow:active {
+    body:not(.bm-lg-on) .bm-pb-arrow:active {
       transform: scale(0.93);
       background: #00e5ff;
       color: #041a42;
     }
     body.bm-paper-on .bm-pb-arrow:active {
+      transform: scale(0.93);
       background: #8c5818;
       color: #fff8e8;
     }
@@ -6475,14 +6887,26 @@ body.oled-mode .pub-ref-badge {
       transform: scale(0.95);
       box-shadow: 0 0 22px rgba(0, 229, 255, 0.95);
     }
-    .bm-mp-btn:active {
+    body:not(.bm-lg-on) .bm-mp-btn:active {
       transform: scale(0.92);
       background: #00e5ff;
       color: #041a42;
     }
-    body.bm-paper-on .bm-mp-btn:active {
+    body.bm-paper-on .bm-mp-btn:active,
+    body.bm-paper-on .bm-zen-exit-btn:active,
+    body.bm-paper-on #mapsViewer .bp-sheet .bp-vbtn:active {
+      animation: none;
       background: #8c5818;
       color: #fff8e8;
+      border-color: #5c3a10;
+      box-shadow: 0 2px 8px rgba(92, 58, 16, 0.35);
+      transform: scale(0.95);
+    }
+    body:not(.bm-lg-on):not(.bm-paper-on) .bm-zen-exit-btn:active {
+      background: #00e5ff;
+      color: #041a42;
+      border-color: #84ffff;
+      transform: scale(0.95);
     }
     .bm-study-media-card:active {
       transform: scale(0.97);
@@ -6658,7 +7082,18 @@ body.oled-mode .pub-ref-badge {
       .book-selector-btn,
       .header-center-pill,
       .quick-pill,
-      main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn),
+      .jw-btn,
+      .jw-btn .jw-circle,
+      .bm-drawer-quick-btn,
+      .bm-drawer-head .nav-btn,
+      .bm-unit-tab-btn,
+      .bm-study-lang-btn,
+      .bp-vbtn,
+      .bp-tool-btn,
+      .bp-chip,
+      .bm-mp-btn,
+      .bm-pb-arrow,
+      main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-ribbon-btn),
       .bm-coin-face,
       .tab-btn:not(.bm-dual-pulsing):not(.bm-dual-flip-to-back):not(.bm-dual-flip-to-front) .bm-coin-front,
       .tab-btn.bm-dual-back-active:not(.bm-dual-flip-to-back) .bm-coin-back {
@@ -15967,6 +16402,7 @@ const BM_DEFAULT_SETTINGS = {
   nameLinks: false,
   unitLinks: true,
   morphLinks: true,
+  liquidGlass: false,
   paperMode: false,
   bilingualTts: false,
   exitAnimStyle: "hand",
@@ -16281,6 +16717,7 @@ function applyBmSettingsToDOM() {
   document.documentElement.style.setProperty("--verse-text-align", bmSettings.textAlign || "left");
   document.documentElement.style.setProperty("--bm-text-hyphens", bmSettings.textAlign === "justify" ? "auto" : "manual");
   document.body.classList.toggle("bm-hide-inline-badges", bmSettings.showInlineBadges === false);
+  document.body.classList.toggle("bm-lg-on", bmSettings.liquidGlass === true);
   document.body.classList.toggle("bm-paper-on", bmSettings.paperMode === true);
   syncBmPaperMode();
 }
@@ -16459,6 +16896,13 @@ function renderSettingsDrawerContent() {
             <button type="button" class="bm-seg-btn ${state.themeMode === 'dark' ? 'active' : ''}" onclick="setBmThemeDirect('dark')">🌙 Scuro</button>
             <button type="button" class="bm-seg-btn ${state.themeMode === 'oled' ? 'active' : ''}" onclick="setBmThemeDirect('oled')">🌕 OLED</button>
           </div>
+        </div>
+        <div class="bm-set-row">
+          <span>✨ Effetto Liquid Glass 3D</span>
+          <label class="bm-switch">
+            <input type="checkbox" aria-label="Effetto Liquid Glass 3D" ${bmSettings.liquidGlass === true ? 'checked' : ''} onchange="setBmSettingProp('liquidGlass', this.checked, true)">
+            <span class="bm-slider"></span>
+          </label>
         </div>
         <div class="bm-set-row">
           <span>📜 Modalità Carta (stile Kindle)</span>
@@ -26838,7 +27282,7 @@ function applyStudioBackupObject(parsed, mode = "replace") {
       const validExit = ["hand", "scroll"];
       const validCards = ["", "aspetto", "backup", "feedback", "speciali", "audio", "moduli"];
       const nextSet = { ...BM_DEFAULT_SETTINGS, ...bmSettings };
-      ["haptic", "soundTick", "showInlineBadges", "showFootnotes", "showOutlines", "showStudyBadges", "messianicBulb", "nameLinks", "unitLinks", "morphLinks", "paperMode", "bilingualTts"].forEach(k => {
+      ["haptic", "soundTick", "showInlineBadges", "showFootnotes", "showOutlines", "showStudyBadges", "messianicBulb", "nameLinks", "unitLinks", "morphLinks", "liquidGlass", "paperMode", "bilingualTts"].forEach(k => {
         if (typeof srcSet[k] === "boolean") nextSet[k] = srcSet[k];
       });
       if (validLH.includes(String(srcSet.lineHeight))) nextSet.lineHeight = String(srcSet.lineHeight);
