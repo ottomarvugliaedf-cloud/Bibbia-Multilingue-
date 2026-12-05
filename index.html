@@ -2060,6 +2060,12 @@
       border-color: #4caf50;
       background: rgba(76, 175, 80, 0.16);
     }
+    .rp-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00b0ff, #00e5ff, #ccff00);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
     .rp-check {
       width: 22px;
       height: 22px;
@@ -7143,6 +7149,7 @@ body.oled-mode .pub-ref-badge {
       .bm-morph-word,
       .bm-il-row,
       .bm-read-progress-track,
+      .rp-progress-fill,
       .bm-zen-exit-btn,
       .bm-audio-mini-player,
       img[data-study-img],
@@ -13683,19 +13690,33 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
   const hasSuffix = Boolean(strippedSuf || extraTags.length);
   const lastPrefChar = prefChars.length ? prefChars[prefChars.length - 1] : "";
   const srcKind = hasSuffix ? "curated_affixed" : (extraPrefixes.length ? "curated_prefixed" : "curated");
-  const build = (lemma, code, pos, tags, gloss, note, overrideExtraTags = null, overrideSrc = null) => ({
-    lang: "he",
-    surface: fullSurface,
-    translit,
-    lemma,
-    code,
-    pos,
-    tags: [...tags, ...(overrideExtraTags !== null ? overrideExtraTags : extraTags)],
-    prefixes: extraPrefixes,
-    gloss,
-    note,
-    source: overrideSrc || srcKind
-  });
+  const build = (lemma, code, pos, tags, gloss, note, overrideExtraTags = null, overrideSrc = null) => {
+    const rawExtra = overrideExtraTags !== null ? overrideExtraTags : extraTags;
+    let finalTags = [...tags];
+    let finalExtra = rawExtra;
+    if (overrideExtraTags === null && finalTags.includes("Plurale")) {
+      if (strippedSuf === "ים" || strippedSuf === "ות") {
+        const sufTag = strippedSuf === "ים" ? "Plurale (-îm)" : "Plurale (-ôt)";
+        finalTags = finalTags.map(t => (t === "Plurale" ? sufTag : t));
+        finalExtra = [];
+      } else if (finalExtra.some(t => /^Plur\./.test(t))) {
+        finalTags = finalTags.filter(t => t !== "Plurale");
+      }
+    }
+    return {
+      lang: "he",
+      surface: fullSurface,
+      translit,
+      lemma,
+      code,
+      pos,
+      tags: [...finalTags, ...finalExtra],
+      prefixes: extraPrefixes,
+      gloss,
+      note,
+      source: overrideSrc || srcKind
+    };
+  };
 
   // ── 1. Omografi trilitteri / vocalici ad alta rilevanza esegetica ──
   // אֲדֹנִי (H113 «mio signore», hireq su nun — Sal 110:1 לַאדֹנִי) vs אֲדֹנָי (H136 «Sovrano Signore», qamats su nun)
@@ -14031,10 +14052,28 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
 
   if (cons === "אב") {
     if (hasSuffix) {
-      // אָב prende suffissi tramite -י- (אָבִי, אָבִיךָ, אָבִיו, אָבִינוּ, אֲבִיהֶם) o plurale -וֹת (אָבוֹת, אֲבוֹתֵינוּ) — mai אָבָה/אָבוּ (H14 «volle/vollero»)!
-      const validAvSufs = new Set(["י", "יך", "יו", "יה", "ינו", "יכם", "יכן", "יהם", "יהן", "ות", "ותי", "ותיו", "ותיך", "ותיה", "ותינו", "ותיכם", "ותיכן", "ותיהם", "ותיהן"]);
-      if (validAvSufs.has(strippedSuf) && (firstCl.includes("\u05B8") || firstCl.includes("\u05B2"))) {
-        return build("אָב", "H1", "Sostantivo", ["Maschile", strippedSuf.startsWith("ות") ? "Plurale" : "Singolare"], strippedSuf.startsWith("ות") ? "padri, antenati" : "padre, antenato", "Sostantivo אָב con suffisso o plurale irregolare in -וֹת (es. אָבִי «mio padre», אָבִיו «suo padre», אָבוֹת «padri»).");
+      // אָב prende suffissi singolari tramite vocale di legame -î- (אָבִי, אָבִיךָ, אָבִיו, אָבִינוּ, אֲבִיהֶם) o plurale irregolare -וֹת (אָבוֹת, אֲבוֹתֵינוּ) — mai אָבָה/אָבוּ (H14 «volle/vollero»)!
+      const avSingSufMap = {
+        "י": "Suff. 1ª Sing. («mio»)",
+        "יך": "Suff. 2ª Sing. («tuo»)",
+        "יו": "Suff. 3ª Masc. Sing. («suo»)",
+        "יה": "Suff. 3ª Femm. Sing. («suo di lei»)",
+        "ינו": "Suff. 1ª Plur. («nostro»)",
+        "יכם": "Suff. 2ª Masc. Plur. («vostro»)",
+        "יכן": "Suff. 2ª Femm. Plur. («vostro»)",
+        "יהם": "Suff. 3ª Masc. Plur. («loro»)",
+        "יהן": "Suff. 3ª Femm. Plur. («loro»)"
+      };
+      if (firstCl.includes("\u05B8") || firstCl.includes("\u05B2")) {
+        if (strippedSuf === "י" && firstCl.includes("\u05B2")) {
+          return build("אָב", "H1", "Sostantivo", ["Maschile", "Singolare costrutto"], "padre di, antenato di", "Stato costrutto singolare di אָב (אֲבִי, es. Gen 4:20-21; 19:37 «padre di»).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
+        }
+        if (avSingSufMap[strippedSuf]) {
+          return build("אָב", "H1", "Sostantivo", ["Maschile", "Singolare"], "padre, antenato", "Sostantivo אָב al singolare con suffisso pronominale tramite vocale di legame -î- (es. Gen 2:24 אָבִיו «suo padre», Es 20:12 אָבִיךָ «tuo padre», אֲבִיהֶם «il loro padre»).", [avSingSufMap[strippedSuf]]);
+        }
+        if (strippedSuf === "ות" || strippedSuf.startsWith("ות")) {
+          return build("אָב", "H1", "Sostantivo", ["Maschile", "Plurale"], "padri, antenati", "Plurale irregolare maschile in -וֹת di אָב con o senza suffisso (es. אָבוֹת «padri», אֲבוֹתֵינוּ «i nostri padri»).");
+        }
       }
       return null;
     }
@@ -14052,8 +14091,8 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
         return build("עֵץ", "H6086", "Sostantivo", ["Maschile", "Plurale costrutto"], "alberi di, legno di", "Stato costrutto plurale di עֵץ (es. Es 25:10 עֲצֵי שִׁטִּים «legno di acacia»).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
       }
       if (firstCl.includes("\u05B5") || (firstCl.includes("\u05B2") && strippedSuf.startsWith("י"))) {
-        const isPl = strippedSuf === "ים" || (firstCl.includes("\u05B2") && strippedSuf.startsWith("י"));
-        return build("עֵץ", "H6086", "Sostantivo", ["Maschile", isPl ? "Plurale" : "Singolare"], isPl ? "alberi, legname" : "albero, legno, palo", "Sostantivo עֵץ con plurale o suffisso (es. עֵצִים «alberi/legna», עֲצֵי «legno di», Deu 21:22).");
+        const isPl = isHebrewPluralSuffix(strippedSuf) || (firstCl.includes("\u05B2") && strippedSuf.startsWith("י"));
+        return build("עֵץ", "H6086", "Sostantivo", ["Maschile", isPl ? "Plurale" : "Singolare"], isPl ? "alberi, legname" : "albero, legno, palo", "Sostantivo עֵץ con plurale o suffisso (es. עֵצִים «alberi/legna», עֵצָיו «i suoi alberi», עֲצֵי «legno di», Deu 21:22).");
       }
       return null;
     }
@@ -14066,7 +14105,8 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
   if (cons === "גן") {
     if (hasSuffix) {
       if ((firstCl.includes("\u05B7") || firstCl.includes("\u05B4")) && strippedSuf !== "ן") {
-        return build("גַּן", "H1588", "Sostantivo", ["Maschile", "Singolare"], "giardino, parco recintato", "Sostantivo גַּן con suffisso (es. גַּנִּי «mio giardino», גַּנּוֹ «suo giardino»).");
+        const isGanPl = isHebrewPluralSuffix(strippedSuf);
+        return build("גַּן", "H1588", "Sostantivo", ["Maschile", isGanPl ? "Plurale" : "Singolare"], isGanPl ? "giardini, parchi recintati" : "giardino, parco recintato", "Sostantivo גַּן con suffisso o plurale (es. גַּנִּי «mio giardino», גַּנִּים «giardini»).");
       }
       return null;
     }
@@ -14080,9 +14120,10 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
 
   if (cons === "לב") {
     if (hasSuffix) {
-      // לֵב con suffisso abbrevia tzere in hireq (לִבִּי, לִבּוֹ, לִבְּךָ, לִבָּם) — mai לָבָן («Labano/bianco», qamats)!
+      // לֵב con suffisso abbrevia tzere in hireq (לִבִּי, לִבּוֹ, לִבְּךָ, לִבָּם, לִבּוֹת) — mai לָבָן («Labano/bianco», qamats)!
       if (firstCl.includes("\u05B4") && strippedSuf !== "ן") {
-        return build("לֵב", "H3820", "Sostantivo", ["Maschile", "Singolare"], "cuore, mente, interiorità", "Sostantivo לֵב con suffisso pronominale (tzere si abbrevia in hireq davanti a dagesh: לִבִּי «mio cuore», לִבָּם «loro cuore»).");
+        const isLevPl = isHebrewPluralSuffix(strippedSuf);
+        return build("לֵב", "H3820", "Sostantivo", ["Maschile", isLevPl ? "Plurale" : "Singolare"], isLevPl ? "cuori, menti, interiorità" : "cuore, mente, interiorità", "Sostantivo לֵב con suffisso o plurale in -וֹת (tzere si abbrevia in hireq davanti a dagesh: לִבִּי «mio cuore», לִבּוֹת «cuori»).");
       }
       return null;
     }
@@ -14097,7 +14138,8 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
       return build("עִם", "H5973", "Preposizione", ["Compagnia / Unione"], "con, insieme a, presso", "Preposizione di compagnia con hireq (עִם, es. עִמִּי «con me», עִמּוֹ «con lui», עִמָּנוּ «con noi»), distinta dal sostantivo עַם (H5971 «popolo»).");
     }
     if (firstCl.includes("\u05B7") || firstCl.includes("\u05B8")) {
-      return build("עַם", "H5971", "Sostantivo", ["Maschile", strippedSuf === "ים" ? "Plurale" : "Singolare"], strippedSuf === "ים" ? "popoli, nazioni" : "popolo, nazione, gente", "Sostantivo maschile con patah/qamats (עַם «popolo», es. הָעָם «il popolo», עַמִּי «il mio popolo»), distinto dalla preposizione עִם (H5973 «con»).");
+      const isAmPl = isHebrewPluralSuffix(strippedSuf);
+      return build("עַם", "H5971", "Sostantivo", ["Maschile", isAmPl ? "Plurale" : "Singolare"], isAmPl ? "popoli, nazioni" : "popolo, nazione, gente", "Sostantivo maschile con patah/qamats (עַם «popolo», es. הָעָם «il popolo», עַמִּי «il mio popolo», עַמִּים «popoli»), distinto dalla preposizione עִם (H5973 «con»).");
     }
     return null;
   }
@@ -14118,7 +14160,8 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
     }
     if (hasSuffix) {
       if (firstCl.includes("\u05B0") || firstCl.includes("\u05B4") || firstCl.includes("\u05B5")) {
-        return build("שֵׁם", "H8034", "Sostantivo", ["Maschile", strippedSuf === "ות" ? "Plurale" : "Singolare"], strippedSuf === "ות" ? "nomi" : "nome, reputazione, fama", "Sostantivo שֵׁם con suffisso o plurale (es. שְׁמוֹ «il suo nome», שִׁמְךָ «il tuo nome», שֵׁמוֹת «nomi»).");
+        const isShemPl = isHebrewPluralSuffix(strippedSuf);
+        return build("שֵׁם", "H8034", "Sostantivo", ["Maschile", isShemPl ? "Plurale" : "Singolare"], isShemPl ? "nomi" : "nome, reputazione, fama", "Sostantivo שֵׁם con suffisso o plurale irregolare in -וֹת (es. שְׁמוֹ «il suo nome», שִׁמְךָ «il tuo nome», שֵׁמוֹת «nomi»).");
       }
       return null;
     }
@@ -14135,7 +14178,8 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
     if (hasSuffix) {
       // La congiunzione אִם (H518 «se») non prende mai suffissi pronominali; il sostantivo אֵם (H517 «madre») abbrevia tzere→hireq davanti a dagesh forte (אִמִּי, אִמּוֹ, אִמְּךָ)
       if (firstCl.includes("\u05B4") || firstCl.includes("\u05B5")) {
-        return build("אֵם", "H517", "Sostantivo", ["Femminile", "Singolare"], "madre", "Sostantivo אֵם con suffisso pronominale (tzere si abbrevia in hireq davanti a dagesh: אִמִּי «mia madre», אִמּוֹ «sua madre»; Gen 2:24; Es 20:12).");
+        const isEmPl = isHebrewPluralSuffix(strippedSuf);
+        return build("אֵם", "H517", "Sostantivo", ["Femminile", isEmPl ? "Plurale" : "Singolare"], isEmPl ? "madri" : "madre", "Sostantivo אֵם con suffisso o plurale (tzere si abbrevia in hireq davanti a dagesh: אִמִּי «mia madre», אִמּוֹ «sua madre»; Gen 2:24; Es 20:12).");
       }
       return null;
     }
@@ -14345,12 +14389,18 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
           const baseTags = isHebrewPluralSuffix(suf)
             ? hitSuf.tags.filter(t => t !== "Singolare" && t !== "Singolare costrutto")
             : hitSuf.tags;
+          let finalSufLbl = sufLbl;
+          if (suf === "ות" && baseTags.includes("Maschile") && !baseTags.includes("Femminile")) {
+            finalSufLbl = "Plurale (-ôt)";
+          } else if (suf === "ים" && baseTags.includes("Femminile") && !baseTags.includes("Maschile")) {
+            finalSufLbl = "Plurale (-îm)";
+          }
           return {
             lang: "he",
             surface,
             translit,
             ...hitSuf,
-            tags: [...baseTags, sufLbl],
+            tags: [...baseTags, finalSufLbl],
             prefixes,
             source: "curated_affixed"
           };
@@ -16207,6 +16257,31 @@ function openThreeWitnessesSynopsis(otRef, ntRef, titleStr = "", noteStr = "") {
   const ntTrans = resolveSynopsisPreferredTrans("gb:westcott");
   const lxxTrans = resolveSynopsisPreferredTrans("gb:lxx");
   const wlcTrans = resolveSynopsisPreferredTrans("gb:wlc");
+  const resolveWitnessOtRef = (transId) => {
+    const eff = transId || state.trans1;
+    if (eff === "gb:lxx" || eff === "gb:wlc" || eff === "gb:aleppo") {
+      const p = parseRefStringToTarget(otRef, false, "it");
+      if (p && Number(p.bookId) === 29 && Number(p.chapter) === 2) {
+        const vs = parseVerseSpecToArray(p.vSpec);
+        if (vs.length && vs.every(v => v >= 28 && v <= 32)) {
+          return `Gioele 3:${shiftSplitPsalmVerseSpec(p.vSpec, -27)}`;
+        }
+      }
+      if (p && Number(p.bookId) === 32 && Number(p.chapter) === 1) {
+        const vs = parseVerseSpecToArray(p.vSpec);
+        if (vs.length === 1 && vs[0] === 17) {
+          return "Giona 2:1";
+        }
+      }
+      if (p && Number(p.bookId) === 39 && Number(p.chapter) === 4) {
+        const vs = parseVerseSpecToArray(p.vSpec);
+        if (vs.length && vs.every(v => v >= 1 && v <= 6)) {
+          return `Malachia 3:${shiftSplitPsalmVerseSpec(p.vSpec, 18)}`;
+        }
+      }
+    }
+    return otRef;
+  };
   openSynopsisView(null, false, {
     presetId: "",
     title: titleStr || `3 Testimoni: ${ntRef} ↔ ${otRef}`,
@@ -16215,8 +16290,8 @@ function openThreeWitnessesSynopsis(otRef, ntRef, titleStr = "", noteStr = "") {
     diff: false,
     cols: [
       { ref: ntRef, transId: ntTrans },
-      { ref: otRef, transId: lxxTrans },
-      { ref: otRef, transId: wlcTrans }
+      { ref: resolveWitnessOtRef(lxxTrans), transId: lxxTrans },
+      { ref: resolveWitnessOtRef(wlcTrans), transId: wlcTrans }
     ]
   });
 }
@@ -16337,6 +16412,8 @@ function getSynopsisLxxPsalmToggleInfo(col) {
   const parsed = col.parsed || parseRefStringToTarget(col.ref, false, "it");
   if (!parsed) return null;
   const joelTitle = "Alterna versificazione Gioele: Bibbie moderne (2:28-32) ↔ Testo Masoretico / Settanta (3:1-5)";
+  const jonahTitle = "Alterna versificazione Giona: Bibbie moderne (1:17) ↔ Testo Masoretico / Settanta (2:1)";
+  const malTitle = "Alterna versificazione Malachia: Bibbie moderne (4:1-6) ↔ Testo Masoretico / Settanta (3:19-24)";
   const psalmTitle = "Alterna numerazione Salmi Masoretica ↔ Settanta (LXX; nei Salmi con soprascritta il versetto LXX può slittare di +1)";
   // Supporto versificazione Gioele: MT/LXX (4 capitoli: 3:1-5) ↔ Bibbie IT/EN (3 capitoli: 2:28-32)
   if (Number(parsed.bookId) === 29) {
@@ -16358,6 +16435,54 @@ function getSynopsisLxxPsalmToggleInfo(col) {
         altRef: `Gioele 2:${shiftedSpec}`,
         label: `⇄ IT Gl 2:${shiftedSpec}`,
         title: joelTitle,
+        nextShifted: false
+      };
+    }
+    return null;
+  }
+  // Supporto versificazione Giona: MT/LXX (2:1) ↔ Bibbie IT/EN (1:17)
+  if (Number(parsed.bookId) === 32) {
+    const gCh = Number(parsed.chapter) || 0;
+    const gVerses = parseVerseSpecToArray(parsed.vSpec);
+    const isOrigJonah = effTrans === "gb:lxx" || effTrans === "gb:wlc" || effTrans === "gb:aleppo";
+    if (isOrigJonah && gCh === 1 && gVerses.length === 1 && gVerses[0] === 17) {
+      return {
+        altRef: "Giona 2:1",
+        label: `⇄ ${effTrans === "gb:lxx" ? "LXX" : "MT"} Gio 2:1`,
+        title: jonahTitle,
+        nextShifted: true
+      };
+    }
+    if (!isOrigJonah && gCh === 2 && gVerses.length === 1 && gVerses[0] === 1) {
+      return {
+        altRef: "Giona 1:17",
+        label: "⇄ IT Gio 1:17",
+        title: jonahTitle,
+        nextShifted: false
+      };
+    }
+    return null;
+  }
+  // Supporto versificazione Malachia: MT/LXX (3 capitoli: 3:19-24) ↔ Bibbie IT/EN (4 capitoli: 4:1-6)
+  if (Number(parsed.bookId) === 39) {
+    const mCh = Number(parsed.chapter) || 0;
+    const mVerses = parseVerseSpecToArray(parsed.vSpec);
+    const isOrigThreeCh = effTrans === "gb:lxx" || effTrans === "gb:wlc" || effTrans === "gb:aleppo";
+    if (isOrigThreeCh && mCh === 4 && mVerses.length && mVerses.every(v => v >= 1 && v <= 6)) {
+      const shiftedSpec = shiftSplitPsalmVerseSpec(parsed.vSpec, 18);
+      return {
+        altRef: `Malachia 3:${shiftedSpec}`,
+        label: `⇄ ${effTrans === "gb:lxx" ? "LXX" : "MT"} Mal 3:${shiftedSpec}`,
+        title: malTitle,
+        nextShifted: true
+      };
+    }
+    if (!isOrigThreeCh && mCh === 3 && mVerses.length && mVerses.every(v => v >= 19 && v <= 24)) {
+      const shiftedSpec = shiftSplitPsalmVerseSpec(parsed.vSpec, -18);
+      return {
+        altRef: `Malachia 4:${shiftedSpec}`,
+        label: `⇄ IT Mal 4:${shiftedSpec}`,
+        title: malTitle,
         nextShifted: false
       };
     }
@@ -17492,17 +17617,20 @@ function onVerseClick(verseNum, text) {
   // CASO 1: La voce STA LEGGENDO (o è in pausa su) i versetti selezionati in questo istante ->
   // Qualsiasi versetto toccato (nuovo o già letto) viene accodato subito in coda alla lettura!
   if ((bmAudioPlaying || bmAudioPaused) && bmSelectionReadingActive) {
-    selectedVersesMap.set(vNum, vText);
-    pendingOrangeVersesSet.add(vNum);
-    pendingOrangeOrder = pendingOrangeOrder.filter(n => n !== vNum);
-    pendingOrangeOrder.push(vNum);
-    if (row) {
-      row.classList.remove("bm-verse-selected");
-      row.classList.add("bm-verse-queued-orange");
-    }
+    const beforeLen = activeTtsQueue.length;
     appendVerseToLiveTtsQueue(vNum, vText);
-    syncSelectedVersesState();
-    setVerseActionBarVisible(true);
+    if (activeTtsQueue.length > beforeLen) {
+      selectedVersesMap.set(vNum, vText);
+      pendingOrangeVersesSet.add(vNum);
+      pendingOrangeOrder = pendingOrangeOrder.filter(n => n !== vNum);
+      pendingOrangeOrder.push(vNum);
+      if (row) {
+        row.classList.remove("bm-verse-selected");
+        row.classList.add("bm-verse-queued-orange");
+      }
+      syncSelectedVersesState();
+      setVerseActionBarVisible(true);
+    }
     return;
   }
 
@@ -27465,7 +27593,7 @@ function renderReadingPlanModalContent(scrollToToday = true) {
         ${paceHtml}
       </div>
       <div style="width:100%; height:5px; background:var(--bg-main); border-radius:999px; overflow:hidden;">
-        <div style="width:${Math.max(pct, doneCount > 0 ? 2 : 0)}%; height:100%; background:linear-gradient(90deg, #00b0ff, #00e5ff, #ccff00); border-radius:999px; transition:width 0.3s ease;"></div>
+        <div class="rp-progress-fill" style="width:${Math.max(pct, doneCount > 0 ? 2 : 0)}%;"></div>
       </div>
       <div style="display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:11.5px; margin-top:7px; flex-wrap:wrap;">
         <label style="display:inline-flex; align-items:center; gap:5px; color:var(--text-muted); font-weight:700;">
@@ -34851,7 +34979,9 @@ async function openStudyNoteModal(verseNum, forcedBibleId = null, isExplicitLang
   const { videos, images } = resolveDeduplicatedVerseMedia(sMediaIds, extras.mediaById || {});
 
   const domRow = document.getElementById(`v_${vNum}`);
-  let versePlain = domRow ? (domRow.getAttribute("data-text") || "") : "";
+  let versePlain = (domRow && state.trans1 === resolvedBibleId)
+    ? (state.parallelCount >= 2 ? (domRow.getAttribute("data-text1") || "") : (domRow.getAttribute("data-text") || ""))
+    : "";
   try {
     const resolvedBibleObj = await getOfflineBible(resolvedBibleId);
     if (!isProModalSessionActive(sid)) return;
