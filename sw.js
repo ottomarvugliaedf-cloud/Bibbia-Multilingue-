@@ -1,5 +1,5 @@
 // Service Worker — Bibbia Multilingue PRO (23.7.78 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
-const BM_SW_VERSION = "bm-pro-shell-v23-7-78-lg8";
+const BM_SW_VERSION = "bm-pro-shell-v23-7-78";
 const BM_SW_DISPLAY_VERSION = "23.7.78";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
@@ -154,16 +154,23 @@ async function fetchValidShellAsset(relPath) {
 }
 
 let _pruneApiInFlight = null;
+let _pruneApiDirty = false;
 function pruneApiCache(cache) {
-  if (_pruneApiInFlight) return _pruneApiInFlight;
+  if (_pruneApiInFlight) {
+    _pruneApiDirty = true;
+    return _pruneApiInFlight;
+  }
   _pruneApiInFlight = (async () => {
     try {
-      const keys = await cache.keys();
-      const evictable = keys.filter((k) => !isProtectedCatalogApiUrl(k.url));
-      if (evictable.length > BM_API_CACHE_MAX) {
-        const excess = evictable.length - BM_API_CACHE_MAX;
-        await Promise.all(evictable.slice(0, excess).map((k) => cache.delete(k)));
-      }
+      do {
+        _pruneApiDirty = false;
+        const keys = await cache.keys();
+        const evictable = keys.filter((k) => !isProtectedCatalogApiUrl(k.url));
+        if (evictable.length > BM_API_CACHE_MAX) {
+          const excess = evictable.length - BM_API_CACHE_MAX;
+          await Promise.all(evictable.slice(0, excess).map((k) => cache.delete(k)));
+        }
+      } while (_pruneApiDirty);
     } catch (_e) {}
   })().finally(() => {
     _pruneApiInFlight = null;
