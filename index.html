@@ -559,6 +559,26 @@
       min-width: 0;
     }
     .book-selector-btn {
+      background: var(--surface-grad);
+      border: 1.5px solid var(--border-subtle);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px rgba(0, 0, 0, 0.38), 0 0 10px rgba(41, 182, 246, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    body.bm-lg-on .book-selector-btn {
       position: relative;
       isolation: isolate;
       background:
@@ -567,22 +587,12 @@
         var(--bm-lg-sapphire-caustic),
         var(--bm-lg-header-left-refract);
       border: none;
-      color: #ffffff;
       padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
       gap: 5px;
-      max-width: 100%;
-      white-space: nowrap;
+      overflow: visible;
       box-shadow: var(--bm-lg-sapphire-shadow);
-      transition: transform 0.14s ease, box-shadow 0.18s ease;
     }
-    .book-selector-btn::before {
+    body.bm-lg-on .book-selector-btn::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -597,8 +607,8 @@
       z-index: 1;
       pointer-events: none;
     }
-    body:not(.oled-mode) .book-selector-btn,
-    body:not(.oled-mode) .header-center-pill {
+    body.bm-lg-on:not(.oled-mode) .book-selector-btn,
+    body.bm-lg-on:not(.oled-mode) .header-center-pill {
       backdrop-filter: blur(1px) saturate(148%) brightness(1.14);
       -webkit-backdrop-filter: blur(1px) saturate(148%) brightness(1.14);
     }
@@ -664,16 +674,10 @@
     }
     /* Campo Adattivo (da Circolare a Ovale) con Scorrimento Loop per Titoli Lunghi */
     .header-center-pill {
-      position: relative;
-      isolation: isolate;
-      background:
-        var(--bm-lg-specular),
-        var(--bm-lg-sheen),
-        var(--bm-lg-ice-caustic),
-        var(--bm-lg-header-center-refract);
+      background: radial-gradient(circle at 50% 50%, #4fc3f7 0%, #1e88e5 42%, #0a367e 82%, #020b1c 100%);
       color: #ffffff;
-      border: none;
-      padding: 5px 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      padding: 5px 11px;
       min-width: 34px;
       min-height: 30px;
       max-width: min(156px, 37vw);
@@ -683,7 +687,7 @@
       letter-spacing: 0.3px;
       white-space: nowrap;
       overflow: hidden;
-      box-shadow: var(--bm-lg-ice-shadow);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), 0 0 12px rgba(41, 182, 246, 0.45);
       cursor: pointer;
       display: none;
       align-items: center;
@@ -693,7 +697,19 @@
       -webkit-user-select: none;
       transition: transform 0.14s ease, box-shadow 0.18s ease;
     }
-    .header-center-pill::before {
+    body.bm-lg-on .header-center-pill {
+      position: relative;
+      isolation: isolate;
+      background:
+        var(--bm-lg-specular),
+        var(--bm-lg-sheen),
+        var(--bm-lg-ice-caustic),
+        var(--bm-lg-header-center-refract);
+      border: none;
+      padding: 5px 12px;
+      box-shadow: var(--bm-lg-ice-shadow);
+    }
+    body.bm-lg-on .header-center-pill::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -740,7 +756,7 @@
       font-size: 14.5px;
       font-weight: 700;
     }
-    .header-controls .header-font-btn {
+    body.bm-lg-on .header-controls .header-font-btn {
       font-size: 15.5px;
       font-weight: 900;
       letter-spacing: -0.3px;
@@ -752,7 +768,7 @@
         -1.9px 3.4px 4.8px rgba(0, 4, 16, 0.86),
         -0.85px 1.6px 1.9px rgba(0, 3, 12, 0.74);
     }
-    .header-controls .header-settings-btn {
+    body.bm-lg-on .header-controls .header-settings-btn {
       font-size: 17px;
       padding: 5px 6px;
       line-height: 1;
@@ -763,14 +779,14 @@
         drop-shadow(-2.4px 4.5px 4.4px rgba(0, 4, 16, 0.86))
         drop-shadow(-1px 2.1px 1.8px rgba(0, 3, 12, 0.74));
     }
-    body.oled-mode .header-controls .header-font-btn {
+    body.bm-lg-on.oled-mode .header-controls .header-font-btn {
       color: #f2f8ff;
       text-shadow:
         0 -0.5px 0.5px rgba(255, 255, 255, 0.42),
         0 0.8px 0 rgba(0, 0, 0, 0.96),
         -1.6px 2.8px 4.2px rgba(0, 0, 0, 0.94);
     }
-    body.oled-mode .header-controls .header-settings-btn {
+    body.bm-lg-on.oled-mode .header-controls .header-settings-btn {
       filter:
         drop-shadow(-2px 3.6px 4px rgba(0, 0, 0, 0.94))
         drop-shadow(0 0 6px rgba(56, 189, 248, 0.24));
@@ -816,17 +832,60 @@
     .quick-menu-bar {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border-color);
-      padding: 6px max(10px, env(safe-area-inset-right, 10px)) 11px max(10px, env(safe-area-inset-left, 10px));
+      padding: 6px max(10px, env(safe-area-inset-right, 10px)) 6px max(10px, env(safe-area-inset-left, 10px));
       display: flex;
-      gap: 7px;
+      gap: 6px;
       overflow-x: auto;
       flex-shrink: 0;
       scrollbar-width: none;
     }
     .quick-menu-bar::-webkit-scrollbar { display: none; }
+    body.bm-lg-on .quick-menu-bar {
+      padding: 6px max(10px, env(safe-area-inset-right, 10px)) 11px max(10px, env(safe-area-inset-left, 10px));
+      gap: 7px;
+    }
+
+    /* Barra Rapida: base Classica + upgrade nativo Liquid Glass 3D (body.bm-lg-on) */
+    .quick-pill {
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+    #booksTabBtn, #readTabBtn {
+      background-color: var(--cat-2);
+      color: #ffffff;
+      border-color: var(--cat-2);
+    }
+    #booksTabBtn.highlight, #readTabBtn.highlight,
+    #booksTabBtn:active, #readTabBtn:active {
+      animation: none;
+      background: #ccff00;
+      color: #0a1b33;
+      border-color: #99cc00;
+      box-shadow: 0 0 12px rgba(204, 255, 0, 0.9);
+      font-weight: 800;
+    }
+    .quick-pill:not(#booksTabBtn):not(#readTabBtn).highlight {
+      animation: bmRadialToCyanGlow 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background: #00e5ff;
+      color: #041a42;
+      border-color: #00b8d4;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.9);
+      font-weight: 800;
+    }
 
     /* Architettura Liquid Glass 3D (B2 Cristallo Bombato) per tutte le pillole della Barra Rapida */
-    .quick-pill {
+    body.bm-lg-on .quick-pill {
       position: relative;
       isolation: isolate;
       background:
@@ -838,12 +897,7 @@
       border: none;
       padding: 5.5px 11.5px;
       border-radius: 999px;
-      font-size: 12px;
       font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
       gap: 5px;
       box-shadow: var(--bm-qp-shadow);
       transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -854,7 +908,7 @@
       --bm-qp-refract: var(--bm-lg-ice-refract);
       --bm-qp-shadow: var(--bm-lg-ice-shadow);
     }
-    .quick-pill::before {
+    body.bm-lg-on .quick-pill::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -871,36 +925,48 @@
     }
 
     /* Gruppo 1 (Libri Biblici & Lettura): identici a Cerca & Parallelo (Riposo Zaffiro → Attivo/Premuto Lime Liquid Glass) */
-    #booksTabBtn, #readTabBtn {
+    body.bm-lg-on #booksTabBtn, body.bm-lg-on #readTabBtn {
       --bm-qp-ring: var(--bm-lg-sapphire-ring);
       --bm-qp-caustic: var(--bm-lg-sapphire-caustic);
       --bm-qp-refract: var(--bm-lg-sapphire-refract);
       --bm-qp-shadow: var(--bm-lg-sapphire-shadow);
     }
-    #booksTabBtn.highlight, #readTabBtn.highlight,
-    #booksTabBtn:active, #readTabBtn:active {
+    body.bm-lg-on #booksTabBtn.highlight, body.bm-lg-on #readTabBtn.highlight,
+    body.bm-lg-on #booksTabBtn:active, body.bm-lg-on #readTabBtn:active {
       animation: none;
+      background:
+        var(--bm-qp-specular),
+        var(--bm-qp-sheen),
+        var(--bm-qp-caustic),
+        var(--bm-qp-refract);
       --bm-qp-specular: var(--bm-lg-lime-specular);
       --bm-qp-sheen: var(--bm-lg-lime-sheen);
       --bm-qp-ring: var(--bm-lg-lime-ring);
       --bm-qp-caustic: var(--bm-lg-lime-caustic);
       --bm-qp-refract: var(--bm-lg-lime-refract);
       --bm-qp-shadow: var(--bm-lg-lime-shadow);
+      box-shadow: var(--bm-qp-shadow);
       color: #ffffff;
       text-shadow: 0 1px 2.6px rgba(4, 22, 4, 0.85);
       font-weight: 800;
     }
 
     /* Gruppo 2 (Perspicacia → Scrittura del Giorno & Diff): identici a Dove? (Riposo Ghiaccio → Attivo/Premuto Corallo-Ambra Liquid Glass) */
-    .quick-pill:not(#booksTabBtn):not(#readTabBtn).highlight,
-    .quick-pill:not(#booksTabBtn):not(#readTabBtn):active {
+    body.bm-lg-on .quick-pill:not(#booksTabBtn):not(#readTabBtn).highlight,
+    body.bm-lg-on .quick-pill:not(#booksTabBtn):not(#readTabBtn):active {
       animation: none;
+      background:
+        var(--bm-qp-specular),
+        var(--bm-qp-sheen),
+        var(--bm-qp-caustic),
+        var(--bm-qp-refract);
       --bm-qp-specular: var(--bm-lg-dove-specular);
       --bm-qp-sheen: var(--bm-lg-dove-sheen);
       --bm-qp-ring: var(--bm-lg-dove-ring);
       --bm-qp-caustic: var(--bm-lg-dove-caustic);
       --bm-qp-refract: var(--bm-lg-dove-refract);
       --bm-qp-shadow: var(--bm-lg-dove-shadow);
+      box-shadow: var(--bm-qp-shadow);
       color: #ffffff;
       text-shadow: 0 1px 2.6px rgba(34, 6, 2, 0.85);
       font-weight: 800;
@@ -913,6 +979,9 @@
       align-items: center;
       justify-content: center;
       line-height: 1;
+    }
+    body.bm-lg-on .bm-pill-ico,
+    body.bm-lg-on .bm-nav-glyph {
       filter: drop-shadow(-1.3px 2.2px 1.8px rgba(0, 4, 16, 0.68));
     }
 
@@ -3178,6 +3247,7 @@ body.oled-mode .pub-ref-badge {
   }
   body.oled-mode .bm-drawer-quick-btn,
   body.oled-mode .rp-banner,
+  body.oled-mode:not(.bm-lg-on) .book-selector-btn,
   body.oled-mode:not(.bm-paper-on) .bp-ref {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.9);
   }
@@ -6265,8 +6335,54 @@ body.oled-mode .pub-ref-badge {
   }
 
 
-  /* ===== PULSANTI GRANDI BIBBIA & PUBBLICAZIONI: LIQUID GLASS 3D STILE CERCA/PARALLELO (RIPOSO) + AMBRA/LIME (ATTIVI) ===== */
-  main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn) {
+  /* ===== PULSANTI GRANDI BIBBIA & PUBBLICAZIONI: MODALITÀ CLASSICA (body:not(.bm-lg-on)) ===== */
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .chapter-nav-btns .nav-btn:not(.bm-back-history-btn) {
+    background: var(--bm-bg, var(--surface-base));
+    border: 1px solid var(--bm-bdr, var(--border-color));
+    color: var(--bm-color, var(--text-main));
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-back-history-btn {
+    background: var(--primary-main);
+    color: #ffffff;
+    border-color: var(--primary-light);
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-copy-hl-btn,
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-omni-study-btn {
+    border-color: #00e5ff;
+    color: #84ffff;
+    font-weight: 800;
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .chapter-nav-btns .nav-btn.bm-today-active {
+    background: #00e5ff;
+    color: #041a42;
+    border-color: #84ffff;
+    font-weight: 900;
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-deepen-btn {
+    border-color: #00e5ff;
+    color: #00e5ff;
+    font-weight: 800;
+  }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-rp-footer-btn { border-color: #00e5ff; }
+  body:not(.bm-lg-on) main:not(.bm-paper-reading) .nav-btn.bm-rp-footer-btn.done { border-color: #4caf50; color: #69f0ae; }
+  body.dark-mode:not(.bm-lg-on) main:not(.bm-paper-reading) .bm-study-ribbon-btn {
+    background: #0d1d33;
+    border-color: #29b6f6;
+    color: #e6f1ff;
+  }
+  body.oled-mode:not(.bm-lg-on) main:not(.bm-paper-reading) .bm-study-doc-cat-btn:not(.active),
+  body.oled-mode:not(.bm-lg-on) main:not(.bm-paper-reading) .bm-study-ribbon-btn {
+    background: #0a0a0a;
+    border-color: #2b2b2b;
+    color: #f5f5f5;
+  }
+  body.oled-mode:not(.bm-lg-on) main:not(.bm-paper-reading) .bm-study-ribbon-btn.accent {
+    border-color: #38bdf8;
+    color: #84ffff;
+  }
+
+  /* ===== PULSANTI GRANDI BIBBIA & PUBBLICAZIONI: LIQUID GLASS 3D (body.bm-lg-on) ===== */
+  body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn) {
     position: relative;
     isolation: isolate;
     border: none;
@@ -6280,7 +6396,7 @@ body.oled-mode .pub-ref-badge {
     box-shadow: var(--bm-lg-sapphire-shadow);
     transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
-  main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn)::before {
+  body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn)::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -6295,20 +6411,20 @@ body.oled-mode .pub-ref-badge {
     z-index: 1;
     pointer-events: none;
   }
-  main:not(.bm-paper-reading) .bm-si-mode-bar {
+  body.bm-lg-on main:not(.bm-paper-reading) .bm-si-mode-bar {
     gap: 5px;
     padding: 4px 5px 6px 5px;
     background: transparent;
     border: none;
   }
-  main:not(.bm-paper-reading) .bm-study-lang-bar {
+  body.bm-lg-on main:not(.bm-paper-reading) .bm-study-lang-bar {
     padding: 7px 10px 10px 10px;
   }
-  main:not(.bm-paper-reading) .bm-study-lang-pills {
+  body.bm-lg-on main:not(.bm-paper-reading) .bm-study-lang-pills {
     gap: 6px;
   }
   /* Stati attivi / selezionati sui tasti grandi delle pubblicazioni: Liquid Glass Ambra-Lime morbido e mai abbagliante */
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-today-active,
     .bm-si-mode-btn.active,
     .bm-study-doc-cat-btn.active,
@@ -6327,7 +6443,7 @@ body.oled-mode .pub-ref-badge {
     text-shadow: 0 1px 2.6px rgba(24, 14, 2, 0.88);
     font-weight: 900;
   }
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-today-active,
     .bm-si-mode-btn.active,
     .bm-study-doc-cat-btn.active,
@@ -6338,8 +6454,8 @@ body.oled-mode .pub-ref-badge {
   )::before {
     background: var(--bm-lg-amberlime-ring);
   }
-  /* Pulsanti azione/navigazione elevati (🌐 6 Pilastri, Indietro cronologia, Approfondisci, Note Studio OmniSearch): Liquid Glass Ghiaccio con text-shadow protettivo */
-  main:not(.bm-paper-reading) :is(
+  /* Pulsanti azione/navigazione elevati (🛰️ 6 Pilastri, Indietro cronologia, Approfondisci, Note Studio OmniSearch): Liquid Glass Ghiaccio con text-shadow protettivo */
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .search-btn.bm-btn-action-accent,
     .nav-btn.bm-back-history-btn,
     .nav-btn.bm-deepen-btn,
@@ -6354,7 +6470,7 @@ body.oled-mode .pub-ref-badge {
     color: #ffffff;
     text-shadow: 0 1px 2.4px rgba(2, 16, 44, 0.85);
   }
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .search-btn.bm-btn-action-accent,
     .nav-btn.bm-back-history-btn,
     .nav-btn.bm-deepen-btn,
@@ -6363,7 +6479,7 @@ body.oled-mode .pub-ref-badge {
     background: var(--bm-lg-ice-ring);
   }
   /* Pulsanti semantici di conferma/completamento/importazione (Confronta / Piano completato / Carica modulo): Liquid Glass smeraldo coerente */
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-btn-action-confirm,
     .search-btn.bm-btn-action-confirm,
     .nav-btn.bm-rp-footer-btn.done
@@ -6377,7 +6493,7 @@ body.oled-mode .pub-ref-badge {
     color: #ffffff;
     text-shadow: 0 1px 2.4px rgba(4, 22, 8, 0.85);
   }
-  main:not(.bm-paper-reading) :is(
+  body.bm-lg-on main:not(.bm-paper-reading) :is(
     .nav-btn.bm-btn-action-confirm,
     .search-btn.bm-btn-action-confirm,
     .nav-btn.bm-rp-footer-btn.done
@@ -6392,6 +6508,11 @@ body.oled-mode .pub-ref-badge {
     .bm-drawer-panel .nav-btn:not(:disabled):active,
     .modal-card .search-btn:not(:disabled):active,
     .modal-card .bm-study-lang-btn:active,
+    body:not(.bm-lg-on) .book-selector-btn:active,
+    body:not(.bm-lg-on) .header-center-pill:active,
+    body:not(.bm-lg-on) .icon-btn:active,
+    body:not(.bm-lg-on) .quick-pill:not(#booksTabBtn):not(#readTabBtn):active,
+    body:not(.bm-lg-on) main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active,
     .badge-btn:not(:disabled):active,
     .icon-btn:not(.header-font-btn):not(.header-settings-btn):active,
     .chapter-tile:active,
@@ -6414,14 +6535,14 @@ body.oled-mode .pub-ref-badge {
       font-weight: 800;
       transform: scale(0.97);
     }
-    .header-controls .header-font-btn:active,
-    .header-controls .header-settings-btn:active {
+    body.bm-lg-on .header-controls .header-font-btn:active,
+    body.bm-lg-on .header-controls .header-settings-btn:active {
       transform: scale(0.92);
       color: #84ffff;
     }
-    .book-selector-btn:active,
-    .header-center-pill:active,
-    main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active {
+    body.bm-lg-on .book-selector-btn:active,
+    body.bm-lg-on .header-center-pill:active,
+    body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active {
       animation: none;
       background:
         var(--bm-lg-amberlime-specular),
@@ -6433,12 +6554,12 @@ body.oled-mode .pub-ref-badge {
       text-shadow: 0 1px 2.6px rgba(24, 14, 2, 0.88);
       transform: scale(0.96);
     }
-    .book-selector-btn:active::before,
-    .header-center-pill:active::before,
-    main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active::before {
+    body.bm-lg-on .book-selector-btn:active::before,
+    body.bm-lg-on .header-center-pill:active::before,
+    body.bm-lg-on main:not(.bm-paper-reading) :is(.nav-btn, .search-btn, .bm-si-mode-btn, .bm-study-doc-cat-btn, .bm-study-lang-btn, .bm-study-ribbon-btn):not(:disabled):active::before {
       background: var(--bm-lg-amberlime-ring);
     }
-    .quick-pill:active {
+    body.bm-lg-on .quick-pill:active {
       transform: scale(0.96);
     }
     .bm-theme-swatch:active {
@@ -7176,7 +7297,7 @@ body.oled-mode .pub-ref-badge {
       <div class="chapter-nav-btns">
         <button type="button" class="bp-vbtn" onclick="bpStepAdjacentMap(-1)" title="Cartina precedente" aria-label="Cartina precedente">◀</button>
         <button type="button" class="bp-vbtn" onclick="bpStepAdjacentMap(1)" title="Cartina successiva" aria-label="Cartina successiva">▶</button>
-        <button type="button" class="bp-vbtn" onclick="bpToggleSheet()" title="Elenco ricercabile dei luoghi">📋 Luoghi</button>
+        <button type="button" class="bp-vbtn" onclick="bpToggleSheet()" title="Elenco ricercabile dei luoghi">🧭 Luoghi</button>
         <button type="button" class="bp-vbtn" onclick="closeMapViewer()" title="Torna indietro" aria-label="Chiudi visualizzatore cartina">✕</button>
       </div>
     </div>
@@ -10292,7 +10413,7 @@ function showBooksView() {
       <button type="button" class="bm-study-ribbon-btn accent" onclick="openStudyDocsCategory('intro', 0, '${safeStudyId}')">❓ Intro & 20 Domande</button>
       <button type="button" class="bm-study-ribbon-btn accent" onclick="openStudyDocsCategory('appendices', 0, '${safeStudyId}')">📑 Appendici A/B/C</button>
       <button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('media', 0, '${safeStudyId}')">🖼️ Galleria & Temi</button>
-      <button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('all', 0, '${safeStudyId}')">📚 Indice Studio</button>
+      <button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('all', 0, '${safeStudyId}')">🗂️ Indice Studio</button>
     </div>` : "";
   main.innerHTML = `
     ${studyTopBar}
@@ -15677,7 +15798,7 @@ function renderSynopsisPresetsModalBody() {
       <button type="button" class="bm-unit-tab-btn ${cat === "all" ? "active" : ""}" onclick="switchSynopsisPresetCat('all')">🗂️<br>Tutti (${BM_SYNOPSIS_PRESETS.length})</button>
       <button type="button" class="bm-unit-tab-btn ${cat === "gospels" ? "active" : ""}" onclick="switchSynopsisPresetCat('gospels')">📖<br>Sinottici</button>
       <button type="button" class="bm-unit-tab-btn ${cat === "ot_nt" ? "active" : ""}" onclick="switchSynopsisPresetCat('ot_nt')">🔗<br>AT → NT</button>
-      <button type="button" class="bm-unit-tab-btn ${cat === "ot_par" ? "active" : ""}" onclick="switchSynopsisPresetCat('ot_par')">📜<br>Re / Cr</button>
+      <button type="button" class="bm-unit-tab-btn ${cat === "ot_par" ? "active" : ""}" onclick="switchSynopsisPresetCat('ot_par')">👑<br>Re / Cr</button>
     </div>`;
   const cardsHtml = list.map(p => `
     <div role="button" tabindex="0" class="bm-syn-preset-card ${p.id === bmSynopsisState.presetId ? "active" : ""}" onclick="pickSynopsisPresetFromModal('${p.id}')">
@@ -16051,6 +16172,7 @@ const BM_DEFAULT_SETTINGS = {
   unitLinks: true,
   morphLinks: true,
   paperMode: false,
+  liquidGlass: true,
   bilingualTts: false,
   exitAnimStyle: "hand",
   openCard: "aspetto"
@@ -16365,6 +16487,7 @@ function applyBmSettingsToDOM() {
   document.documentElement.style.setProperty("--bm-text-hyphens", bmSettings.textAlign === "justify" ? "auto" : "manual");
   document.body.classList.toggle("bm-hide-inline-badges", bmSettings.showInlineBadges === false);
   document.body.classList.toggle("bm-paper-on", bmSettings.paperMode === true);
+  document.body.classList.toggle("bm-lg-on", bmSettings.liquidGlass !== false);
   syncBmPaperMode();
 }
 
@@ -16538,15 +16661,22 @@ function renderSettingsDrawerContent() {
         <div class="bm-set-row">
           <span>Tema Colore <span class="bm-theme-cur-tag">${state.themeMode === 'oled' ? 'OLED' : (state.themeMode === 'dark' ? 'Scuro' : 'Blu')}</span></span>
           <div class="bm-theme-palette" role="group" aria-label="Tavolozza Tema Colore">
-            <button type="button" class="bm-theme-swatch light ${state.themeMode === 'light' ? 'active' : ''}" title="Tema Blu Zaffiro" aria-label="Tema Blu Zaffiro" aria-pressed="${state.themeMode === 'light' ? 'true' : 'false'}" onclick="setBmThemeDirect('light')">☀️</button>
-            <button type="button" class="bm-theme-swatch dark ${state.themeMode === 'dark' ? 'active' : ''}" title="Tema Scuro Notte" aria-label="Tema Scuro Notte" aria-pressed="${state.themeMode === 'dark' ? 'true' : 'false'}" onclick="setBmThemeDirect('dark')">🌙</button>
-            <button type="button" class="bm-theme-swatch oled ${state.themeMode === 'oled' ? 'active' : ''}" title="Tema OLED True-Black" aria-label="Tema OLED True-Black" aria-pressed="${state.themeMode === 'oled' ? 'true' : 'false'}" onclick="setBmThemeDirect('oled')">🌕</button>
+            <button type="button" class="bm-theme-swatch light ${state.themeMode === 'light' ? 'active' : ''}" title="Tema Blu Zaffiro" aria-label="Tema Blu Zaffiro" aria-pressed="${state.themeMode === 'light' ? 'true' : 'false'}" onclick="setBmThemeDirect('light')">🌞</button>
+            <button type="button" class="bm-theme-swatch dark ${state.themeMode === 'dark' ? 'active' : ''}" title="Tema Scuro Notte" aria-label="Tema Scuro Notte" aria-pressed="${state.themeMode === 'dark' ? 'true' : 'false'}" onclick="setBmThemeDirect('dark')">🌃</button>
+            <button type="button" class="bm-theme-swatch oled ${state.themeMode === 'oled' ? 'active' : ''}" title="Tema OLED True-Black" aria-label="Tema OLED True-Black" aria-pressed="${state.themeMode === 'oled' ? 'true' : 'false'}" onclick="setBmThemeDirect('oled')">🌑</button>
           </div>
         </div>
         <div class="bm-set-row">
-          <span>📜 Modalità Carta (stile Kindle)</span>
+          <span>🗞️ Modalità Carta (stile Kindle)</span>
           <label class="bm-switch">
             <input type="checkbox" aria-label="Modalità Carta stile Kindle" ${bmSettings.paperMode === true ? 'checked' : ''} onchange="setBmSettingProp('paperMode', this.checked, true)">
+            <span class="bm-slider"></span>
+          </label>
+        </div>
+        <div class="bm-set-row">
+          <span>🫧 Liquid Glass 3D</span>
+          <label class="bm-switch">
+            <input type="checkbox" aria-label="Effetto ottico Liquid Glass 3D" ${bmSettings.liquidGlass !== false ? 'checked' : ''} onchange="setBmSettingProp('liquidGlass', this.checked, true)">
             <span class="bm-slider"></span>
           </label>
         </div>
@@ -16617,7 +16747,7 @@ function renderSettingsDrawerContent() {
             🧹 Svuota Cache Capitoli Online
           </button>
           <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(41,182,246,0.75); --bm-bg:var(--primary-dark);" onclick="checkBmPwaUpdates()">
-            🔄 Stato Offline PWA & Aggiornamenti
+            🩺 Stato Offline PWA & Aggiornamenti
           </button>
         </div>
       </div>
@@ -16759,7 +16889,7 @@ function renderSettingsDrawerContent() {
           </label>
         </div>
         <div class="bm-set-row">
-          <span>🌐 Lettura alternata in Parallelo (2x / 3x)</span>
+          <span>🗣️ Lettura alternata in Parallelo (2x / 3x)</span>
           <label class="bm-switch">
             <input type="checkbox" aria-label="Lettura alternata in Parallelo 2x o 3x" ${bmSettings.bilingualTts === true ? 'checked' : ''} onchange="setBmTtsBilingual(this.checked, 'drawer-switch')">
             <span class="bm-slider"></span>
@@ -16772,7 +16902,7 @@ function renderSettingsDrawerContent() {
     <div class="bm-acc-card ${openId === 'moduli' ? 'open' : ''}" data-card="moduli">
       <button type="button" class="bm-acc-head" aria-expanded="${openId === 'moduli' ? 'true' : 'false'}" onclick="toggleSettingsAccordion('moduli')">
         <div class="bm-acc-head-left">
-          <span class="bm-acc-icon">📚</span>
+          <span class="bm-acc-icon">🧩</span>
           <div>
             <div class="bm-acc-label">${catCountStr ? `Moduli & ${catCountStr} Bibbie` : "Moduli & Catalogo Bibbie"}</div>
             <div class="bm-acc-sub">Catalogo globale, EPUB, Perspicacia, Cartine</div>
@@ -16786,7 +16916,7 @@ function renderSettingsDrawerContent() {
             ⬇️ ${catCountStr ? `Catalogo ${catCountStr} Bibbie / Lingue` : "Catalogo Globale Bibbie / Lingue"} (${state.downloadedBibles.length} attive)
           </button>
           <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#2e7d32; --btn-glow:rgba(76,175,80,0.75); --bm-bg:#2e7d32;" onclick="closeSettingsDrawer(); openBackupModal();">
-            📗 Importa Moduli Offline (.epub / .zip / .json)
+            🗄️ Importa Moduli Offline (.epub / .zip / .json)
           </button>
         </div>
       </div>
@@ -19185,7 +19315,7 @@ function showSearchView(fromBack = false) {
     <div class="search-box">
       <input type="text" id="searchInput" class="search-input" aria-label="Cerca nella Bibbia o nei 6 Pilastri" placeholder="Parola, frase o versetto (tieni premuto 🔍 Cerca per Salto Rapido)..." onkeydown="if(event.key==='Enter') executeSearch(1)">
       <button type="button" class="search-btn" onclick="executeSearch(1)">🔍 Bibbia</button>
-      <button type="button" class="search-btn bm-btn-action-accent" onclick="executeOmniSearch()" title="Cerca contemporaneamente in Appunti/Preferiti, Perspicacia, Tutta la Scrittura, Cartine, Scrittura del Giorno e Bibbia">🌐 6 Pilastri</button>
+      <button type="button" class="search-btn bm-btn-action-accent" onclick="executeOmniSearch()" title="Cerca contemporaneamente in Appunti/Preferiti, Perspicacia, Tutta la Scrittura, Cartine, Scrittura del Giorno e Bibbia">🛰️ 6 Pilastri</button>
       <button type="button" class="search-btn bm-btn-action-deep" onclick="openQuickJumpModal()" title="Salto Rapido al Passaggio (es. Gv 3 16)">⚡ Passo</button>
     </div>
     ${renderWolLibraryPillsHtml('searchInput')}
@@ -19205,7 +19335,7 @@ function showSearchView(fromBack = false) {
       </select>
     </div>
     <div id="bmRecentSearchesBar" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; align-items:center;"></div>
-    <div id="searchResults"><div class="loader">Inserisci una parola o frase (modalità <b>Parola intera</b> attiva di default; supporta <b>AND / OR / NOT</b>, prossimità <b>NEAR/5</b>, radici con <code>*</code> es. <code>giust*</code>, <code>-parola</code> per escludere e virgolette, es. <code>patto NEAR/5 sangue</code>) e premi <b>🔍 Bibbia</b> per risultati + <b>🔥 Mappa Termica 66 Libri</b>, oppure <b>🌐 6 Pilastri</b>.</div></div>
+    <div id="searchResults"><div class="loader">Inserisci una parola o frase (modalità <b>Parola intera</b> attiva di default; supporta <b>AND / OR / NOT</b>, prossimità <b>NEAR/5</b>, radici con <code>*</code> es. <code>giust*</code>, <code>-parola</code> per escludere e virgolette, es. <code>patto NEAR/5 sangue</code>) e premi <b>🔍 Bibbia</b> per risultati + <b>🔥 Mappa Termica 66 Libri</b>, oppure <b>🛰️ 6 Pilastri</b>.</div></div>
   `;
   renderRecentSearchChips();
   if (fromBack && lastSearchKind === "omni" && cachedOmniQuery && cachedOmniHtml) {
@@ -20709,7 +20839,7 @@ function removeSingleHighlightFromSaved(hlKey) {
 async function copyFilteredHighlightsDossier(btnEl) {
   const cards = document.querySelectorAll(".bm-hl-saved-item");
   if (!cards.length) return;
-  const lines = [`━━━ 🎨 DOSSIER VERSETTI EVIDENZIATI (${savedColorFilter === "ALL" ? "Tutti i colori" : savedColorFilter.replace("hl-", "").toUpperCase()}) ━━━`];
+  const lines = [`━━━ 🌈 DOSSIER VERSETTI EVIDENZIATI (${savedColorFilter === "ALL" ? "Tutti i colori" : savedColorFilter.replace("hl-", "").toUpperCase()}) ━━━`];
   cards.forEach(c => {
     const ref = c.getAttribute("data-ref") || "";
     const txt = c.getAttribute("data-vtext") || "";
@@ -20788,7 +20918,7 @@ function renderSavedListsOnly() {
         ${filteredHl.map(h => `
             <div class="result-card bm-hl-saved-item ${escapeHtml(h.cls)}" data-ref="${escapeHtml(h.fullRef)}" data-vtext="${escapeHtml(h.vTxt)}" style="margin-bottom:0; padding:10px 12px;" onclick="openRef(${h.bookId}, ${h.chapter}, ${h.verse})">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:${h.vTxt ? '4px' : '0'};">
-                <span role="button" tabindex="0" class="bm-hl-title" onclick="event.stopPropagation(); openRef(${h.bookId}, ${h.chapter}, ${h.verse})">🎨 ${escapeHtml(h.fullRef)}</span>
+                <span role="button" tabindex="0" class="bm-hl-title" onclick="event.stopPropagation(); openRef(${h.bookId}, ${h.chapter}, ${h.verse})">🌈 ${escapeHtml(h.fullRef)}</span>
                 <span role="button" tabindex="0" class="bm-hl-remove" onclick="event.stopPropagation(); removeSingleHighlightFromSaved('${escapeJsStr(h.key)}')" title="Rimuovi evidenziazione">✕ Rimuovi</span>
               </div>
               ${h.vTxt ? `<div class="bm-hl-body">"${escapeHtml(h.vTxt)}"</div>` : ""}
@@ -20886,7 +21016,7 @@ async function showSavedView(fromBack = false) {
     ${searchBarHtml}
     <div id="bmSavedBookmarksWrap"></div>
     <div class="section-title" style="margin-top:18px;">
-      <span>🎨 Versetti Evidenziati per Colore</span>
+      <span>🌈 Versetti Evidenziati per Colore</span>
       <span id="bmSavedHlCount">${hlEntries.length} totali</span>
     </div>
     ${colorPillsHtml}
@@ -23108,7 +23238,7 @@ const BM_VERSE_CARD_THEMES = {
     header: "rgba(180, 232, 255, 0.9)", text: "#ffffff", ref: "#ffd54f", trans: "#84ffff"
   },
   paper: {
-    label: "📜 Carta",
+    label: "🗞️ Carta",
     bg1: "#f7f1e3", bg2: "#efe6d2", bg3: "#e5d7bb",
     frame: "rgba(140, 88, 24, 0.55)", innerFrame: "rgba(140, 88, 24, 0.24)",
     header: "#6b4c24", text: "#1e1b16", ref: "#8c5818", trans: "#5c5446"
@@ -23343,7 +23473,7 @@ async function openBackupModal() {
   const impBadge = (key) => `<span class="bm-imp-badge" data-imp-badge-key="${escapeHtml(key)}">${isBackupModuleInstalled(key) ? "✔ Offline" : ""}</span>`;
   if (!openProModal("💾 Backup & Importazione Moduli Offline", `
     <div class="epub-import-status bm-backup-status-sticky" role="status" aria-live="polite"></div>
-    <div class="section-title"><span>📗 Importa Moduli & Bibbie Offline</span></div>
+    <div class="section-title"><span>🗄️ Importa Moduli & Bibbie Offline</span></div>
     <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.45;">
       Seleziona il file corrispondente dal dispositivo. I moduli già salvati mostrano <b>✔ Offline</b> (puoi gestirli o eliminarli da <b>📦 Migra / Gestisci Libreria Offline</b>):
     </p>
@@ -23409,15 +23539,15 @@ async function openBackupModal() {
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'gb:nwt_tpo', 'TNM (PT)')">
       </label>
       <label role="button" tabindex="0" class="search-btn bm-imp-btn" style="padding:9px; --bm-bg:#0277bd;">
-        <span>📗 Carica Nuova Riveduta (.epub completo)</span>${impBadge("epub:nr")}
+        <span>📓 Carica Nuova Riveduta (.epub completo)</span>${impBadge("epub:nr")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:nr', 'Nuova Riveduta')">
       </label>
       <label role="button" tabindex="0" class="search-btn bm-imp-btn" style="padding:9px; --bm-bg:#0277bd;">
-        <span>📘 Carica Nuova Diodati (.epub completo)</span>${impBadge("epub:nd")}
+        <span>📔 Carica Nuova Diodati (.epub completo)</span>${impBadge("epub:nd")}
         <input type="file" accept=".epub,application/epub+zip" style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:nd', 'Nuova Diodati')">
       </label>
       <label role="button" tabindex="0" class="search-btn bm-imp-btn" style="padding:9px; --bm-bg:#0277bd;">
-        <span>📙 Carica Bibbia CEI 2008 (Seleziona VT e/o NT .epub)</span>${impBadge("epub:cei")}
+        <span>📒 Carica Bibbia CEI 2008 (Seleziona VT e/o NT .epub)</span>${impBadge("epub:cei")}
         <input type="file" accept=".epub,application/epub+zip" multiple style="display:none;" onchange="importUniversalEpubFiles(event, 'epub:cei', 'CEI 2008')">
       </label>
       <label role="button" tabindex="0" class="search-btn bm-imp-btn" style="padding:9px; --bm-bg:#00838f;">
@@ -26347,9 +26477,9 @@ function bpRenderChips() {
   } else if (map.hasGrid && map.grid && Array.isArray(map.grid.letters) && map.grid.letters.length) {
     const firstCol = map.grid.letters[0];
     const lastCol = map.grid.letters[map.grid.letters.length - 1];
-    captionEl.innerHTML = `<span class="bp-chiplabel">Griglia ${escapeHtml(firstCol)}–${escapeHtml(lastCol)} × 1–${map.grid.rows} · Tocca 📋 Luoghi per l’elenco</span>`;
+    captionEl.innerHTML = `<span class="bp-chiplabel">Griglia ${escapeHtml(firstCol)}–${escapeHtml(lastCol)} × 1–${map.grid.rows} · Tocca 🧭 Luoghi per l’elenco</span>`;
   } else {
-    captionEl.innerHTML = `<span class="bp-chiplabel">Cartina senza griglia · Tocca 📋 Luoghi per l’elenco dei nomi</span>`;
+    captionEl.innerHTML = `<span class="bp-chiplabel">Cartina senza griglia · Tocca 🧭 Luoghi per l’elenco dei nomi</span>`;
   }
 }
 function bpBindGestures() {
@@ -26453,7 +26583,7 @@ function bpToggleSheet() {
   sh.classList.add("open");
 }
 function bpSheetHtml(map) {
-  let h = `<div class="bp-sheet-head"><span class="bp-sheet-title">📋 Luoghi sulla cartina</span><button type="button" class="bp-vbtn" style="padding:3px 9px;" onclick="bpToggleSheet()" aria-label="Chiudi elenco luoghi">✕</button></div><input type="search" class="bp-search" aria-label="Filtra i nomi di questa cartina" placeholder="🔍 Filtra i nomi di questa cartina" oninput="bpSheetFilter(this.value)" autocomplete="off">`;
+  let h = `<div class="bp-sheet-head"><span class="bp-sheet-title">🧭 Luoghi sulla cartina</span><button type="button" class="bp-vbtn" style="padding:3px 9px;" onclick="bpToggleSheet()" aria-label="Chiudi elenco luoghi">✕</button></div><input type="search" class="bp-search" aria-label="Filtra i nomi di questa cartina" placeholder="🔍 Filtra i nomi di questa cartina" oninput="bpSheetFilter(this.value)" autocomplete="off">`;
   if (map.symbols && map.symbols.length) h += `<div class="bp-note">${map.symbols.map(s => `<b>${escapeHtml(s.symbol)}</b> ${escapeHtml(s.meaning)}`).join(" &nbsp; ")}</div>`;
   (map.notes || []).forEach(n => { h += `<div class="bp-note">${escapeHtml(n)}</div>`; });
   if (map.regionsTable) {
@@ -26921,7 +27051,7 @@ function applyStudioBackupObject(parsed, mode = "replace") {
       const validExit = ["hand", "scroll"];
       const validCards = ["", "aspetto", "backup", "feedback", "speciali", "audio", "moduli"];
       const nextSet = { ...BM_DEFAULT_SETTINGS, ...bmSettings };
-      ["haptic", "soundTick", "showInlineBadges", "showFootnotes", "showOutlines", "showStudyBadges", "messianicBulb", "nameLinks", "unitLinks", "morphLinks", "paperMode", "bilingualTts"].forEach(k => {
+      ["haptic", "soundTick", "showInlineBadges", "showFootnotes", "showOutlines", "showStudyBadges", "messianicBulb", "nameLinks", "unitLinks", "morphLinks", "paperMode", "liquidGlass", "bilingualTts"].forEach(k => {
         if (typeof srcSet[k] === "boolean") nextSet[k] = srcSet[k];
       });
       if (validLH.includes(String(srcSet.lineHeight))) nextSet.lineHeight = String(srcSet.lineHeight);
@@ -28564,7 +28694,7 @@ function renderWhenModalBody() {
   const tabsHtml = `
     <div class="bm-when-tabs">
       <button type="button" class="bm-unit-tab-btn ${bmWhenModalTab === "chapter" ? "active" : ""}" onclick="switchWhenModalTab('chapter')">⏳ ${escapeHtml(info.book.abbr)} ${info.chapter} (Questo capitolo)</button>
-      <button type="button" class="bm-unit-tab-btn ${bmWhenModalTab === "timeline" ? "active" : ""}" onclick="switchWhenModalTab('timeline')">📜 Linea del Tempo (66 Libri)</button>
+      <button type="button" class="bm-unit-tab-btn ${bmWhenModalTab === "timeline" ? "active" : ""}" onclick="switchWhenModalTab('timeline')">🕰️ Linea del Tempo (66 Libri)</button>
     </div>`;
 
   if (bmWhenModalTab === "chapter") {
@@ -29223,7 +29353,7 @@ async function checkBmPwaUpdates() {
       : `<button type="button" class="myread-action-btn" onclick="window.location.reload()">🔄 Ricarica App</button>`;
     if (reqId !== peekReqId) return;
     showBlueInfoModal(
-      "📡 Stato PWA Offline & Aggiornamenti",
+      "🩺 Stato PWA Offline & Aggiornamenti",
       `${statusLine}${stHtml ? "<br>" + stHtml : ""}${errLogHtml}<br>${actionBtnHtml}`
     );
   } catch (err) {
@@ -29858,9 +29988,9 @@ function openTtsSettingsModal() {
       <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${bmTtsAutoNextPref ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${bmTtsAutoNextPref ? '#041a42' : '#ffffff'};" onclick="setBmTtsAutoNext(true)">▶ Continua al Succ.</button>
       <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${!bmTtsAutoNextPref ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${!bmTtsAutoNextPref ? '#041a42' : '#ffffff'};" onclick="setBmTtsAutoNext(false)">⏹️ Ferma a fine cap.</button>
     </div>
-    <div style="font-size:13px; font-weight:800; color:var(--text-main); margin-bottom:6px;">🌐 Lettura alternata in Parallelo (2x / 3x):</div>
+    <div style="font-size:13px; font-weight:800; color:var(--text-main); margin-bottom:6px;">🗣️ Lettura alternata in Parallelo (2x / 3x):</div>
     <div style="display:flex; gap:8px; margin-bottom:14px;">
-      <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${bmSettings.bilingualTts ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${bmSettings.bilingualTts ? '#041a42' : '#ffffff'};" onclick="setBmTtsBilingual(true)">🌐 Alternata ON</button>
+      <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${bmSettings.bilingualTts ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${bmSettings.bilingualTts ? '#041a42' : '#ffffff'};" onclick="setBmTtsBilingual(true)">🗣️ Alternata ON</button>
       <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${!bmSettings.bilingualTts ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${!bmSettings.bilingualTts ? '#041a42' : '#ffffff'};" onclick="setBmTtsBilingual(false)">📖 Solo Colonna 1</button>
     </div>
     <button type="button" class="myread-action-btn" onclick="closeMyReadModal()">✔ Chiudi</button>
@@ -29918,7 +30048,7 @@ async function executeOmniSearch() {
   const resDiv = document.getElementById("searchResults");
   if (!rawQuery || !resDiv) return;
   recordRecentSearchQuery(rawQuery);
-  resDiv.innerHTML = `<div class="loader">🌐 Ricerca globale sui 6 Pilastri per "<b>${escapeHtml(rawQuery)}</b>" in corso...</div>`;
+  resDiv.innerHTML = `<div class="loader">🛰️ Ricerca globale sui 6 Pilastri per "<b>${escapeHtml(rawQuery)}</b>" in corso...</div>`;
   await new Promise(r => setTimeout(r, 30));
   if (reqId !== omniReqId || currentViewContext.type !== "search") return;
 
@@ -33153,12 +33283,12 @@ async function openChapterDossierModal() {
     <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
       ${studyMediaInfo.total ? `<button type="button" class="nav-btn" style="font-size:12px; padding:6px 10px; --bm-bdr:#66bb6a; --bm-color:#a5d6a7; font-weight:800;" onclick="openChapterStudyMediaModal(${targetBookId}, ${targetChapter}, '${safeStudyIdJs}')">🖼️ Media del Capitolo (${studyMediaInfo.total})</button>` : ""}
       ${studyBookDocs.intro ? `<button type="button" class="nav-btn" style="font-size:12px; padding:6px 10px; --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.intro.id)}, false, '${safeStudyIdJs}')">🎬 Introduzione Libro</button>` : ""}
-      ${studyBookDocs.overview ? `<button type="button" class="nav-btn" style="font-size:12px; padding:6px 10px; --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.overview.id)}, false, '${safeStudyIdJs}')">📋 ${studyBookDocs.overviewIsPanoramica ? "Panoramica" : "Schema Libro"}</button>` : ""}
+      ${studyBookDocs.overview ? `<button type="button" class="nav-btn" style="font-size:12px; padding:6px 10px; --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.overview.id)}, false, '${safeStudyIdJs}')">📑 ${studyBookDocs.overviewIsPanoramica ? "Panoramica" : "Schema Libro"}</button>` : ""}
       ${studyBookDocs.chapDeep ? `<button type="button" class="nav-btn" style="font-size:12px; padding:6px 10px; --bm-bdr:#ffd54f; --bm-color:#ffd54f; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.chapDeep.id)}, false, '${safeStudyIdJs}')">📖 Approfondimento Cap. ${targetChapter}</button>` : ""}
     </div>` : "";
 
   const personalHtml = (chapterNotes.length || chapterBookmarks.length || chapterHighlights.length) ? `
-    <div class="section-title"><span>📝 Il tuo Studio in questo Capitolo</span><span>${chapterHighlights.length}🎨 · ${chapterBookmarks.length}🔖 · ${chapterNotes.length}📝</span></div>
+    <div class="section-title"><span>📝 Il tuo Studio in questo Capitolo</span><span>${chapterHighlights.length}🌈 · ${chapterBookmarks.length}🔖 · ${chapterNotes.length}📝</span></div>
     ${chapterNotes.length ? `<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
       ${chapterNotes.map(n => `<div role="button" tabindex="0" class="result-card" style="margin-bottom:0; padding:8px 10px;" onclick="closeProModal(); openNoteModalForVerse('${escapeJsStr(n.ref)}', ${Number(n.id)})">
         <div style="font-size:12.5px; font-weight:800; color:#ffd54f;">📝 ${escapeHtml(n.ref)}</div>
@@ -33474,7 +33604,7 @@ function renderInstalledStudyLangSwitcherHtml(activeBibleId, installedIds, build
   if (!Array.isArray(installedIds) || installedIds.length < 2) return "";
   return `
     <div class="bm-study-lang-bar" role="group" aria-label="Lingua Bibbia per lo Studio">
-      <span class="bm-study-lang-label">🌐 Edizione Studio:</span>
+      <span class="bm-study-lang-label">🎓 Edizione Studio:</span>
       <div class="bm-study-lang-pills">
         ${installedIds.map(id => {
           const cfg = getStudyBibleConfig(id);
@@ -34262,7 +34392,7 @@ async function openStudyNoteModal(verseNum, forcedBibleId = null, isExplicitLang
       ${fnHtml}
       ${(!notesHtml && !videosHtml && !imagesHtml && !marginalHtml && !fnHtml) ? `<div class="loader">Nessuna nota di studio o media associato a <b>${escapeHtml(refStr)}</b>.</div>` : ""}
       <div style="display:flex; gap:8px; margin-top:10px;">
-        <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:#1565c0; font-size:13px; padding:9px;" onclick="closeProModal(); openStudyDocsForBook(${targetBookId}, '${escapeJsStr(resolvedBibleId)}');">📚 Documenti ${escapeHtml(book.abbr)}</button>
+        <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:#1565c0; font-size:13px; padding:9px;" onclick="closeProModal(); openStudyDocsForBook(${targetBookId}, '${escapeJsStr(resolvedBibleId)}');">🎓 Documenti ${escapeHtml(book.abbr)}</button>
         <button type="button" class="myread-action-btn" style="flex:0.7; --bm-bg:var(--bg-main); font-size:13px; padding:9px;" onclick="closeProModal()">Chiudi</button>
       </div>
     `;
@@ -34400,7 +34530,7 @@ function renderChapterStudyRibbonHtml(studyExtras, docsData, bookId, chapter) {
     btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.intro.id)}, false, '${safeBibleId}')">🎬 Intro ${escapeHtml(book.abbr)}</button>`);
   }
   if (found.overview) {
-    btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.overview.id)}, false, '${safeBibleId}')">📋 ${found.overviewIsPanoramica ? "Panoramica" : "Sommario"}</button>`);
+    btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.overview.id)}, false, '${safeBibleId}')">📑 ${found.overviewIsPanoramica ? "Panoramica" : "Sommario"}</button>`);
   }
   if (found.chapDeep) {
     btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.chapDeep.id)}, false, '${safeBibleId}')">🎓 Approf. Cap. ${chapter}</button>`);
@@ -34414,7 +34544,7 @@ function renderChapterStudyRibbonHtml(studyExtras, docsData, bookId, chapter) {
   btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('appendices', ${bookId}, '${safeBibleId}')">📑 Appendici</button>`);
   btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('intro', ${bookId}, '${safeBibleId}')">❓ 20 Domande</button>`);
   btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('media', ${bookId}, '${safeBibleId}')">🖼️ Galleria</button>`);
-  btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsForBook(${bookId}, '${safeBibleId}')">📚 Indice</button>`);
+  btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsForBook(${bookId}, '${safeBibleId}')">🗂️ Indice</button>`);
   return `<div class="bm-study-ribbon">${btns.join("")}</div>`;
 }
 
@@ -34427,7 +34557,7 @@ function renderBookStudyRibbonHtml(docsData, bookId, bibleId = "") {
     btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.intro.id)}, false, '${safeBibleId}')">🎬 Introduzione</button>`);
   }
   if (found.overview) {
-    btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.overview.id)}, false, '${safeBibleId}')">📋 ${found.overviewIsPanoramica ? "Panoramica" : "Sommario"}</button>`);
+    btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.overview.id)}, false, '${safeBibleId}')">📑 ${found.overviewIsPanoramica ? "Panoramica" : "Sommario"}</button>`);
   }
   if (found.bookMedia) {
     btns.push(`<button type="button" class="bm-study-ribbon-btn accent" onclick="showStudyDocsView(${Number(found.bookMedia.id)}, false, '${safeBibleId}')">🖼️ Media ${escapeHtml(book.abbr)}</button>`);
@@ -34436,7 +34566,7 @@ function renderBookStudyRibbonHtml(docsData, bookId, bibleId = "") {
     btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsForBook(${bookId}, '${safeBibleId}')">🎓 Approfondimenti</button>`);
   }
   btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('appendices', ${bookId}, '${safeBibleId}')">📑 Appendici</button>`);
-  btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('all', ${bookId}, '${safeBibleId}')">📚 Tutto lo Studio</button>`);
+  btns.push(`<button type="button" class="bm-study-ribbon-btn" onclick="openStudyDocsCategory('all', ${bookId}, '${safeBibleId}')">🗂️ Tutto lo Studio</button>`);
   return `<div class="bm-study-ribbon" style="margin:0 0 8px 0;">${btns.join("")}</div>`;
 }
 
@@ -34651,7 +34781,7 @@ async function showStudyDocsView(selectedDocId = null, fromBack = false, forcedB
     { id: "book_current", label: `📖 ${curBook.abbr}` },
     { id: "intro", label: "❓ Intro & 20 Domande" },
     { id: "appendices", label: "📑 Appendici A/B/C" },
-    { id: "books", label: "📚 Intro & Sommari" },
+    { id: "books", label: "📖 Intro & Sommari" },
     { id: "media", label: "🖼️ Galleria & Temi" },
     { id: "chapters", label: "🎓 Approf. Capitoli" }
   ];
@@ -34764,7 +34894,7 @@ function renderStudyDocsFilteredList(data) {
   const targetBook = Number(bmStudyDocsFilterBook || state.bookId);
   const titleCandidates = getStudyDocBookTitleCandidates(targetBook);
 
-  const catIcons = { intro: "❓", books: "📚", appendices: "📑", media: "🖼️", chapters: "🎓" };
+  const catIcons = { intro: "❓", books: "📖", appendices: "📑", media: "🖼️", chapters: "🎓" };
   const catNames = { intro: "Introduzione", books: "Intro & Sommario", appendices: "Appendice", media: "Galleria & Temi", chapters: "Approfondimenti" };
 
   const filtered = data.documents.filter(d => {
