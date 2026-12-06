@@ -7214,6 +7214,7 @@ body.oled-mode .pub-ref-badge {
       body:not(.bm-printing-dossier) .bp-viewer,
       body:not(.bm-printing-dossier) .bm-study-lightbox,
       body:not(.bm-printing-dossier) .chapter-nav-btns,
+      body:not(.bm-printing-dossier) .bm-chapter-footer-nav,
       body:not(.bm-printing-dossier) .bm-study-ribbon,
       body:not(.bm-printing-dossier) .jw-pill-grid,
       body:not(.bm-printing-dossier) .bm-rp-footer-btn,
@@ -11838,7 +11839,14 @@ function parseItalianBibleQuantity(rawQtyStr) {
   if (/^un\s+terzo(?:\s+di|\s+d)?$/.test(s)) return 1 / 3;
   if (/^due\s+terzi(?:\s+di|\s+d)?$/.test(s)) return 2 / 3;
   if (/^(?:un\s+)?mezz[oa]$/.test(s)) return 0.5;
-  const digitM = s.match(/^(\d{1,3}(?:[.\s\u00A0\u202F]\d{3})+|\d+(?:[.,]\d+)?)$/);
+  const digitMilM = s.match(/^(\d+(?:[.,]\d+)?)\s+milion[ei](?:\s+e\s+(mezz[oa]))?(?:\s+(?:di|d))?$/);
+  if (digitMilM) {
+    const baseVal = parseFloat(digitMilM[1].replace(",", "."));
+    if (Number.isFinite(baseVal) && baseVal > 0) {
+      return baseVal * 1000000 + (digitMilM[2] ? 500000 : 0);
+    }
+  }
+  const digitM = s.match(/^(\d{1,3}(?:[.\s\u00A0\u202F]\d{3})+|\d+(?:[.,]\d+)?)(?:\s+(?:di|d))?$/);
   if (digitM) {
     let numStr = digitM[1];
     if (/^\d{1,3}(?:[.\s\u00A0\u202F]\d{3})+$/.test(numStr)) numStr = numStr.replace(/[.\s\u00A0\u202F]/g, "");
@@ -11989,8 +11997,9 @@ function getBiblicalUnitsMatcher() {
   const under1000Pat = `(?:due|tre|quattro|cinque|sei|sette|otto|nove)?cent(?:o(?:${tensPat}|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)?|otto|ottant[ai]?(?:uno|due|tre|quattro|cinque|sei|sette|otto|nove)?)`;
   const baseSmallPat = `(?:${under1000Pat}|${tensPat}|un[oa]?|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove)`;
   const aposPat = "(?:&#39;|['‘’ʼ])";
-  const numWord = `(?:(?:un\\s+(?:decimo|quarto|terzo)|(?:due|tre)\\s+decimi|tre\\s+quarti|due\\s+terzi)\\s+(?:di|d(?=${aposPat}))|(?:(?:mezz[oa]|${baseSmallPat})\\s+milion[ei](?:\\s+e\\s+mezz[oa])?\\s+(?:di|d(?=${aposPat})))|(?:${baseSmallPat})?mila(?:${baseSmallPat})?|mille(?:${baseSmallPat})?|mezz[oa]|${baseSmallPat})`;
-  const qtyPart = `(?:(\\d{1,3}(?:[.\\u00A0\\u202F ]\\d{3})+|\\d+(?:[.,]\\d+)?|${numWord}(?:\\s+(?:e\\s+)?${numWord}){0,2})(?:\\s+|${aposPat}\\s*))`;
+  const numWord = `(?:(?:un\\s+(?:decimo|quarto|terzo)|(?:due|tre)\\s+decimi|tre\\s+quarti|due\\s+terzi)\\s+(?:di|d(?=${aposPat}))|(?:(?:\\d+(?:[.,]\\d+)?|mezz[oa]|${baseSmallPat})\\s+milion[ei](?:\\s+e\\s+mezz[oa])?\\s+(?:di|d(?=${aposPat})))|(?:${baseSmallPat})?mila(?:${baseSmallPat})?|mille(?:${baseSmallPat})?|mezz[oa]|${baseSmallPat})`;
+  const millionDigitsPat = `(?:\\d{1,3}(?:[.\\u00A0\\u202F ]\\d{3}){2,}|\\d{7,})(?:\\s+(?:di|d(?=${aposPat})))?`;
+  const qtyPart = `(?:(${millionDigitsPat}|\\d{1,3}(?:[.\\u00A0\\u202F ]\\d{3})+|\\d+(?:[.,]\\d+)?|${numWord}(?:\\s+(?:e\\s+)?${numWord}){0,2})(?:\\s+|${aposPat}\\s*))`;
   const rgx = new RegExp(`(^|[^\\p{L}\\p{N}])(?:${qtyPart})?(${unitAlt})(?:(\\s+e\\s+mezz[oa]))?(?![\\p{L}\\p{N}])`, "giu");
   bmUnitsMatcherCache = { rgx, formLookup };
   return bmUnitsMatcherCache;
@@ -12539,6 +12548,18 @@ const BM_GREEK_MORPH_RAW = [
   ["εγω", "ἐγώ", "G1473", "Pronome personale", ["Nominativo", "1ª Singolare"], "io (enfatico)", "In greco il soggetto pronominale esplicito aggiunge sempre enfasi."],
   ["πασ", "πᾶς", "G3956", "Aggettivo / Pronome", ["Nominativo", "Maschile", "Singolare"], "ogni, chiunque, tutto", "Indica totalità o ciascun singolo individuo (Gv 3:16: πᾶς ὁ πιστεύων)."],
   ["παντα", "πᾶς", "G3956", "Aggettivo / Pronome", ["Nom./Acc. Neut. Plur. / Acc. Masc. Sing."], "tutte le cose, ogni cosa", "Usato in Gv 1:3 («πάντα δι᾽ αὐτοῦ ἐγένετο»)."],
+  ["παντεσ", "πᾶς", "G3956", "Aggettivo / Pronome", ["Nominativo", "Maschile", "Plurale"], "tutti, ognuno", "Nominativo maschile plurale di πᾶς (~150x nel NT; es. Ro 3:23 πάντες γὰρ ἥμαρτον)."],
+  ["παντων", "πᾶς", "G3956", "Aggettivo / Pronome", ["Genitivo", "Plurale"], "di tutti, di tutte le cose", "Genitivo plurale di πᾶς (~180x nel NT; es. 1Co 15:28)."],
+  ["παντασ", "πᾶς", "G3956", "Aggettivo / Pronome", ["Accusativo", "Maschile", "Plurale"], "tutti", "Accusativo maschile plurale di πᾶς (~70x nel NT; es. 1Ti 2:4)."],
+  ["πασιν", "πᾶς", "G3956", "Aggettivo / Pronome", ["Dativo", "Masc. / Neut.", "Plurale"], "a tutti, in tutte le cose", "Dativo plurale di πᾶς con ν efelcistico (~120x nel NT; es. Mt 24:14)."],
+  ["πασι", "πᾶς", "G3956", "Aggettivo / Pronome", ["Dativo", "Masc. / Neut.", "Plurale"], "a tutti, in tutte le cose", "Dativo plurale di πᾶς."],
+  ["παντοσ", "πᾶς", "G3956", "Aggettivo / Pronome", ["Genitivo", "Masc. / Neut.", "Singolare"], "di ogni, di tutto", "Genitivo singolare di πᾶς (~45x nel NT; es. Col 1:15)."],
+  ["παντι", "πᾶς", "G3956", "Aggettivo / Pronome", ["Dativo", "Masc. / Neut.", "Singolare"], "a ciascuno, in ogni", "Dativo singolare di πᾶς (~50x nel NT; es. Ro 1:16)."],
+  ["πασα", "πᾶς", "G3956", "Aggettivo / Pronome", ["Nominativo", "Femminile", "Singolare"], "ogni, tutta", "Nominativo femminile singolare di πᾶς (~70x nel NT; es. 2Ti 3:16 πᾶσα γραφή)."],
+  ["πασησ", "πᾶς", "G3956", "Aggettivo / Pronome", ["Genitivo", "Femminile", "Singolare"], "di ogni, di tutta", "Genitivo femminile singolare di πᾶς (~40x nel NT)."],
+  ["παση", "πᾶς", "G3956", "Aggettivo / Pronome", ["Dativo", "Femminile", "Singolare"], "in ogni, con tutta", "Dativo femminile singolare di πᾶς (πάσῃ, ~40x nel NT)."],
+  ["πασαν", "πᾶς", "G3956", "Aggettivo / Pronome", ["Accusativo", "Femminile", "Singolare"], "ogni, tutta", "Accusativo femminile singolare di πᾶς (~65x nel NT; es. Gv 16:13)."],
+  ["παν", "πᾶς", "G3956", "Aggettivo / Pronome", ["Nom. / Acc.", "Neutro", "Singolare"], "ogni cosa, tutto", "Neutro singolare di πᾶς (~80x nel NT)."],
   ["δι", "διά", "G1223", "Preposizione (elisa)", ["+ Gen. «per mezzo di» / + Acc. «a motivo di»"], "per mezzo di / a causa di", "Forma elisa di διά davanti a vocale (Gv 1:3: «δι᾽ αὐτοῦ»)."],
   ["απ", "ἀπό", "G575", "Preposizione (elisa)", ["+ Genitivo"], "da, lontano da", "Forma elisa di ἀπό davanti a vocale."],
   ["κατ", "κατά", "G2596", "Preposizione (elisa)", ["+ Gen. / + Acc."], "secondo / contro", "Forma elisa di κατά davanti a vocale."],
@@ -12589,7 +12610,9 @@ const BM_GREEK_MORPH_RAW = [
   ["εφ", "ἐπί", "G1909", "Preposizione (elisa aspirata)", ["+ Gen. / + Dat. / + Acc."], "su, sopra, a motivo di", "Forma elisa e aspirata di ἐπί davanti a spirito aspro (es. ἐφ᾽ ᾧ in Ro 5:12)."],
   ["υφ", "ὑπό", "G5259", "Preposizione (elisa aspirata)", ["+ Gen. / + Acc."], "da (agente) / sotto", "Forma elisa e aspirata di ὑπό davanti a spirito aspro."],
   ["ανθ", "ἀντί", "G473", "Preposizione (elisa aspirata)", ["+ Genitivo"], "in luogo di, in cambio di, poiché", "Forma elisa e aspirata di ἀντί davanti a spirito aspro (radice di ἀντίλυτρον, riscatto corrispondente)."],
-  ["μια", "εἷς", "G1520", "Numerale", ["Nominativo", "Femminile", "Singolare"], "una, prima", "Femminile di εἷς (es. τῇ μιᾷ τῶν σαββάτων, primo giorno della settimana)."],
+  ["μια", "εἷς", "G1520", "Numerale", ["Nom. / Dat.", "Femminile", "Singolare"], "una, prima", "Femminile singolare di εἷς (nominativo μία, dativo μιᾷ; es. τῇ μιᾷ τῶν σαββάτων, primo giorno della settimana)."],
+  ["μιασ", "εἷς", "G1520", "Numerale", ["Genitivo", "Femminile", "Singolare"], "di una sola", "Genitivo femminile singolare di εἷς (μίας, es. 1Ti 3:2 μιᾶς γυναικὸς ἄνδρα)."],
+  ["μιαν", "εἷς", "G1520", "Numerale", ["Accusativo", "Femminile", "Singolare"], "una sola", "Accusativo femminile singolare di εἷς (μίαν, es. Mt 5:36; 1Co 6:16)."],
   ["ουδεισ", "οὐδείς", "G3762", "Pronome / Aggettivo", ["Nominativo", "Maschile", "Singolare"], "nessuno", "Negazione categorica personale (Gv 1:18: «Θεὸν οὐδεὶς ἑώρακεν πώποτε»)."],
   ["ρημα", "ῥῆμα", "G4487", "Sostantivo", ["Nom. / Acc.", "Neutro", "Singolare"], "parola pronunciata, dichiarazione", "Sottolinea l'espressione orale o un'affermazione specifica (Mt 4:4; Ro 10:17)."],
   ["εντολη", "ἐντολή", "G1785", "Sostantivo", ["Nom. / Dat.", "Femminile", "Singolare"], "comandamento, precetto", "Ordine autorevole di Dio o di Cristo (Gv 13:34)."],
@@ -12634,7 +12657,10 @@ const BM_GREEK_MORPH_RAW = [
   ["τουτοισ", "οὗτος", "G3778", "Pronome dimostrativo", ["Dativo", "Masc. / Neut.", "Plurale"], "a questi, in queste cose", "Dativo plurale maschile/neutro di οὗτος."],
   ["τουτουσ", "οὗτος", "G3778", "Pronome dimostrativo", ["Accusativo", "Maschile", "Plurale"], "questi", "Accusativo maschile plurale di οὗτος."],
   ["ταυτησ", "οὗτος", "G3778", "Pronome dimostrativo", ["Genitivo", "Femminile", "Singolare"], "di questa", "Genitivo femminile singolare di οὗτος."],
+  ["ταυτη", "οὗτος", "G3778", "Pronome dimostrativo", ["Dativo", "Femminile", "Singolare"], "a questa, in questa, su questa", "Dativo femminile singolare di οὗτος (ταύτῃ, ~35x nel NT; es. Mt 16:18 ἐπὶ ταύτῃ τῇ πέτρᾳ)."],
   ["ταυτην", "οὗτος", "G3778", "Pronome dimostrativo", ["Accusativo", "Femminile", "Singolare"], "questa", "Accusativo femminile singolare di οὗτος."],
+  ["ταυταισ", "οὗτος", "G3778", "Pronome dimostrativo", ["Dativo", "Femminile", "Plurale"], "a queste, in queste", "Dativo femminile plurale di οὗτος (ταύταις, es. Mt 22:40; Lu 1:24)."],
+  ["ταυτασ", "οὗτος", "G3778", "Pronome dimostrativo", ["Accusativo", "Femminile", "Plurale"], "queste", "Accusativo femminile plurale di οὗτος (ταύτας, es. Lu 1:24; Riv 15:1)."],
   ["αυτο", "αὐτός", "G846", "Pronome", ["Nom. / Acc.", "Neutro", "Singolare"], "esso, ciò, lo stesso", "Forma neutra singolare di αὐτός (~180x nel NT)."],
   ["εκεινο", "ἐκεῖνος", "G1565", "Pronome dimostrativo", ["Nom. / Acc.", "Neutro", "Singolare"], "quello, ciò", "Forma neutra singolare di ἐκεῖνος (es. Mt 15:11; Mr 7:20)."],
   ["αλλοσ", "ἄλλος", "G243", "Aggettivo / Pronome", ["Nominativo", "Maschile", "Singolare"], "altro, un altro (della stessa specie)", "Ricorre oltre 155 volte nel NT (es. Gv 14:16 ἄλλον παράκλητον «un altro soccorritore»); distinto dalla congiunzione ἀλλά (G235)."],
@@ -12709,7 +12735,9 @@ const BM_HEBREW_MORPH_RAW = [
   ["ויעש", "עָשָׂה", "H6213", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e fece, fabbricò", "Wayyiqtol narrativo di עָשָׂה (Gen 1:7)."],
   ["עשה", "עָשָׂה", "H6213", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "fece, operò, compì", "Indica fare/modellare (usato accanto a בָּרָא nella creazione)."],
   ["וירא", "רָאָה", "H7200", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e vide", "Wayyiqtol di רָאָה («e Dio vide che era buono», Gen 1:4)."],
+  ["ראה", "רָאָה", "H7200", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "vide, osservò, discernette", "Uno dei verbi più frequenti dell'AT (~1.300x; es. Gen 1:4; Es 3:7; Sal 16:10 לִרְאוֹת שָׁחַת)."],
   ["ויקרא", "קָרָא", "H7121", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e chiamò, proclamò", "Wayyiqtol di קָרָא (dare un nome significa esercitare sovranità, Gen 1:5)."],
+  ["קרא", "קָרָא", "H7121", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "chiamò, proclamò, invocò", "Verbo del chiamare e invocare (~730x; es. Gen 1:5; Sal 17:6; Gl 2:32 «chiunque invoca il nome di Geova»)."],
   ["ויתן", "נָתַן", "H5414", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e diede, pose", "Wayyiqtol di נָתַן."],
   ["נתן", "נָתַן", "H5414", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "diede, consegnò", "Verbo fondamentale del dare."],
   ["שמע", "שָׁמַע", "H8085", "Verbo", ["Qal", "Radice / Imperativo"], "ascoltare, ubbidire", "Apre lo Shemà (Deu 6:4: שְׁמַע יִשְׂרָאֵל): ascoltare implica ubbidire."],
@@ -12744,6 +12772,7 @@ const BM_HEBREW_MORPH_RAW = [
   ["תהו", "תֹּהוּ", "H8414", "Sostantivo", ["Maschile", "Singolare"], "informe, vuoto, desolato", "In Gen 1:2 («תֹהוּ וָבֹהוּ») descrive la terra primordiale priva di forma e abitabilità."],
   ["בהו", "בֹּהוּ", "H922", "Sostantivo", ["Maschile", "Singolare"], "vuoto, desolazione", "Compare in coppia allitterante con תֹהוּ in Gen 1:2 e Ger 4:23."],
   ["תהום", "תְּהוֹם", "H8415", "Sostantivo", ["Femminile / Maschile", "Singolare"], "abisso acqueo, profondità oceanica", "La massa delle acque primordiali che avvolgeva la terra (Gen 1:2; Sal 104:6)."],
+  ["פנים", "פָּנִים", "H6440", "Sostantivo", ["Plurale"], "faccia, volto, presenza, superficie", "Forma assoluta (plurale tantum) di פָּנִים (es. Es 33:11 פָּנִים אֶל־פָּנִים «faccia a faccia»)."],
   ["פני", "פָּנִים", "H6440", "Sostantivo", ["Plurale costrutto"], "faccia di, superficie di, presenza di", "Stato costrutto di פָּנִים (Gen 1:2: «עַל־פְּנֵי תְהוֹם»)."],
   ["רקיע", "רָקִיעַ", "H7549", "Sostantivo", ["Maschile", "Singolare"], "distesa, firmamento", "Dalla radice רָקַע (stendere/battere): la distesa atmosferica del giorno 2 (Gen 1:6-8)."],
   ["צלם", "צֶלֶם", "H6754", "Sostantivo", ["Maschile", "Singolare"], "immagine, somiglianza", "In Gen 1:26-27 indica la capacità umana di riflettere gli attributi morali di Dio."],
@@ -12796,7 +12825,17 @@ const BM_HEBREW_MORPH_RAW = [
   ["מזבח", "מִזְבֵּחַ", "H4196", "Sostantivo", ["Maschile", "Singolare"], "altare (luogo del sacrificio)", "Dalla radice זָבַח (sacrificare): altare degli olocausti o dell'incenso (~400x; Gen 8:20)."],
   ["היכל", "הֵיכָל", "H1964", "Sostantivo", ["Maschile", "Singolare"], "tempio, palazzo reale, santuario", "Indica il Tempio di Geova a Gerusalemme o il palazzo celeste (1Re 6:3; Sal 11:4; Is 6:1)."],
   ["משכן", "מִשְׁכָּן", "H4908", "Sostantivo", ["Maschile", "Singolare"], "tabernacolo, dimora sacra", "Dalla radice שָׁכַן (dimorare): la tenda sacra nel deserto (Es 25:9; Sal 84:1)."],
-  ["תפלה", "תְּפִלָּה", "H8605", "Sostantivo", ["Femminile", "Singolare"], "preghiera, supplica, intercessione", "Dalla radice פָּלַל (intercedere): comunicazione devota con Dio (1Re 8:28; Sal 65:2)."]
+  ["תפלה", "תְּפִלָּה", "H8605", "Sostantivo", ["Femminile", "Singolare"], "preghiera, supplica, intercessione", "Dalla radice פָּלַל (intercedere): comunicazione devota con Dio (1Re 8:28; Sal 65:2)."],
+  ["ברכה", "בְּרָכָה", "H1293", "Sostantivo", ["Femminile", "Singolare"], "benedizione, favore", "Dalla radice בָּרַךְ (benedire): favore attivo di Dio che conferisce vita e prosperità (>60x; Gen 12:2; Sal 3:8)."],
+  ["אהבה", "אַהֲבָה", "H160", "Sostantivo", ["Femminile", "Singolare"], "amore, affetto devoto", "Sostantivo femminile dalla radice אָהַב (amare): amore devoto di Dio e del prossimo (~40x; Deu 7:8; Can 8:6-7)."],
+  ["מלכות", "מַלְכוּת", "H4438", "Sostantivo", ["Femminile", "Singolare"], "regno, sovranità regale", "Sostantivo per la sovranità regale di Geova e della dinastia di Davide (>90x; 1Cr 29:11; Sal 145:13)."],
+  ["מעשה", "מַעֲשֶׂה", "H4639", "Sostantivo", ["Maschile", "Singolare"], "opera, lavoro, azione", "Dalla radice עָשָׂה (fare): opere creative di Geova o attività umana (>230x; Sal 8:3; 19:1; Ecc 3:11)."],
+  ["עבדה", "עֲבֹדָה", "H5656", "Sostantivo", ["Femminile", "Singolare"], "servizio sacro, lavoro, opera", "Servizio reso al Tabernacolo/Tempio o lavoro quotidiano (~145x; Es 1:14; Num 4:4; Sal 104:14)."],
+  ["עבודה", "עֲבֹדָה", "H5656", "Sostantivo", ["Femminile", "Singolare"], "servizio sacro, lavoro, opera", "Grafia piena (עֲבוֹדָה) di עֲבֹדָה (H5656 «servizio sacro, lavoro»)."],
+  ["חטאת", "חַטָּאת", "H2403", "Sostantivo", ["Femminile", "Singolare"], "peccato, offerta per il peccato", "Sostantivo femminile (~295x; Gen 4:7; Lev 4:3; Sal 51:2): colpa morale o sacrificio espiatorio per il peccato."],
+  ["מדבר", "מִדְבָּר", "H4057", "Sostantivo", ["Maschile", "Singolare"], "deserto, regione desertica, steppa", "Sostantivo maschile con prefisso nominale mem (~270x nell'AT; es. Es 3:1; Num 1:1; Is 40:3 בַּמִּדְבָּר), distinto da מְדַבֵּר (H1696 «parlando») e da מִדָּבָר (מִן + דָּבָר H1697)."],
+  ["מקדש", "מִקְדָּשׁ", "H4720", "Sostantivo", ["Maschile", "Singolare"], "santuario, luogo sacro", "Sostantivo maschile dalla radice קָדַשׁ (~74x nell'AT; es. Es 25:8; Sal 73:17; Ez 37:26), distinto da מְקַדֵּשׁ (H6942 «che santifica») e da מִקֹּדֶשׁ (מִן + קֹדֶשׁ H6944)."],
+  ["רע", "רַע", "H7451", "Aggettivo / Sostantivo", ["Maschile", "Singolare"], "male, malvagio, calamità", "Con patah/qamats (רַע/רָע, ~660x; Gen 2:9 טוֹב וָרָע; Sal 23:4), distinto da רֵעַ (H7453 «prossimo, compagno», con tzere)."]
 ];
 
 // Forme curate esclusive dell'Aramaico Biblico (attive solo dentro Ger 10:11; Esd 4:8–6:18, 7:12–26; Dan 2:4–7:28)
@@ -12875,6 +12914,28 @@ function getMorphStrongIndex() {
   registerCode("H8033", { lemma: "שָׁם", pos: "Avverbio di luogo", gloss: "là, colà, in quel luogo", note: "Avverbio locativo con qamats (שָׁם, es. Ez 48:35 יְהוָה שָׁמָּה «Geova Stesso È Là»), distinto dal sostantivo שֵׁם (H8034 «nome»)." });
   registerCode("H7760", { lemma: "שׂוּם", pos: "Verbo", gloss: "porre, mettere, stabilire", note: "Verbo ebraico con punto sin (שָׂם «pose, mise»; es. Gen 2:8), distinto da שָׁם (H8033 «là») e שֵׁם (H8034 «nome»)." });
   registerCode("H8034", { lemma: "שֵׁם", pos: "Sostantivo", gloss: "nome, reputazione, fama", note: "Sostantivo maschile con tzere (שֵׁם «nome», es. Es 3:15; Pr 22:1), distinto dall'avverbio שָׁם (H8033 «là»)." });
+  registerCode("H7586", { lemma: "שָׁאוּל", pos: "Nome proprio", gloss: "Saul («Chiesto [a Dio]»)", note: "Primo re d'Israele (con qamats su shin: שָׁאוּל, >350x in 1-2 Samuele), distinto da שְׁאוֹל (H7585 «Sceol / Tomba», con sheva)." });
+  registerCode("H8082", { lemma: "שָׁמֵן", pos: "Aggettivo", gloss: "grasso, pingue, ricco, fertile", note: "Aggettivo con qamats + tzere (שָׁמֵן, es. Gen 49:20; Num 13:20), distinto dal sostantivo שֶׁמֶן (H8081 «olio», con segol)." });
+  registerCode("H122", { lemma: "אָדֹם", pos: "Aggettivo", gloss: "rosso, rossiccio", note: "Aggettivo con holam su dalet (אָדֹם, es. Gen 25:30; Is 63:2), distinto dal sostantivo אָדָם (H120 «uomo»)." });
+  registerCode("H801", { lemma: "אִשֶּׁה", pos: "Sostantivo", gloss: "offerta fatta mediante il fuoco", note: "Termine sacrificale tecnico del Pentateuco (~65x in Es/Lev/Num; es. Lev 1:9), distinto da אִשָּׁה (H802 «donna, moglie»)." });
+  registerCode("H836", { lemma: "אָשֵׁר", pos: "Nome proprio", gloss: "Aser («Felice, Benedetto»)", note: "Ottavo figlio di Giacobbe e relativa tribù d'Israele (~43x; Gen 30:13; 49:20), distinto dal pronome relativo אֲשֶׁר (H834)." });
+  registerCode("H1290", { lemma: "בֶּרֶךְ", pos: "Sostantivo", gloss: "ginocchio", note: "Sostantivo segolato femminile (~25x; es. 1Re 19:18; Is 45:23 כָּל־בֶּרֶךְ; duale בִּרְכַּיִם), distinto dal verbo בָּרַךְ (H1288) e da בְּרָכָה (H1293)." });
+  registerCode("H2008", { lemma: "הֵנָּה", pos: "Avverbio / Pronome", gloss: "qui, fin qui / esse", note: "Forma con tzere (הֵנָּה, es. Gen 15:16; 1Sa 7:12 עַד־הֵנָּה «fin qui»), distinta dalla particella הִנֵּה (H2009 «ecco!»)." });
+  registerCode("H2076", { lemma: "זָבַח", pos: "Verbo", gloss: "sacrificare, offrire un sacrificio", note: "Verbo del sacrificio (~134x nell'AT; Perfetto Qal זָבַח con qamats), distinto dal sostantivo זֶבַח (H2077 «sacrificio», con segol)." });
+  registerCode("H3427", { lemma: "יָשַׁב", pos: "Verbo", gloss: "sedere, dimorare, abitare", note: "Uno dei verbi più frequenti dell'AT (~1.080x; infinito costrutto שֶׁבֶת in Sal 133:1), distinto da שַׁבָּת (H7676)." });
+  registerCode("H5647", { lemma: "עָבַד", pos: "Verbo", gloss: "servire, lavorare, rendere sacro servizio", note: "Verbo del servizio (~290x nell'AT; Perfetto Qal עָבַד con qamats), distinto dal sostantivo עֶבֶד (H5650 «servitore», con segol)." });
+  registerCode("H5895", { lemma: "עַיִר", pos: "Sostantivo", gloss: "puledro d'asino, asinello", note: "Sostantivo maschile (patah/qamats + hireq: עַיִר, es. Gen 49:11; Zac 9:9), distinto da עִיר (H5892 «città»)." });
+  registerCode("H6586", { lemma: "פָּשַׁע", pos: "Verbo", gloss: "trasgredire, ribellarsi, venir meno", note: "Verbo Qal (~40x; es. 1Re 12:19; Is 1:2; part. פֹּשְׁעִים in Is 53:12), distinto dal sostantivo פֶּשַׁע (H6588 «trasgressione»)." });
+  registerCode("H1323", { lemma: "בַּת", pos: "Sostantivo", gloss: "figlia, discendente, fanciulla", note: "Sostantivo femminile ad altissima frequenza (~587x nell'AT; plurale irregolare בָּנוֹת, costrutto בְּנוֹת; es. Gen 5:4; 6:2; Zac 9:9 «figlia di Sion»)." });
+  registerCode("H3724", { lemma: "כֹּפֶר", pos: "Sostantivo", gloss: "riscatto, prezzo di riscatto, copertura", note: "Sostantivo maschile con holam (כֹּפֶר, ~17x; es. Es 21:30; Sal 49:7 «nessuno può dare a Dio un riscatto per lui»), distinto dal verbo כִּפֶּר (H3722 «espiare»)." });
+  registerCode("H5707", { lemma: "עֵד", pos: "Sostantivo", gloss: "testimone, testimonianza", note: "Sostantivo maschile con tzere (עֵד, ~69x; es. Is 43:10 «Voi siete i miei testimoni»), distinto dalla preposizione עַד (H5704 «fino a»)." });
+  registerCode("H7453", { lemma: "רֵעַ", pos: "Sostantivo", gloss: "prossimo, compagno, amico", note: "Sostantivo maschile con tzere (רֵעַ, ~187x; es. Lev 19:18 וְאָהַבְתָּ לְרֵעֲךָ כָּמוֹךָ «ama il tuo prossimo come te stesso»), distinto da רַע/רָע (H7451 «male»)." });
+  registerCode("H7845", { lemma: "שַׁחַת", pos: "Sostantivo", gloss: "fossa, sepolcro, corruzione", note: "Sostantivo femminile segolato (~23x nell'AT; es. Sal 16:10 לִרְאוֹת שָׁחַת «vedere la fossa/corruzione»; Gb 33:24; Is 38:17; Gio 2:6), distinto dal verbo שִׁחֵת (H7843 «corrompere, distruggere») e da שָׁחָה (H7812 «inchinarsi»)." });
+  registerCode("H7843", { lemma: "שָׁחַת", pos: "Verbo", gloss: "corrompere, distruggere, rovinare", note: "Verbo ebraico attestato soprattutto al Piel/Hiphil/Niphal (~146x nell'AT; es. Gen 6:12, 17 לְשַׁחֵת; Es 32:7 שִׁחֵת), distinto dal sostantivo שַׁחַת (H7845 «fossa, corruzione»)." });
+  registerCode("H6942", { lemma: "קָדַשׁ", pos: "Verbo", gloss: "santificare, consacrare, dichiarare santo", note: "Verbo della santificazione (~172x nell'AT; Piel participio מְקַדֵּשׁ «colui che santifica», es. Es 31:13; Lev 20:8; Ez 37:28), distinto dal sostantivo מִקְדָּשׁ (H4720 «santuario»)." });
+  BM_HE_QATAL_VERB_ROOTS.forEach(v => {
+    if (v && v.code) registerCode(v.code, { lemma: v.lemma, pos: v.pos, gloss: v.gloss, note: v.note });
+  });
   registerCode("G5100", { lemma: "τις", pos: "Pronome indefinito", gloss: "qualcuno, un tale, qualcosa (τι)", note: "Pronome indefinito enclitico privo di accento (τις/τι), distinto dall'interrogativo accentato τίς/τί (G5101)." });
   registerCode("G5101", { lemma: "τίς", pos: "Pronome interrogativo", gloss: "chi?, quale?, che cosa? (τί)", note: "Pronome interrogativo sempre accentato con acuto (τίς/τί), distinto dall'indefinito enclitico τις/τι (G5100)." });
   registerCode("G5599", { lemma: "ὦ", pos: "Interiezione", gloss: "oh! (vocativo enfatico)", note: "Interiezione esclamativa con spirito dolce e circonflesso (es. Ro 11:33 ὦ βάθος; Mt 15:28 ὦ γύναι), distinta dal relativo ᾧ (G3739)." });
@@ -12910,7 +12971,11 @@ function getMorphStrongIndex() {
       if (k && !grMap.has(k)) grMap.set(k, { itKey, word: w, entry });
     });
     const heMatches = origStr.match(/[\u0591-\u05F4]{2,}/g) || [];
-    heMatches.forEach(w => {
+    // Indicizza in heMap solo i lemmi ebraici singoli per segmento '/' (evita di scomporre locuzioni come גֵּיא הִנֹּם, אֶרֶךְ אַפַּיִם, הוֹשִׁיעָה נָּא in chiavi fuorvianti)
+    origStr.split("/").forEach(seg => {
+      const segWords = seg.match(/[\u0591-\u05F4]{2,}/g) || [];
+      if (segWords.length !== 1) return;
+      const w = segWords[0];
       const k = stripHebrewNiqqud(w);
       if (k && !heMap.has(k)) heMap.set(k, { itKey, word: w, entry });
     });
@@ -13079,6 +13144,10 @@ const BM_HEBREW_LEMMA_BASE_GLOSS = {
   בנה: "costruire, edificare",
   ראה: "vedere, osservare, discernere",
   קרא: "chiamare, proclamare, invocare",
+  אהב: "amare",
+  ברך: "benedire",
+  חטא: "peccare («mancare il bersaglio»)",
+  מלא: "essere pieno, riempire",
   פנים: "faccia, volto, presenza, superficie",
   אשר: "felicità, beatitudine / felice, beato"
 };
@@ -13149,7 +13218,7 @@ function resolveGreekInflectedMorph(norm, surface, translit, grMap) {
   };
   const lookupLemma = (cand, isVerbRule) => {
     if (!cand || cand.length < 3) return null;
-    const cHit = lemmaMap.get(cand) || BM_GREEK_MORPH_MAP.get(cand);
+    const cHit = lemmaMap.get(cand);
     if (cHit) {
       return isCuratedPosCompatible(cHit, isVerbRule) ? { kind: "curated", entry: cHit } : null;
     }
@@ -13283,18 +13352,33 @@ function resolveGreekInflectedMorph(norm, surface, translit, grMap) {
     ["θηναι", ["ω", "νω", "εω", "αω"], "Verbo (Infinito)", ["Aoristo Passivo", "Infinito"]],
     ["θησαν", ["ω", "νω", "εω", "αω"], "Verbo", ["Aoristo Passivo", "Indicativo", "3ª Plur."]],
     ["θη",    ["ω", "νω", "εω", "αω"], "Verbo", ["Aoristo Passivo", "Indicativo", "3ª Sing."]],
+    ["ησ",    ["ω", "εω"],   "Verbo", ["Presente", "Congiuntivo", "Attivo", "2ª Sing."]],
     ["ησαν",  ["ω"],         "Verbo", ["Aoristo II Passivo", "Indicativo", "3ª Plur."]],
     ["ην",    ["ω"],         "Verbo", ["Aoristo II Passivo", "Indicativo", "1ª Sing."]],
-    ["η",     ["ω"],         "Verbo", ["Aoristo II Passivo", "Indicativo", "3ª Sing."]]
+    ["η",     ["ω", "εω"],   "Verbo", ["Aoristo II Passivo", "Indicativo", "3ª Sing."]]
   ];
+  const nfdSurf = String(surface || "").normalize("NFD");
+  const surfHasIotaSub = nfdSurf.includes("\u0345");
+  const surfIsPolytonic = /[\u0300\u0301\u0313\u0314\u0342\u0345]/.test(nfdSurf);
+  const surfHasOmegaCirc = /[ωΩ][^\u0370-\u03FF]*\u0342/u.test(nfdSurf);
   for (let i = 0; i < infRules.length; i++) {
-    const [ending, lemmaEnds, posLbl, formTags] = infRules[i];
+    const [ending, rawLemmaEnds, posLbl, rawFormTags] = infRules[i];
     const minStemLen = (ending === "ωτοσ" || ending === "ωτι") ? 1 : 2;
     if (norm.length < ending.length + minStemLen || !norm.endsWith(ending)) continue;
     const rawStem = norm.slice(0, -ending.length);
     const isVerbRule = posLbl.startsWith("Verbo");
+    // In greco politonico il dativo singolare di 2ª declinazione (-ῳ) reca sempre lo iota sottoscritto: impedisce a verbi contratti in -ῶ (es. νικῶ) di collidere con sostantivi (νῖκος)
+    if (!isVerbRule && ending === "ω" && surfIsPolytonic && !surfHasIotaSub) continue;
+    // In greco koinè il genitivo singolare femminile (-ης) non reca mai lo iota sottoscritto (-ῃς è esclusivamente congiuntivo presente 2ª sing., es. γράφῃς)
+    if (!isVerbRule && ending === "ησ" && surfHasIotaSub) continue;
+    // Congiuntivo presente 2ª sing. (-ῃς) richiede iota sottoscritto
+    if (isVerbRule && ending === "ησ" && !surfHasIotaSub) continue;
+    const isSubjPres3s = isVerbRule && ending === "η" && surfHasIotaSub;
+    const isAor2PassRule = isVerbRule && (ending === "ησαν" || ending === "ην" || (ending === "η" && !surfHasIotaSub));
+    const lemmaEnds = (isVerbRule && ending === "η" && !isSubjPres3s) ? ["ω"] : rawLemmaEnds;
+    const formTags = isSubjPres3s ? ["Presente", "Congiuntivo", "Attivo", "3ª Sing."] : rawFormTags;
     const stems = [rawStem];
-    if (isVerbRule) {
+    if (isVerbRule && !isSubjPres3s && ending !== "ησ") {
       if (rawStem.startsWith("ε") && rawStem.length >= 3) stems.push(rawStem.slice(1));
       if (rawStem.startsWith("η") && rawStem.length >= 3) {
         stems.push("α" + rawStem.slice(1), "ε" + rawStem.slice(1));
@@ -13310,8 +13394,12 @@ function resolveGreekInflectedMorph(norm, surface, translit, grMap) {
       }
     }
     for (let si = 0; si < stems.length; si++) {
+      // L'Aoristo II Passivo indicativo (-η / -ην / -ησαν) richiede l'aumento temporale/sillabico (si > 0) per evitare falsi positivi su forme non aumentate
+      if (isAor2PassRule && si === 0) continue;
       const st = stems[si];
       for (let li = 0; li < lemmaEnds.length; li++) {
+        // Il genitivo plurale di 1ª declinazione (-ῶν) è sempre perispomeno (circonflesso su ω): impedisce a participi come γράφων di collidere con γραφή
+        if (!isVerbRule && ending === "ων" && (lemmaEnds[li] === "η" || lemmaEnds[li] === "α") && surfIsPolytonic && !surfHasOmegaCirc) continue;
         const hit = lookupLemma(st + lemmaEnds[li], isVerbRule);
         if (hit) {
           if (hit.kind === "curated") {
@@ -13465,6 +13553,13 @@ function disambiguateGreekHomograph(surface, norm, translit) {
       }
       return { lang: "gr", surface, translit, lemma: "αὐτός", code: "G846", pos: "Pronome", tags: ["Nominativo", "Femminile", "Singolare"], gloss: "ella, lei stessa", note: "Pronome personale/intensivo femminile con spirito dolce (αὐτή), distinto dal dimostrativo αὕτη (G3778).", source: "curated" };
     }
+  } else if (norm === "αυται") {
+    if (hasRough) {
+      return { lang: "gr", surface, translit, lemma: "οὗτος", code: "G3778", pos: "Pronome dimostrativo", tags: ["Nominativo", "Femminile", "Plurale"], gloss: "queste", note: "Dimostrativo femminile plurale con spirito aspro (αὗται, es. 1Co 10:11; Gal 4:24; Riv 11:4), distinto dal pronome αὐταί (G846).", source: "curated" };
+    }
+    if (hasSmooth) {
+      return { lang: "gr", surface, translit, lemma: "αὐτός", code: "G846", pos: "Pronome", tags: ["Nominativo", "Femminile", "Plurale"], gloss: "esse, loro stesse", note: "Pronome personale/intensivo femminile plurale con spirito dolce (αὐταί, es. Lu 24:10), distinto dal dimostrativo αὗται (G3778).", source: "curated" };
+    }
   } else if (hasRough && (norm === "αυτου" || norm === "αυτω" || norm === "αυτον" || norm === "αυτων" || norm === "αυτην" || norm === "αυτησ" || norm === "αυτοισ" || norm === "αυτουσ" || norm === "αυταισ" || norm === "αυτασ")) {
     const reflMap = {
       αυτου:  { tags: ["Genitivo", "Masc. / Neut.", "Singolare"], gloss: "di sé stesso, proprio" },
@@ -13533,6 +13628,18 @@ function disambiguateGreekHomograph(surface, norm, translit) {
     // ἄλλα (accento acuto sulla 1ª sillaba = neutro plurale di ἄλλος, G243; es. Mt 13:5-8; Gv 21:25) vs ἀλλά/ἀλλὰ (congiunzione, G235)
     if (/^[αΑ]\p{M}*\u0301/u.test(nfd)) {
       return { lang: "gr", surface, translit, lemma: "ἄλλος", code: "G243", pos: "Aggettivo / Pronome", tags: ["Nom. / Acc.", "Neutro", "Plurale"], gloss: "altre cose, altri (neutro)", note: "Neutro plurale di ἄλλος con accento sulla prima sillaba (es. Mt 13:5-8; Gv 21:25 ἄλλα πολλά), distinto dalla congiunzione ἀλλά (G235).", source: "curated" };
+    }
+  } else if (norm === "γραφη") {
+    if (/^[γΓ]ρ[αΑ]\p{M}*\u0301/u.test(nfd) && hasIotaSub) {
+      return { lang: "gr", surface, translit, lemma: "γράφω", code: "G1125", pos: "Verbo", tags: ["Presente", "Congiuntivo", "Attivo", "3ª Sing."], gloss: "scriva", note: "Congiuntivo presente 3ª singolare di γράφω (accento sulla prima sillaba + iota sottoscritto: γράφῃ), distinto dal sostantivo γραφή/γραφῇ (G1124 «Scrittura»).", source: "curated" };
+    }
+  } else if (norm === "γραφων") {
+    if (/^[γΓ]ρ[αΑ]\p{M}*\u0301/u.test(nfd)) {
+      return { lang: "gr", surface, translit, lemma: "γράφω", code: "G1125", pos: "Verbo (Participio)", tags: ["Presente", "Participio", "Attivo", "Nom. Masc. Sing."], gloss: "scrivendo, chi scrive", note: "Participio presente attivo di γράφω con accento acuto su α (γράφων), distinto dal genitivo plurale γραφῶν («delle Scritture», con circonflesso su ω).", source: "curated" };
+    }
+  } else if (norm === "αγαπων") {
+    if (hasCircumflex || !hasAccent) {
+      return { lang: "gr", surface, translit, lemma: "ἀγαπάω", code: "G25", pos: "Verbo (Participio)", tags: ["Presente", "Participio", "Attivo", "Nom. Masc. Sing."], gloss: "chi ama, amando (continuamente)", note: "Participio presente attivo contratto di ἀγαπάω (~40x nel NT; es. Gv 14:21 ὁ ἀγαπῶν με «chi mi ama»).", source: "curated" };
     }
   }
   return null;
@@ -13647,7 +13754,7 @@ function restoreHebrewSofitEnding(str) {
   if (!s) return s;
   const sofitMap = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
   let baseIdx = s.length - 1;
-  while (baseIdx >= 0 && /[\u0591-\u05C7]/.test(s[baseIdx])) baseIdx--;
+  while (baseIdx >= 0 && /[\u034F\u0591-\u05C7]/.test(s[baseIdx])) baseIdx--;
   if (baseIdx < 0) return s;
   const rep = sofitMap[s[baseIdx]];
   if (!rep) return s;
@@ -13673,7 +13780,7 @@ function sliceHebrewVocalizedConsonants(rawSurface, startConsIdx = 0, endConsIdx
 }
 
 // Radici e particelle bilittere protette da tagli ciechi: ammettono prefissi/suffissi SOLO tramite regole fonologiche native in disambiguateHebrewHomograph()
-const BM_HE_GUARDED_BILITERALS = new Set(["אל", "אם", "את", "כי", "על", "לא", "כל", "בן", "אב", "עץ", "גן", "לב", "שם", "עם"]);
+const BM_HE_GUARDED_BILITERALS = new Set(["אל", "אם", "את", "כי", "על", "לא", "כל", "בן", "אב", "עץ", "גן", "לב", "שם", "עם", "מן", "זה", "עד", "כה", "רע"]);
 
 function isHebrewPluralSuffix(suf) {
   if (!suf) return false;
@@ -13687,7 +13794,11 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
   const firstCl = sliceHebrewVocalizedConsonants(vocSlice, 0, 1);
   if (!firstCl) return null;
   const secondCl = sliceHebrewVocalizedConsonants(vocSlice, 1, 2);
+  const thirdCl = sliceHebrewVocalizedConsonants(vocSlice, 2, 3);
   const hasSuffix = Boolean(strippedSuf || extraTags.length);
+  const sufVocCl = hasSuffix ? sliceHebrewVocalizedConsonants(fullSurface, prefChars.length + cons.length) : "";
+  const isVerb3cpShureq = strippedSuf === "ו" && sufVocCl.includes("\u05BC") && !sufVocCl.includes("\u05B9") && !sufVocCl.includes("\u05BA");
+  const isVerb3fsNoMappiq = strippedSuf === "ה" && !sufVocCl.includes("\u05BC");
   const lastPrefChar = prefChars.length ? prefChars[prefChars.length - 1] : "";
   const srcKind = hasSuffix ? "curated_affixed" : (extraPrefixes.length ? "curated_prefixed" : "curated");
   const build = (lemma, code, pos, tags, gloss, note, overrideExtraTags = null, overrideSrc = null) => {
@@ -13721,7 +13832,6 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
   // ── 1. Omografi trilitteri / vocalici ad alta rilevanza esegetica ──
   // אֲדֹנִי (H113 «mio signore», hireq su nun — Sal 110:1 לַאדֹנִי) vs אֲדֹנָי (H136 «Sovrano Signore», qamats su nun)
   if (cons === "אדני" && !hasSuffix) {
-    const thirdCl = sliceHebrewVocalizedConsonants(vocSlice, 2, 3);
     if (thirdCl.includes("\u05B4")) {
       return build("אָדוֹן", "H113", "Sostantivo / Titolo", ["Maschile", "Singolare", "Suff. 1ª Sing. («mio»)"], "mio signore (es. Sal 110:1)", "Forma אֲדֹנִי con hireq sotto nun («mio signore», riferito al Messia in Sal 110:1: נְאֻם יְהוָה לַאדֹנִי), distinta da אֲדֹנָי (H136, qamats, titolo di Geova).");
     }
@@ -13729,28 +13839,81 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
       return build("אֲדֹנָי", "H136", "Sostantivo / Titolo", ["Plurale di maestà", "Suffisso 1ª sing."], "Sovrano Signore", "Titolo di sovranità assoluta con qamats (אֲדֹנָי) applicato esclusivamente a Dio, distinto da אֲדֹנִי (H113 «mio signore»).");
     }
   }
-  // מָלַךְ (H4427 verbo «regnò», qamats su mem) vs מֶלֶךְ (H4428 sostantivo «re», segol su mem)
-  if (cons === "מלך" && !hasSuffix) {
-    if (firstCl.includes("\u05B8")) {
-      return build("מָלַךְ", "H4427", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "regnò, divenne re", "Verbo Qal מָלַךְ (qamats su mem, ~350x nei libri storici), distinto dal sostantivo מֶלֶךְ (H4428 «re», con segol).");
-    }
-    if (firstCl.includes("\u05B6")) {
-      return build("מֶלֶךְ", "H4428", "Sostantivo", ["Maschile", "Singolare"], "re, sovrano", "Sostantivo מֶלֶךְ (segol su mem), distinto dal verbo מָלַךְ (H4427 «regnò»).");
+  // מָלַךְ / מָלְכוּ / מָלְכָה (H4427 verbo «regnò/regnarono», qamats su mem) vs מֶלֶךְ (H4428 sostantivo «re», segol su mem)
+  if (cons === "מלך") {
+    if (!hasSuffix) {
+      if (firstCl.includes("\u05B8")) {
+        return build("מָלַךְ", "H4427", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "regnò, divenne re", "Verbo Qal מָלַךְ (qamats su mem, ~350x nei libri storici), distinto dal sostantivo מֶלֶךְ (H4428 «re», con segol).");
+      }
+      if (firstCl.includes("\u05B6")) {
+        return build("מֶלֶךְ", "H4428", "Sostantivo", ["Maschile", "Singolare"], "re, sovrano", "Sostantivo מֶלֶךְ (segol su mem), distinto dal verbo מָלַךְ (H4427 «regnò»).");
+      }
+    } else if (firstCl.includes("\u05B8")) {
+      if (isVerb3cpShureq) {
+        return build("מָלַךְ", "H4427", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Plur."], "regnarono, divennero re", "Verbo Qal 3ª plurale מָלְכוּ (qamats + shureq, es. Gen 36:31; 1Cr 1:43), distinto dal sostantivo מַלְכּוֹ (H4428 «il suo re»).", [], "curated_affixed");
+      }
+      if (isVerb3fsNoMappiq) {
+        return build("מָלַךְ", "H4427", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Femm. Sing."], "regnò (lei)", "Verbo Qal 3ª femminile singolare מָלְכָה (qamats su mem), distinto da מַלְכָּה (H4436 «regina», con patah).", [], "curated_affixed");
+      }
     }
   }
-  // דִּבֶּר / דַּבֵּר (H1696 verbo Piel) vs דָּבָר (H1697 sostantivo «parola») vs דֶּבֶר (H1698 «pestilenza»)
-  if (cons === "דבר" && !hasSuffix) {
-    if (firstCl.includes("\u05B4")) {
-      return build("דָּבַר", "H1696", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Masc. Sing."], "parlò, proclamò", "Verbo Piel דִּבֶּר (hireq su dalet + dagesh su bet), distinto da דָּבָר (H1697 «parola») e דֶּבֶר (H1698 «pestilenza»).");
+  // מִדְבָּר / מִדְבָּרָה (H4057 «deserto») vs מְדַבֵּר / מְדַבְּרִים (H1696 Verbo Piel Participio «parlando») vs מִדָּבָר (מִן + דָּבָר H1697)
+  if (cons === "מדבר") {
+    if (firstCl.includes("\u05B0") && secondCl.includes("\u05B7")) {
+      const isPlPart = strippedSuf === "ים" || strippedSuf === "ות";
+      return build("דָּבַר", "H1696", "Verbo (Participio)", ["Piel", "Participio Attivo", isPlPart ? (strippedSuf === "ות" ? "Femm. Plur." : "Masc. Plur.") : "Masc. Sing."], isPlPart ? "coloro che parlano, parlando" : "parlando, colui che parla", "Participio attivo Piel di דָּבַר (sheva su mem + patah su dalet: מְדַבֵּר / מְדַבְּרִים; es. Es 6:29; Is 52:6), distinto da מִדְבָּר (H4057 «deserto»).", isPlPart ? [] : null);
     }
-    if (firstCl.includes("\u05B7")) {
-      return build("דָּבַר", "H1696", "Verbo", ["Piel", "Imperativo / Infinito costrutto"], "parla! / parlare", "Forma Piel דַּבֵּר con patah su dalet (es. Es 6:11; Lev 1:2 דַּבֵּר אֶל־בְּנֵי יִשְׂרָאֵל), distinta dal sostantivo דָּבָר (H1697).");
+    if (firstCl.includes("\u05B4") && secondCl.includes("\u05BC")) {
+      return null; // מִדָּבָר / מִדִּבְרֵי (dagesh forte su dalet) = preposizione מִן + דָּבָר H1697 (gestito dal prefisso מ)
     }
-    if (firstCl.includes("\u05B6")) {
-      return build("דֶּבֶר", "H1698", "Sostantivo", ["Maschile", "Singolare"], "pestilenza, epidemia", "Sostantivo דֶּבֶר (segol su dalet; Es 9:3; Sal 91:3), distinto da דָּבָר (H1697 «parola») e דִּבֶּר (H1696 «parlò»).");
+    if (firstCl.includes("\u05B4") && secondCl.includes("\u05B0")) {
+      if (strippedSuf === "ה" && !sufVocCl.includes("\u05BC")) {
+        return build("מִדְבָּר", "H4057", "Sostantivo", ["Maschile", "Singolare", "He direzionale / locale (-āh)"], "verso il deserto, nel deserto", "Sostantivo מִדְבָּר con He direzionale (מִדְבָּרָה, es. Es 4:27; 1Re 19:15; Is 16:1).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
+      }
+      if (!hasSuffix) {
+        return build("מִדְבָּר", "H4057", "Sostantivo", ["Maschile", "Singolare"], "deserto, regione desertica, steppa", "Sostantivo מִדְבָּר (~270x nell'AT; es. Es 3:1; Num 1:1; Is 40:3 בַּמִּדְבָּר), distinto da מְדַבֵּר (H1696) e מִדָּבָר (מִן + H1697).");
+      }
+      return build("מִדְבָּר", "H4057", "Sostantivo", ["Maschile", "Singolare"], "deserto, regione desertica", "Sostantivo מִדְבָּר con suffisso pronominale (es. Is 51:3 מִדְבָּרָהּ «il suo deserto»).");
     }
-    if (firstCl.includes("\u05B8") || firstCl.includes("\u05B0")) {
-      return build("דָּבָר", "H1697", "Sostantivo", ["Maschile", firstCl.includes("\u05B0") ? "Singolare costrutto" : "Singolare"], firstCl.includes("\u05B0") ? "parola di, faccenda di" : "parola, discorso, faccenda", "Sostantivo דָּבָר (in ebraico «parola» e «fatto» coincidono), distinto dal verbo דִּבֶּר (H1696).");
+  }
+  // מִקְדָּשׁ (H4720 «santuario») vs מְקַדֵּשׁ (H6942 Verbo Piel Participio «che santifica») vs מִקֹּדֶשׁ (מִן + קֹדֶשׁ H6944)
+  if (cons === "מקדש") {
+    if (firstCl.includes("\u05B0") && secondCl.includes("\u05B7")) {
+      return build("קָדַשׁ", "H6942", "Verbo (Participio)", ["Piel", "Participio Attivo", strippedSuf === "ים" ? "Masc. Plur." : "Masc. Sing."], "santificante, colui che santifica", "Participio attivo Piel di קָדַשׁ (sheva su mem + patah su qof: מְקַדֵּשׁ; es. Es 31:13 אֲנִי יְהוָה מְקַדִּשְׁכֶם; Ez 37:28), distinto dal sostantivo מִקְדָּשׁ (H4720 «santuario»).");
+    }
+    if (firstCl.includes("\u05B4") && secondCl.includes("\u05BC")) {
+      return null; // מִקֹּדֶשׁ (dagesh forte su qof) = preposizione מִן + קֹדֶשׁ H6944 (gestito dal prefisso מ)
+    }
+    if (firstCl.includes("\u05B4") && secondCl.includes("\u05B0")) {
+      const isPl = isHebrewPluralSuffix(strippedSuf);
+      return build("מִקְדָּשׁ", "H4720", "Sostantivo", ["Maschile", isPl ? "Plurale" : "Singolare"], isPl ? "santuari, luoghi sacri" : "santuario, luogo sacro", "Sostantivo מִקְדָּשׁ (~74x nell'AT; es. Es 25:8; Sal 73:17; Ez 37:26), distinto da מְקַדֵּשׁ (H6942) e da מִקֹּדֶשׁ (מִן + H6944).");
+    }
+  }
+  // דִּבֶּר / דִּבְּרוּ / דַּבֵּר / דַּבְּרוּ (H1696 verbo Piel) vs דָּבָר (H1697 sostantivo «parola») vs דֶּבֶר (H1698 «pestilenza»)
+  if (cons === "דבר") {
+    if (!hasSuffix) {
+      if (firstCl.includes("\u05B4")) {
+        return build("דָּבַר", "H1696", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Masc. Sing."], "parlò, proclamò", "Verbo Piel דִּבֶּר (hireq su dalet + dagesh su bet), distinto da דָּבָר (H1697 «parola») e דֶּבֶר (H1698 «pestilenza»).");
+      }
+      if (firstCl.includes("\u05B7")) {
+        return build("דָּבַר", "H1696", "Verbo", ["Piel", "Imperativo / Infinito costrutto"], "parla! / parlare", "Forma Piel דַּבֵּר con patah su dalet (es. Es 6:11; Lev 1:2 דַּבֵּר אֶל־בְּנֵי יִשְׂרָאֵל), distinta dal sostantivo דָּבָר (H1697).");
+      }
+      if (firstCl.includes("\u05B6")) {
+        return build("דֶּבֶר", "H1698", "Sostantivo", ["Maschile", "Singolare"], "pestilenza, epidemia", "Sostantivo דֶּבֶר (segol su dalet; Es 9:3; Sal 91:3), distinto da דָּבָר (H1697 «parola») e דִּבֶּר (H1696 «parlò»).");
+      }
+      if (firstCl.includes("\u05B8") || firstCl.includes("\u05B0")) {
+        return build("דָּבָר", "H1697", "Sostantivo", ["Maschile", firstCl.includes("\u05B0") ? "Singolare costrutto" : "Singolare"], firstCl.includes("\u05B0") ? "parola di, faccenda di" : "parola, discorso, faccenda", "Sostantivo דָּבָר (in ebraico «parola» e «fatto» coincidono), distinto dal verbo דִּבֶּר (H1696).");
+      }
+    } else {
+      if (isVerb3cpShureq && firstCl.includes("\u05B4")) {
+        return build("דָּבַר", "H1696", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Plur."], "parlarono, proclamarono", "Verbo Piel 3ª plurale דִּבְּרוּ (hireq + shureq, >80x nell'AT; es. Gen 34:20; Sal 109:2), distinto da דְּבָרוֹ (H1697 «la sua parola»).", [], "curated_affixed");
+      }
+      if (isVerb3cpShureq && firstCl.includes("\u05B7")) {
+        return build("דָּבַר", "H1696", "Verbo", ["Piel", "Imperativo", "2ª Masc. Plur."], "parlate!", "Imperativo Piel plurale דַּבְּרוּ (patah + shureq, es. Is 40:2 דַּבְּרוּ עַל־לֵב יְרוּשָׁלַ͏ִם), distinto da דָּבָר (H1697).", [], "curated_affixed");
+      }
+      if (isVerb3fsNoMappiq && firstCl.includes("\u05B4")) {
+        return build("דָּבַר", "H1696", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Femm. Sing."], "parlò (lei)", "Verbo Piel 3ª femminile singolare דִּבְּרָה (hireq su dalet), distinto da דָּבָר (H1697).", [], "curated_affixed");
+      }
     }
   }
   // וַיִּרָא / וַיִּירָא (H3372 «e temette», hireq su yod) vs וַיַּרְא (H7200 «e vide», patah su yod)
@@ -13762,7 +13925,7 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
       return build("רָאָה", "H7200", "Verbo", ["Qal", "Wayyiqtol", "3ª Masc. Sing."], "e vide", "Wayyiqtol di רָאָה con patah su yod (וַיַּרְא, es. Gen 1:4 «e Dio vide che era buono»), distinto da וַיִּרָא (H3372 «e temette»).");
     }
   }
-  // שָׁבַת (H7673 verbo «cessò/riposò», qamats su shin) vs שַׁבָּת (H7676 sostantivo «sabato», patah su shin)
+  // שָׁבַת (H7673 verbo «cessò/riposò», qamats) vs שַׁבָּת (H7676 «sabato», patah) vs שֶׁבֶת (H3427 inf. costr. di יָשַׁב «sedere/dimorare», segol)
   if (cons === "שבת" && !hasSuffix) {
     if (firstCl.includes("\u05B8")) {
       return build("שָׁבַת", "H7673", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "cessò, riposò", "Verbo Qal שָׁבַת (qamats su shin, Gen 2:2-3), distinto dal sostantivo שַׁבָּת (H7676 «sabato», con patah + dagesh).");
@@ -13770,16 +13933,267 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
     if (firstCl.includes("\u05B7")) {
       return build("שַׁבָּת", "H7676", "Sostantivo", ["Femminile / Maschile", "Singolare"], "sabato, giorno di riposo", "Sostantivo שַׁבָּת (patah + dagesh su bet, Es 20:8), distinto dal verbo שָׁבַת (H7673 «cessò/riposò»).");
     }
+    if (firstCl.includes("\u05B6")) {
+      return build("יָשַׁב", "H3427", "Verbo", ["Qal", "Infinito costrutto"], "sedere, dimorare, abitare", "Infinito costrutto di יָשַׁב con segol (שֶׁבֶת, es. Sal 133:1 שֶׁבֶת אַחִים «dimorare insieme»), distinto da שַׁבָּת (H7676).");
+    }
   }
-  // ── 1b. Forme trilittere che colliderebbero con radici bilittere ──
-  // אֵלֶּה (H428 «questi/queste», tzere su alef) vs אֱלָהּ (H426 «Dio» aramaico biblico, solo in pericopi aramaiche)
+  // עָבַד / עָבְדוּ / עֹבֵד / עֹבְדִים (H5647 verbo «servì/servirono/serve») vs עֶבֶד (H5650 sostantivo «servitore», segol su ayin)
+  if (cons === "עבד") {
+    if (!hasSuffix) {
+      if (firstCl.includes("\u05B8")) {
+        return build("עָבַד", "H5647", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "servì, lavorò, rese sacro servizio", "Verbo Qal עָבַד (qamats su ayin, ~290x nell'AT), distinto dal sostantivo עֶבֶד (H5650 «servitore», con segol).");
+      }
+      if (firstCl.includes("\u05B9") || firstCl.includes("\u05BA")) {
+        return build("עָבַד", "H5647", "Verbo (Participio)", ["Qal", "Participio Attivo", "Masc. Sing."], "chi serve, lavoratore, coltivatore", "Participio attivo Qal עֹבֵד (holam su ayin; es. Gen 4:2 עֹבֵד אֲדָמָה «coltivatore del suolo»), distinto da עֶבֶד (H5650).");
+      }
+      if (firstCl.includes("\u05B6")) {
+        return build("עֶבֶד", "H5650", "Sostantivo", ["Maschile", "Singolare"], "servitore, schiavo, ministro", "Sostantivo עֶבֶד (segol su ayin; es. il «Servitore» messianico in Isaia 52–53), distinto dal verbo עָבַד (H5647).");
+      }
+    } else {
+      if (isVerb3cpShureq && firstCl.includes("\u05B8")) {
+        return build("עָבַד", "H5647", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Plur."], "servirono, lavorarono, resero servizio", "Verbo Qal 3ª plurale עָבְדוּ (qamats + shureq, >40x; es. Gdc 2:7; 2Re 17:12), distinto da עַבְדּוֹ (H5650 «il suo servitore»).", [], "curated_affixed");
+      }
+      if ((strippedSuf === "ים" || strippedSuf === "י") && (firstCl.includes("\u05B9") || firstCl.includes("\u05BA"))) {
+        const isCst = strippedSuf === "י";
+        return build("עָבַד", "H5647", "Verbo (Participio)", ["Qal", "Participio Attivo", isCst ? "Masc. Plur. costrutto" : "Masc. Plur."], isCst ? "lavoratori di, coloro che servono" : "coloro che servono, lavoratori", "Participio attivo Qal plurale עֹבְדִים / עֹבְדֵי (holam su ayin; es. Sal 97:7), distinto da עֲבָדִים (H5650 «servitori»).", [], "curated_affixed");
+      }
+    }
+  }
+  // אָדֹם (H122 aggettivo «rosso», holam su dalet) distinto da אָדָם (H120 «uomo»)
+  if (cons === "אדם" && !hasSuffix && (secondCl.includes("\u05B9") || secondCl.includes("\u05BA"))) {
+    return build("אָדֹם", "H122", "Aggettivo", ["Maschile", "Singolare"], "rosso, rossiccio", "Aggettivo אָדֹם con holam su dalet (es. Gen 25:30; Is 63:2), distinto dal sostantivo אָדָם (H120 «uomo»).");
+  }
+  // הֵנָּה (H2008 «qui / esse», tzere su he) vs הִנָּם («eccoli!», H2009 + suff.) distinto da הִנֵּה (H2009 «ecco!», hireq su he)
+  if (cons === "הנה" && !hasSuffix && firstCl.includes("\u05B5")) {
+    return build("הֵנָּה", "H2008", "Avverbio / Pronome", ["Locativo («qui») o Pron. 3ª Femm. Plur. («esse»)"], "qui, fin qui / esse", "Forma con tzere (הֵנָּה, es. Gen 15:16; 1Sa 7:12 עַד־הֵנָּה «fin qui»), distinta dalla particella הִנֵּה (H2009 «ecco!» con hireq).");
+  }
+  if (cons === "הנם" && !hasSuffix && firstCl.includes("\u05B4") && secondCl.includes("\u05B8")) {
+    return build("הִנֵּה", "H2009", "Particella dimostrativa", ["Interiezione narrativa", "Suff. 3ª Masc. Plur. («eccoli»)" ], "eccoli! guarda loro!", "Particella הִנֵּה con suffisso pronominale 3ª maschile plurale (הִנָּם, es. Gen 47:1; 1Re 14:19).");
+  }
+  // שָׁאוּל (H7586 «Saul», qamats su shin) vs שְׁאוֹל / שְׁאוֹלָה / שְׁאֹלָה (H7585 «Sceol / Tomba», sheva su shin, incl. He direzionale e grafia difettiva)
+  if (cons === "שאול" && !firstCl.includes("\u05C2")) {
+    if (!hasSuffix && firstCl.includes("\u05B8")) {
+      return build("שָׁאוּל", "H7586", "Nome proprio", ["Maschile", "Singolare"], "Saul («Chiesto [a Dio]»)", "Primo re d'Israele (qamats su shin: שָׁאוּל, >350x in 1-2 Samuele), distinto da שְׁאוֹל (H7585 «Sceol / Tomba», con sheva).");
+    }
+    if (firstCl.includes("\u05B0")) {
+      if (!hasSuffix) {
+        return build("שְׁאוֹל", "H7585", "Sostantivo", ["Femminile / Maschile", "Singolare"], "Sceol, Tomba (sepolcro comune dell'umanità)", "Sostantivo con sheva su shin (שְׁאוֹל, es. Ecc 9:10; Sal 16:10), distinto dal nome proprio שָׁאוּל (H7586 «Saul»).");
+      }
+      if (strippedSuf === "ה") {
+        return build("שְׁאוֹל", "H7585", "Sostantivo", ["Femminile / Maschile", "Singolare", "He direzionale / locale (-āh)"], "verso lo Sceol, nella Tomba", "Forma con He direzionale di שְׁאוֹל (שְׁאוֹלָה, es. Gen 37:35; Num 16:30 «vivi nello Sceol»).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
+      }
+    }
+  }
+  if (cons === "שאל" && !firstCl.includes("\u05C2") && firstCl.includes("\u05B0") && (secondCl.includes("\u05B9") || secondCl.includes("\u05BA"))) {
+    if (!hasSuffix) {
+      return build("שְׁאוֹל", "H7585", "Sostantivo", ["Femminile / Maschile", "Singolare"], "Sceol, Tomba (sepolcro comune dell'umanità)", "Grafia difettiva WLC (שְׁאֹל) di שְׁאוֹל (H7585).");
+    }
+    if (strippedSuf === "ה") {
+      return build("שְׁאוֹל", "H7585", "Sostantivo", ["Femminile / Maschile", "Singolare", "He direzionale / locale (-āh)"], "verso lo Sceol, nella Tomba", "Grafia difettiva WLC con He direzionale di שְׁאוֹל (שְׁאֹלָה, es. Gen 37:35; 42:38).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
+    }
+  }
+  // שָׁמֵן (H8082 aggettivo «grasso, pingue», qamats + tzere) distinto da שֶׁמֶן (H8081 «olio», segol/patah)
+  if (cons === "שמן" && !hasSuffix && !firstCl.includes("\u05C2") && firstCl.includes("\u05B8") && secondCl.includes("\u05B5")) {
+    return build("שָׁמֵן", "H8082", "Aggettivo", ["Maschile", "Singolare"], "grasso, pingue, ricco, fertile", "Aggettivo שָׁמֵן (qamats su shin + tzere su mem; es. Gen 49:20; Num 13:20), distinto dal sostantivo שֶׁמֶן (H8081 «olio»).");
+  }
+  // בְּנָהּ (H1121 «suo figlio di lei», sheva + mappiq su he) distinto dal verbo בָּנָה (H1129 «costruì, edificò»)
+  if (cons === "בנה" && !hasSuffix) {
+    if (firstCl.includes("\u05B0") && thirdCl.includes("\u05BC")) {
+      return build("בֵּן", "H1121", "Sostantivo", ["Maschile", "Singolare", "Suff. 3ª Femm. Sing. («suo di lei»)"], "figlio, discendente (di lei)", "Sostantivo בֵּן con suffisso 3ª femminile singolare marcato da mappiq (בְּנָהּ, es. Gen 21:10; 1Re 3:20; 17:19; 2Re 4:37), distinto dal verbo בָּנָה (H1129 «costruì»).", [], "curated_affixed");
+    }
+  }
+  // כֹּפֶר / כָּפְרוֹ (H3724 sostantivo «riscatto, prezzo di riscatto; villaggio») distinto dal verbo כָּפַר (H3722 «espiare»)
+  if (cons === "כפר") {
+    if (!hasSuffix && (firstCl.includes("\u05B9") || firstCl.includes("\u05BA"))) {
+      return build("כֹּפֶר", "H3724", "Sostantivo", ["Maschile", "Singolare"], "riscatto, prezzo di riscatto (o pece / villaggio)", "Sostantivo כֹּפֶר con holam su kaf (es. Es 21:30; 30:12; Gb 33:24; Sal 49:7; Pr 6:35; Is 43:3), distinto dal verbo כָּפַר (H3722 «espiare»).");
+    }
+    if (hasSuffix && (firstCl.includes("\u05B8") || firstCl.includes("\u05C7")) && secondCl.includes("\u05B0")) {
+      const sufCl = sliceHebrewVocalizedConsonants(fullSurface, prefChars.length + 3);
+      if (strippedSuf !== "ו" || !sufCl.includes("\u05BC")) {
+        return build("כֹּפֶר", "H3724", "Sostantivo", ["Maschile", "Singolare"], "riscatto, prezzo di riscatto", "Sostantivo כֹּפֶר con suffisso pronominale (qamats hatuf + sheva: es. Es 21:30 כָּפְרוֹ «il suo riscatto»; Is 43:3 כָּפְרְךָ «il tuo riscatto»), distinto dal verbo כָּפַר (H3722).");
+      }
+    }
+  }
+  // זָבַח / זָבְחוּ / זִבֵּחַ / זִבְּחוּ / זֹבֵחַ / זֹבְחִים (H2076 verbo) distinto dal sostantivo זֶבַח (H2077 «sacrificio», segol)
+  if (cons === "זבח") {
+    if (!hasSuffix) {
+      if (firstCl.includes("\u05B8")) {
+        return build("זָבַח", "H2076", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "sacrificò, offrì un sacrificio", "Verbo Qal זָבַח (qamats su zayin, ~134x nell'AT), distinto dal sostantivo זֶבַח (H2077 «sacrificio», con segol).");
+      }
+      if (firstCl.includes("\u05B4")) {
+        return build("זָבַח", "H2076", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Masc. Sing."], "sacrificò (ripetutamente / in culto)", "Verbo Piel זִבֵּחַ (hireq su zayin + dagesh; es. 2Re 16:4; 2Cr 28:4), distinto dal sostantivo זֶבַח (H2077).");
+      }
+      if (firstCl.includes("\u05B9") || firstCl.includes("\u05BA")) {
+        return build("זָבַח", "H2076", "Verbo (Participio)", ["Qal", "Participio Attivo", "Masc. Sing."], "chi sacrifica, sacrificante", "Participio attivo Qal זֹבֵחַ (holam su zayin; es. Es 22:20; Is 66:3), distinto dal sostantivo זֶבַח (H2077).");
+      }
+    } else {
+      if (isVerb3cpShureq && (firstCl.includes("\u05B8") || firstCl.includes("\u05B4"))) {
+        const isPiel = firstCl.includes("\u05B4");
+        return build("זָבַח", "H2076", "Verbo", [isPiel ? "Piel" : "Qal", "Perfetto (Qatal)", "3ª Plur."], "sacrificarono, offrirono sacrifici", "Verbo 3ª plurale זָבְחוּ / זִבְּחוּ (shureq su vav; es. Es 32:8; 1Re 8:63), distinto da זִבְחוֹ (H2077 «il suo sacrificio», con holam).", [], "curated_affixed");
+      }
+      if ((strippedSuf === "ים" || strippedSuf === "י") && (firstCl.includes("\u05B9") || firstCl.includes("\u05BA"))) {
+        return build("זָבַח", "H2076", "Verbo (Participio)", ["Qal", "Participio Attivo", "Masc. Plur."], "sacrificanti, coloro che sacrificano", "Participio attivo Qal plurale זֹבְחִים (holam su zayin; es. 1Re 3:2-3; 2Re 12:3), distinto da זְבָחִים (H2077 «sacrifici», con sheva).", [], "curated_affixed");
+      }
+    }
+  }
+  // אִשֶּׁה / אִשֵּׁה (H801 «offerta fatta mediante il fuoco», segol/tzere su shin) distinto da אִשָּׁה (H802 «donna/moglie», qamats)
+  if (cons === "אשה" && !hasSuffix && firstCl.includes("\u05B4") && !secondCl.includes("\u05C2") && (secondCl.includes("\u05B6") || secondCl.includes("\u05B5"))) {
+    const isCst = secondCl.includes("\u05B5");
+    return build("אִשֶּׁה", "H801", "Sostantivo", ["Maschile", isCst ? "Singolare costrutto" : "Singolare"], isCst ? "offerta fatta mediante il fuoco di" : "offerta fatta mediante il fuoco", "Termine sacrificale tecnico del Pentateuco (segol/tzere su shin: אִשֶּׁה, ~65x in Es/Lev/Num; es. Lev 1:9), distinto da אִשָּׁה (H802 «donna, moglie», con qamats).");
+  }
+  // אָשֵׁר (H836 nome proprio «Aser», qamats + tzere) distinto dal pronome relativo אֲשֶׁר (H834 «che, il quale», hataf-patah/segol)
+  if (cons === "אשר" && !hasSuffix && firstCl.includes("\u05B8") && secondCl.includes("\u05B5") && !secondCl.includes("\u05C2")) {
+    return build("אָשֵׁר", "H836", "Nome proprio", ["Maschile", "Singolare"], "Aser («Felice, Benedetto»)", "Ottavo figlio di Giacobbe e relativa tribù d'Israele (qamats + tzere: אָשֵׁר, ~43x; es. Gen 30:13; 49:20), distinto dal pronome relativo אֲשֶׁר (H834).");
+  }
+  // פָּשַׁע / פָּשְׁעוּ / פֹּשֵׁעַ / פֹּשְׁעִים (H6586 verbo «trasgredì / trasgressori») distinto dal sostantivo פֶּשַׁע (H6588 «trasgressione», segol)
+  if (cons === "פשע" && !secondCl.includes("\u05C2")) {
+    if (!hasSuffix) {
+      if (firstCl.includes("\u05B8")) {
+        return build("פָּשַׁע", "H6586", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Masc. Sing."], "trasgredì, si ribellò, venne meno", "Verbo Qal פָּשַׁע (qamats su pe, ~40x; es. 1Re 12:19; 2Re 1:1; Is 1:2), distinto dal sostantivo פֶּשַׁע (H6588 «trasgressione», con segol).");
+      }
+      if (firstCl.includes("\u05B9") || firstCl.includes("\u05BA")) {
+        return build("פָּשַׁע", "H6586", "Verbo (Participio)", ["Qal", "Participio Attivo", "Masc. Sing."], "trasgressore, ribelle", "Participio attivo Qal פֹּשֵׁעַ (holam su pe), distinto dal sostantivo פֶּשַׁע (H6588).");
+      }
+    } else {
+      if (isVerb3cpShureq && firstCl.includes("\u05B8")) {
+        return build("פָּשַׁע", "H6586", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Plur."], "trasgredirono, si ribellarono", "Verbo Qal 3ª plurale פָּשְׁעוּ (qamats + shureq; es. Is 1:2; 66:24), distinto da פִּשְׁעוֹ (H6588 «la sua trasgressione»).", [], "curated_affixed");
+      }
+      if ((strippedSuf === "ים" || strippedSuf === "י") && (firstCl.includes("\u05B9") || firstCl.includes("\u05BA"))) {
+        return build("פָּשַׁע", "H6586", "Verbo (Participio)", ["Qal", "Participio Attivo", "Masc. Plur."], "trasgressori, ribelli", "Participio attivo Qal plurale פֹּשְׁעִים (holam su pe; es. Sal 51:13; Is 1:28; Is 53:12 «annoverato fra i trasgressori»), distinto da פֶּשַׁע (H6588).", [], "curated_affixed");
+      }
+    }
+  }
+  // בֶּרֶךְ / בִּרְכַּיִם / בִּרְכֵי / בִּרְכָּיו (H1290 «ginocchio/ginocchia») vs בִּרְכוֹת (H1293 «benedizioni») vs בָּרַךְ (H1288 «benedire»)
+  if (cons === "ברך") {
+    if (!hasSuffix && firstCl.includes("\u05B6")) {
+      return build("בֶּרֶךְ", "H1290", "Sostantivo", ["Femminile", "Singolare"], "ginocchio", "Sostantivo segolato בֶּרֶךְ (segol su bet, ~25x; es. 1Re 19:18; Is 45:23 כָּל־בֶּרֶךְ), distinto dal verbo בָּרַךְ (H1288 «benedire»).");
+    }
+    if (hasSuffix && firstCl.includes("\u05B4") && secondCl.includes("\u05B0")) {
+      if (strippedSuf === "ות" || strippedSuf.startsWith("ות")) {
+        return build("בְּרָכָה", "H1293", "Sostantivo", ["Femminile", "Plurale"], "benedizioni, favori", "Plurale di בְּרָכָה (בִּרְכוֹת / בְּרָכוֹת, es. Gen 49:25-26; Pr 10:6; Ez 34:26 «piogge di benedizione»), distinto da בֶּרֶךְ (H1290 «ginocchio»).");
+      }
+      if (strippedSuf === "ים") {
+        return build("בֶּרֶךְ", "H1290", "Sostantivo", ["Femminile", "Duale (-ayim)"], "ginocchia", "Sostantivo בֶּרֶךְ al duale assoluto (בִּרְכַּיִם, hireq + sheva; es. Is 35:3; Ez 7:17), distinto da בָּרַךְ (H1288) e בְּרָכָה (H1293).", [], "curated_affixed");
+      }
+      if (strippedSuf === "י") {
+        if (thirdCl.includes("\u05B5")) {
+          return build("בֶּרֶךְ", "H1290", "Sostantivo", ["Femminile", "Duale costrutto"], "ginocchia di", "Stato costrutto duale di בֶּרֶךְ (בִּרְכֵי con tzere su kaf; es. Gen 50:23 עַל־בִּרְכֵי יוֹסֵף «sulle ginocchia di Giuseppe»), distinto da בִּרְכַּי («le mie ginocchia»).", [], "curated_affixed");
+        }
+        return build("בֶּרֶךְ", "H1290", "Sostantivo", ["Femminile", "Duale", "Suff. 1ª Sing. («mie»)"], "ginocchia", "Sostantivo בֶּרֶךְ al duale con suffisso 1ª singolare (בִּרְכַּי, es. Gen 30:3; Sal 109:24), distinto da בָּרַךְ (H1288) e בְּרָכָה (H1293).", [], "curated_affixed");
+      }
+      if (strippedSuf.startsWith("י")) {
+        return build("בֶּרֶךְ", "H1290", "Sostantivo", ["Femminile", "Duale"], "ginocchia", "Sostantivo בֶּרֶךְ al duale con suffisso pronominale (hireq + sheva: es. בִּרְכָּיו «le sue ginocchia», 1Re 8:54; Dan 6:10), distinto da בָּרַךְ (H1288) e בְּרָכָה (H1293).");
+      }
+      if (!isVerb3cpShureq && strippedSuf !== "ה") {
+        return build("בֶּרֶךְ", "H1290", "Sostantivo", ["Femminile", "Singolare"], "ginocchio", "Sostantivo בֶּרֶךְ al singolare con suffisso pronominale (hireq + sheva: es. בִּרְכּוֹ «il suo ginocchio»), distinto da בָּרַךְ (H1288).");
+      }
+    }
+  }
+  // בֵּרְכָה (H1288 Piel 3fs «benedisse [lei]», tzere) distinto da בְּרָכָה (H1293 «benedizione», sheva)
+  if (cons === "ברכה" && !hasSuffix && firstCl.includes("\u05B5")) {
+    return build("בָּרַךְ", "H1288", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Femm. Sing."], "benedisse (lei)", "Verbo Piel 3ª femminile singolare בֵּרְכָה (tzere su bet), distinto dal sostantivo בְּרָכָה (H1293 «benedizione», con sheva).");
+  }
+  // אָהֲבָה (H157 Qal 3fs «amò [lei]», qamats) distinto da אַהֲבָה (H160 «amore», patah)
+  if (cons === "אהבה" && !hasSuffix && firstCl.includes("\u05B8")) {
+    return build("אָהַב", "H157", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Femm. Sing."], "amò (lei)", "Verbo Qal 3ª femminile singolare אָהֲבָה (qamats su alef; es. Rut 4:15; 1Sa 18:20), distinto dal sostantivo אַהֲבָה (H160 «amore», con patah).");
+  }
+  // עָבְדָה (H5647 Qal 3fs «servì [lei]», qamats) e עַבְדָּהּ (H5650 «il suo servitore di lei», patah + mappiq) distinti da עֲבֹדָה (H5656 «servizio sacro»)
+  if (cons === "עבדה" && !hasSuffix) {
+    if (firstCl.includes("\u05B8")) {
+      return build("עָבַד", "H5647", "Verbo", ["Qal", "Perfetto (Qatal)", "3ª Femm. Sing."], "servì, lavorò (lei)", "Verbo Qal 3ª femminile singolare עָבְדָה (qamats su ayin), distinto dal sostantivo עֲבֹדָה (H5656 «servizio sacro»).");
+    }
+    const fourthCl = sliceHebrewVocalizedConsonants(vocSlice, 3, 4);
+    if (firstCl.includes("\u05B7") && fourthCl.includes("\u05BC")) {
+      return build("עֶבֶד", "H5650", "Sostantivo", ["Maschile", "Singolare", "Suff. 3ª Femm. Sing. («suo di lei»)"], "servitore (di lei)", "Sostantivo עֶבֶד con suffisso 3ª femminile singolare marcato da mappiq (עַבְדָּהּ), distinto da עֲבֹדָה (H5656 «servizio sacro»).", [], "curated_affixed");
+    }
+  }
+  // אוֹתוֹ / אוֹתָם / אוֹתִי / אוֹתְךָ (H853 nota accusativi in grafia piena) distinto dal sostantivo אוֹת (H226 «segno»)
+  if (cons === "אות" && hasSuffix && strippedSuf !== "ות" && !strippedSuf.startsWith("ות") && (secondCl.includes("\u05B9") || secondCl.includes("\u05BA"))) {
+    const accPleneMap = {
+      "י": "Oggetto 1ª Sing. («me»)",
+      "ך": "Oggetto 2ª Sing. («te»)",
+      "ו": "Oggetto 3ª Masc. Sing. («lui / lo»)",
+      "ה": "Oggetto 3ª Femm. Sing. («lei / la»)",
+      "נו": "Oggetto 1ª Plur. («noi / ci»)",
+      "כם": "Oggetto 2ª Masc. Plur. («voi / vi»)",
+      "כן": "Oggetto 2ª Femm. Plur. («voi / vi»)",
+      "ם": "Oggetto 3ª Masc. Plur. («loro / li»)",
+      "הם": "Oggetto 3ª Masc. Plur. («loro / li»)",
+      "ן": "Oggetto 3ª Femm. Plur. («loro / le»)",
+      "הן": "Oggetto 3ª Femm. Plur. («loro / le»)"
+    };
+    if (accPleneMap[strippedSuf]) {
+      return build("אֵת", "H853", "Particella (Nota accusativi)", ["Oggetto diretto pronominale (grafia piena)"], "(complemento oggetto)", "Grafia piena della nota accusativi אֵת con suffisso pronominale (~150x nell'AT; es. אוֹתוֹ «lui», אוֹתָם «loro», אוֹתִי «me»), distinta dal sostantivo אוֹת (H226 «segno»).", [accPleneMap[strippedSuf]]);
+    }
+  }
+  // עַיִר (H5895 «puledro d'asino», patah/qamats + hireq su yod) distinto da עִיר (H5892 «città», hireq su ayin)
+  if (cons === "עיר" && !hasSuffix && (firstCl.includes("\u05B7") || firstCl.includes("\u05B8")) && secondCl.includes("\u05B4")) {
+    return build("עַיִר", "H5895", "Sostantivo", ["Maschile", "Singolare"], "puledro d'asino, asinello", "Sostantivo עַיִר (patah/qamats su ayin + hireq su yod; es. Gen 49:11; Zac 9:9 עַל־עַיִר בֶּן־אֲתֹנוֹת), distinto da עִיר (H5892 «città»).");
+  }
+  // עֵצָהּ (H6086 «il suo albero di lei», mappiq su he) distinto da עֵצָה (H6098 «consiglio», privo di mappiq)
+  if (cons === "עצה" && !hasSuffix) {
+    if (firstCl.includes("\u05B5") && thirdCl.includes("\u05BC")) {
+      return build("עֵץ", "H6086", "Sostantivo", ["Maschile", "Singolare", "Suff. 3ª Femm. Sing. («suo di lei»)"], "albero, legno (di lei)", "Sostantivo עֵץ con suffisso 3ª femminile singolare marcato da mappiq (עֵצָהּ, es. Ger 6:6), distinto dal sostantivo עֵצָה (H6098 «consiglio», privo di mappiq).", [], "curated_affixed");
+    }
+  }
+  // שַׁחַת / שָׁחַת / שַׁחְתָּם (H7845 sostantivo «fossa, sepolcro, corruzione») vs שִׁחֵת / שַׁחֵת (H7843 verbo Piel «corrompere, distruggere»)
+  if (cons === "שחת" && !firstCl.includes("\u05C2")) {
+    if (!hasSuffix) {
+      if (firstCl.includes("\u05B4")) {
+        if (thirdCl.includes("\u05B8")) {
+          return build("שָׁחַת", "H7843", "Verbo", ["Piel", "Perfetto (Qatal)", "2ª Masc. Sing. (-tā)"], "corrompesti, distruggesti", "Verbo Piel 2ª maschile singolare שִׁחַתָּ (hireq su shin + qamats su tav assimilata; es. Ez 28:17), distinto dal sostantivo שַׁחַת (H7845 «fossa, corruzione»).");
+        }
+        if (thirdCl.includes("\u05B0")) {
+          return build("שָׁחַת", "H7843", "Verbo", ["Piel", "Perfetto (Qatal)", "2ª Femm. Sing. (-t)"], "corrompesti, distruggesti (tu, femm.)", "Verbo Piel 2ª femminile singolare שִׁחַתְּ (hireq su shin + sheva su tav assimilata), distinto dal sostantivo שַׁחַת (H7845 «fossa, corruzione»).");
+        }
+        return build("שָׁחַת", "H7843", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Masc. Sing."], "corruppe, distrusse, rovinò", "Verbo Piel שִׁחֵת (hireq su shin; es. Es 32:7; Deu 32:5), distinto dal sostantivo שַׁחַת (H7845 «fossa, corruzione»).");
+      }
+      if (firstCl.includes("\u05B7") && secondCl.includes("\u05B5")) {
+        return build("שָׁחַת", "H7843", "Verbo", ["Piel", "Infinito costrutto / Imperativo"], "corrompere, distruggere, rovinare", "Verbo Piel שַׁחֵת (patah su shin + tzere su het; es. Gen 6:17 לְשַׁחֵת «per distruggere»), distinto dal sostantivo שַׁחַת (H7845 «fossa»).");
+      }
+      if ((firstCl.includes("\u05B7") || firstCl.includes("\u05B8")) && secondCl.includes("\u05B7")) {
+        return build("שַׁחַת", "H7845", "Sostantivo", ["Femminile", "Singolare"], "fossa, sepolcro, corruzione", "Sostantivo femminile שַׁחַת / שָׁחַת (pausa, es. Sal 16:10 לִרְאוֹת שָׁחַת; Gb 33:24; Is 38:17; Gio 2:6), distinto dal verbo שִׁחֵת (H7843 «corrompere») e da שָׁחָה (H7812 «adorare»).");
+      }
+    } else {
+      if (firstCl.includes("\u05B4")) {
+        if (isVerb3cpShureq) {
+          return build("שָׁחַת", "H7843", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Plur."], "corruppero, distrussero", "Verbo Piel 3ª plurale שִׁחֲתוּ (hireq + shureq), distinto dal sostantivo שַׁחַת (H7845 «fossa»).", [], "curated_affixed");
+        }
+        if (isVerb3fsNoMappiq) {
+          return build("שָׁחַת", "H7843", "Verbo", ["Piel", "Perfetto (Qatal)", "3ª Femm. Sing."], "corruppe, distrusse (lei)", "Verbo Piel 3ª femminile singolare שִׁחֲתָה (hireq su shin), distinto dal sostantivo שַׁחַת (H7845 «fossa»).", [], "curated_affixed");
+        }
+      }
+      if ((firstCl.includes("\u05B7") || firstCl.includes("\u05B8")) && secondCl.includes("\u05B0") && !isVerb3cpShureq && strippedSuf !== "ה") {
+        return build("שַׁחַת", "H7845", "Sostantivo", ["Femminile", "Singolare"], "fossa, sepolcro", "Sostantivo femminile שַׁחַת con suffisso pronominale (patah + sheva: es. Ez 19:4, 8 בְּשַׁחְתָּם «nella loro fossa»), distinto dal verbo שִׁחֵת (H7843).");
+      }
+    }
+  }
+  // לָכֶן (preposizione לְ + suffisso 2ª femm. plur. «a voi [donne]», segol su kaf) distinto dall'avverbio לָכֵן (H3651 «perciò», tzere)
+  if (cons === "לכן" && !hasSuffix && firstCl.includes("\u05B8") && secondCl.includes("\u05B6")) {
+    return build("לְ", "", "Preposizione + Suffisso", ["2ª Femm. Plur. («a voi / per voi»)"], "a voi, per voi (femminile)", "Preposizione לְ con suffisso pronominale 2ª femminile plurale e segol su kaf (לָכֶן, es. Rut 1:9, 11-13; Ez 13:18), distinta dall'avverbio לָכֵן (H3651 «perciò», con tzere).", [], "curated_affixed");
+  }
+  // ── 1b. Forme trilittere che colliderebbero con radici bilittere e grafie difettive WLC (-ֹת) ──
+  // אֵלֶּה (H428 «questi/queste», tzere su alef + segol su lamed) vs אֱלָהּ (H426 «Dio» aramaico) — mai הָאֵלָה (H424 «terebinto», qamats su lamed)!
   if (cons === "אלה" && !hasSuffix) {
-    if (firstCl.includes("\u05B5")) {
-      return build("אֵלֶּה", "H428", "Pronome dimostrativo", ["Plurale", "Comune"], "questi, queste", "Pronome dimostrativo plurale (אֵלֶּה, es. Gen 2:4 אֵלֶּה תוֹלְדוֹת; Es 1:1 וְאֵלֶּה שְׁמוֹת), distinto da אֱלֹהִים (H430).");
+    if (firstCl.includes("\u05B5") && secondCl.includes("\u05B6")) {
+      return build("אֵלֶּה", "H428", "Pronome dimostrativo", ["Plurale", "Comune"], "questi, queste", "Pronome dimostrativo plurale (אֵלֶּה, es. Gen 2:4 אֵלֶּה תוֹלְדוֹת; Es 1:1 וְאֵלֶּה שְׁמוֹת), distinto da אֱלֹהִים (H430) e אֵלָה (H424).");
     }
     if (isAramaic && firstCl.includes("\u05B1") && secondCl.includes("\u05B8")) {
       return build("אֱלָהּ", "H426", "Sostantivo", ["Aramaico Biblico", "Maschile", "Singolare"], "Dio (aramaico)", "Termine aramaico corrispondente all'ebraico אֱלֹהִים (Dan 2:44: אֱלָהּ שְׁמַיָּא «il Dio del cielo»).");
     }
+  }
+  // Grafie difettive WLC con holam senza ו: אֲבֹתָם/אֲבֹתֵינוּ (H1), שְׁמֹתָם/שֵׁמֹת (H8034), בְּנֹתַי/בְּנֹתָיו/בָּנֹת (H1323)
+  if (cons === "אבת" && (firstCl.includes("\u05B8") || firstCl.includes("\u05B2")) && (secondCl.includes("\u05B9") || secondCl.includes("\u05BA"))) {
+    return build("אָב", "H1", "Sostantivo", ["Maschile", hasSuffix ? "Plurale (-ôt difettivo)" : "Plurale (-ôt)"], "padri, antenati", "Grafia difettiva WLC (senza ו mater lectionis) del plurale irregolare אָבוֹת (es. אֲבֹתָם «i loro padri», אֲבֹתֵינוּ «i nostri padri»).");
+  }
+  if (cons === "שמת" && !firstCl.includes("\u05C2") && (firstCl.includes("\u05B0") || firstCl.includes("\u05B5")) && (secondCl.includes("\u05B9") || secondCl.includes("\u05BA"))) {
+    return build("שֵׁם", "H8034", "Sostantivo", ["Maschile", hasSuffix ? "Plurale (-ôt difettivo)" : "Plurale (-ôt)"], "nomi", "Grafia difettiva WLC (senza ו mater lectionis) del plurale irregolare שֵׁמוֹת (es. שֵׁמֹת «nomi», שְׁמֹתָם «i loro nomi»).");
+  }
+  if (cons === "בנת" && (firstCl.includes("\u05B0") || firstCl.includes("\u05B8")) && (secondCl.includes("\u05B9") || secondCl.includes("\u05BA"))) {
+    if (!hasSuffix && firstCl.includes("\u05B0") && lastPrefChar === "ל") {
+      return build("בָּנָה", "H1129", "Verbo", ["Qal", "Infinito costrutto (-ôt difettivo)"], "costruire, edificare", "Grafia difettiva WLC dell'infinito costrutto לִבְנוֹת («per costruire»; omografo del costrutto «alle figlie di» da בַּת H1323).", [], "curated_affixed");
+    }
+    return build("בַּת", "H1323", "Sostantivo", ["Femminile", hasSuffix ? "Plurale (-ôt difettivo)" : (firstCl.includes("\u05B0") ? "Plurale costrutto" : "Plurale (-ôt)")], "figlie, discendenti", "Grafia difettiva WLC (senza ו mater lectionis) del plurale irregolare בָּנוֹת di בַּת (es. בְּנֹתַי «le mie figlie», בְּנֹתָיו «le sue figlie»).");
   }
   // עֹלָם (H5769 grafia difettiva ebraica di עוֹלָם con holam su ayin, es. Gen 3:22; Es 3:15 לְעֹלָם — distinto dall'aramaico עָלַם H5957)
   if (cons === "עלם" && !isAramaic && (firstCl.includes("\u05B9") || firstCl.includes("\u05BA"))) {
@@ -14018,7 +14432,7 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
       const isBenPlCst = strippedSuf === "י" && firstCl.includes("\u05B0") && secondCl.includes("\u05B5");
       const isBenMySons = strippedSuf === "י" && firstCl.includes("\u05B8");
       const isBenSingSuf = (
-        (strippedSuf === "י" || strippedSuf === "ו" || strippedSuf === "ה" || strippedSuf === "ך" || strippedSuf === "נו" || strippedSuf === "ם" || strippedSuf === "כם" || strippedSuf === "הם") &&
+        (strippedSuf === "י" || strippedSuf === "ו" || strippedSuf === "ה" || strippedSuf === "ך" || strippedSuf === "נו" || strippedSuf === "ם" || strippedSuf === "ן" || strippedSuf === "כם" || strippedSuf === "כן" || strippedSuf === "הם" || strippedSuf === "הן") &&
         (firstCl.includes("\u05B0") || firstCl.includes("\u05B4")) &&
         !isBenPlCst
       );
@@ -14041,6 +14455,9 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
           }
           return build("בַּת", "H1323", "Sostantivo", ["Femminile", "Plurale costrutto"], "figlie di", "Stato costrutto plurale di בַּת (בְּנוֹת, es. Gen 6:2 בְּנוֹת הָאָדָם «le figlie degli uomini»).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
         }
+      }
+      if (strippedSuf.startsWith("ות") && firstCl.includes("\u05B0")) {
+        return build("בַּת", "H1323", "Sostantivo", ["Femminile", "Plurale"], "figlie, discendenti", "Plurale irregolare di בַּת con suffisso pronominale (es. בְּנוֹתָיו «le sue figlie», בְּנוֹתֵינוּ «le nostre figlie», בְּנוֹתָם «le loro figlie»).");
       }
       return null;
     }
@@ -14085,7 +14502,10 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
 
   if (cons === "עץ") {
     if (hasSuffix) {
-      if (strippedSuf === "ה") return null; // עֵצָה è H6098 «consiglio», non «albero + sua»!
+      if (strippedSuf === "ה") {
+        const tailCl = sliceHebrewVocalizedConsonants(fullSurface, prefChars.length + 2);
+        if (!tailCl.includes("\u05BC")) return null; // עֵצָה (senza mappiq) è H6098 «consiglio», non «albero + sua»!
+      }
       const isEtsPlCst = strippedSuf === "י" && firstCl.includes("\u05B2") && secondCl.includes("\u05B5");
       if (isEtsPlCst) {
         return build("עֵץ", "H6086", "Sostantivo", ["Maschile", "Plurale costrutto"], "alberi di, legno di", "Stato costrutto plurale di עֵץ (es. Es 25:10 עֲצֵי שִׁטִּים «legno di acacia»).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
@@ -14191,6 +14611,80 @@ function disambiguateHebrewHomograph(vocSlice, cons, translit, fullSurface = voc
     }
     return null;
   }
+
+  if (cons === "מן") {
+    if (hasSuffix) return null;
+    // מִן ammette solo forma isolata o prefisso ו (וּמִן) con hireq — mai שֶׁמֶן («olio» H8081) né מָנָה («porzione» H4490)!
+    if ((!prefChars.length || (prefChars.length === 1 && prefChars[0] === "ו")) && (!/[\u05B0-\u05BB\u05C7]/.test(firstCl) || firstCl.includes("\u05B4"))) {
+      return build("מִן", "H4480", "Preposizione", ["Provenienza / Separazione / Comparazione"], "da, fuori da, più di", "Preposizione fondamentale (~7.500x nell'AT); davanti a consonanti si assimila spesso nel prefisso מִ- + dagesh.");
+    }
+    return null;
+  }
+
+  if (cons === "כה") {
+    if (hasSuffix) return null;
+    // כֹּה ammette solo forma isolata o prefisso ו (וְכֹה) con holam — mai בָּכָה («pianse»), הִכָּה («colpì») né מַכָּה («piaga»)!
+    if ((!prefChars.length || (prefChars.length === 1 && prefChars[0] === "ו")) && (!/[\u05B0-\u05BB\u05C7]/.test(firstCl) || firstCl.includes("\u05B9") || firstCl.includes("\u05BA"))) {
+      return build("כֹּה", "H3541", "Avverbio", ["Modale / Formula profetica"], "così, in questo modo", "Apre la celebre formula profetica כֹּה אָמַר יְהוָה («Così ha detto Geova», ~570x nell'AT).");
+    }
+    return null;
+  }
+
+  if (cons === "עד") {
+    if (hasSuffix) {
+      // Solo sostantivo עֵד (H5707 «testimone», tzere su ayin: עֵדִים, עֵדַי, עֵדָיו) — mai עֵדָה (H5712 «assemblea», ה senza mappiq)!
+      if (firstCl.includes("\u05B5")) {
+        if (strippedSuf === "ה") {
+          const tailCl = sliceHebrewVocalizedConsonants(fullSurface, prefChars.length + 2);
+          if (!tailCl.includes("\u05BC")) return null;
+        }
+        const isEdPl = isHebrewPluralSuffix(strippedSuf);
+        return build("עֵד", "H5707", "Sostantivo", ["Maschile", isEdPl ? "Plurale" : "Singolare"], isEdPl ? "testimoni" : "testimone, testimonianza", "Sostantivo maschile con tzere (עֵד, es. Is 43:10 אַתֶּם עֵדַי «voi siete miei testimoni»), distinto da עַד (H5704) e עֵדָה (H5712).");
+      }
+      return null;
+    }
+    if (firstCl.includes("\u05B5") && (!prefChars.length || prefChars.every(p => p !== "ש"))) {
+      return build("עֵד", "H5707", "Sostantivo", ["Maschile", "Singolare"], "testimone, testimonianza", "Sostantivo maschile con tzere (עֵד, es. Pr 14:5; Is 43:10), distinto dalla preposizione עַד (H5704).");
+    }
+    // Preposizione עַד ammette solo forma isolata o prefissi ו / ל (וְעַד, לָעַד) con patah/qamats — mai בְּעַד (H1157 «attraverso / a favore di»)!
+    if ((!prefChars.length || prefChars.every(p => p === "ו" || p === "ל")) && (!/[\u05B0-\u05BB\u05C7]/.test(firstCl) || firstCl.includes("\u05B7") || firstCl.includes("\u05B8"))) {
+      return build("עַד", "H5704", "Preposizione / Sostantivo", ["Limite temporale o spaziale"], "fino a, finché / eternità (H5703)", "Preposizione con patah (~1.260x; es. עַד־עוֹלָם «a tempo indefinito», לָעַד «per sempre»), distinta da עֵד (H5707) e בְּעַד (H1157).");
+    }
+    return null;
+  }
+
+  if (cons === "זה") {
+    if (hasSuffix) return null;
+    // זֶה ammette prefissi nominali/congiunzioni con segol su zayin (וְזֶה, הַזֶּה, בָּזֶה, לָזֶה, כָּזֶה, מִזֶּה) — mai בָּזָה (H959 «disprezzò», qamats)!
+    if ((!prefChars.length || prefChars.every(p => p !== "ש")) && (!/[\u05B0-\u05BB\u05C7]/.test(firstCl) || firstCl.includes("\u05B6"))) {
+      return build("זֶה", "H2088", "Pronome dimostrativo", ["Maschile", "Singolare"], "questo, costui", "Dimostrativo maschile singolare (~1.180x nell'AT; es. Es 3:15 זֶה־שְּׁמִי לְעֹלָם).");
+    }
+    return null;
+  }
+
+  if (cons === "רע") {
+    // רֵעַ (H7453 «prossimo, compagno», tzere su resh; es. Lev 19:18 לְרֵעֲךָ) distinto da רַע / רָע (H7451 «male, malvagio, calamità», patah/qamats; es. Gen 2:9 טוֹב וָרָע; Sal 23:4)
+    if (firstCl.includes("\u05B5")) {
+      if (!prefChars.length || prefChars.every(p => p !== "ש")) {
+        const isReaPl = isHebrewPluralSuffix(strippedSuf);
+        return build("רֵעַ", "H7453", "Sostantivo", ["Maschile", isReaPl ? "Plurale" : "Singolare"], isReaPl ? "compagni, prossimi, amici" : "prossimo, compagno, amico", "Sostantivo con tzere su resh (רֵעַ, es. Lev 19:18 וְאָהַבְתָּ לְרֵעֲךָ כָּמוֹךָ «ama il tuo prossimo come te stesso»), distinto da רַע / רָע (H7451 «male»).");
+      }
+      return null;
+    }
+    if ((firstCl.includes("\u05B7") || firstCl.includes("\u05B8")) && (!prefChars.length || prefChars.every(p => p === "ו" || p === "ה" || p === "ב" || p === "ל" || p === "מ"))) {
+      if (!hasSuffix) {
+        return build("רַע", "H7451", "Aggettivo / Sostantivo", ["Maschile", "Singolare"], "male, malvagio, calamità", "Con patah/qamats su resh (רַע / רָע, ~660x nell'AT; es. Gen 2:9 טוֹב וָרָע; Sal 23:4), distinto da רֵעַ (H7453 «prossimo, compagno»).");
+      }
+      if (strippedSuf === "ה" && !sufVocCl.includes("\u05BC")) {
+        return build("רַע", "H7451", "Sostantivo / Aggettivo", ["Femminile", "Singolare"], "male, malvagità, calamità", "Forma femminile רָעָה (~300x nell'AT; es. Gen 50:20; Sal 34:19), distinta da רֹעֶה (H7462 «pastore», con holam).", [], extraPrefixes.length ? "curated_prefixed" : "curated");
+      }
+      if (strippedSuf === "ים" || strippedSuf === "ות") {
+        const isFemPl = strippedSuf === "ות";
+        return build("רַע", "H7451", "Aggettivo / Sostantivo", [isFemPl ? "Femminile" : "Maschile", "Plurale"], isFemPl ? "calamità, cose malvagie" : "malvagi, cattivi", "Plurale di רַע (רָעִים «malvagi», רָעוֹת «calamità»; es. Gen 6:5; Sal 34:19).");
+      }
+    }
+    return null;
+  }
   return null;
 }
 
@@ -14214,6 +14708,8 @@ const BM_HE_SUFFIX_TABLE = [
   ["ותיו", "Plur. (-ôt) + Suff. 3ª Masc. Sing. («suoi / sue»)"],
   ["ותיה", "Plur. (-ôt) + Suff. 3ª Femm. Sing. («suoi / sue di lei»)"],
   ["ותי", "Plur. (-ôt) + Suff. 1ª Sing. («miei / mie»)"],
+  ["ותם", "Plur. (-ôt) + Suff. 3ª Masc. Plur. («loro»)"],
+  ["ותן", "Plur. (-ôt) + Suff. 3ª Femm. Plur. («loro»)"],
   ["יהם", "Suff. 3ª Masc. Plur. su plurale («loro»)"],
   ["יהן", "Suff. 3ª Femm. Plur. su plurale («loro»)"],
   ["יכם", "Suff. 2ª Masc. Plur. su plurale («vostri»)"],
@@ -14237,14 +14733,18 @@ const BM_HE_SUFFIX_TABLE = [
   ["ן", "Suff. 3ª Femm. Plur. («loro»)"]
 ];
 const BM_HE_VERB_PL_GLOSS = {
-  "ויאמר": "e dissero", "ויהי": "e furono, e avvennero", "ויעש": "e fecero, fabbricarono",
+  "ויאמר": "e dissero", "ויהי": "e furono, e avvennero", "יהי": "siano! vi siano! avvengano! / saranno", "ויעש": "e fecero, fabbricarono",
   "וירא": "e videro", "ויקרא": "e chiamarono, proclamarono", "ויתן": "e diedero, posero",
   "ויברך": "e benedissero", "אמר": "dissero, parlarono", "היה": "furono, divennero",
-  "עשה": "fecero, operarono", "נתן": "diedero, consegnarono", "ברא": "crearono", "בנה": "costruirono, edificarono"
+  "עשה": "fecero, operarono", "ראה": "videro, osservarono", "קרא": "chiamarono, proclamarono, invocarono",
+  "נתן": "diedero, consegnarono", "ברא": "crearono", "בנה": "costruirono, edificarono",
+  "חטא": "peccarono («mancarono il bersaglio»)", "מלא": "si riempirono, furono pieni"
 };
 const BM_HE_VERB_FS_GLOSS = {
   "אמר": "disse, parlò (lei)", "היה": "fu, divenne (lei)", "עשה": "fece, operò (lei)",
-  "נתן": "diede, consegnò (lei)", "ברא": "creò (lei)", "בנה": "costruì, edificò (lei)"
+  "ראה": "vide, osservò (lei)", "קרא": "chiamò, proclamò (lei)",
+  "נתן": "diede, consegnò (lei)", "ברא": "creò (lei)", "בנה": "costruì, edificò (lei)",
+  "חטא": "peccò (lei)", "מלא": "si riempì (lei)"
 };
 const BM_HE_QATAL_SUFS = [
   ["תי", "1ª Sing. (-tî)"],
@@ -14252,16 +14752,194 @@ const BM_HE_QATAL_SUFS = [
   ["תן", "2ª Femm. Plur. (-ten)"],
   ["ת", "2ª Sing. (-tā / -t)"]
 ];
+// Radici verbali omografe o secondarie per il riconoscimento nativo del Perfetto (Qatal) con sufformative -תִּי/-תָּ/-תְּ/-תֶּם/-תֶּן
+const BM_HE_QATAL_VERB_ROOTS = new Map([
+  ["עבד", { lemma: "עָבַד", code: "H5647", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "servire, lavorare, adorare", note: "Verbo Qal עָבַד (~290x nell'AT; es. Gen 31:41; Deu 28:48), distinto dal sostantivo עֶבֶד (H5650) e da עֲבֹדָה (H5656 «servizio sacro»)." }],
+  ["דבר", { lemma: "דָּבַר", code: "H1696", pos: "Verbo", tags: ["Piel", "Perfetto (Qatal)"], gloss: "parlare, pronunciare, dichiarare", note: "Verbo Piel דִּבֶּר (~1100x nell'AT; es. Gen 12:4; Es 33:11), distinto dal sostantivo דָּבָר (H1697 «parola»)." }],
+  ["מלך", { lemma: "מָלַךְ", code: "H4427", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "regnare, essere re", note: "Verbo Qal מָלַךְ (~350x nell'AT; es. 1Re 2:11; Sal 93:1), distinto dal sostantivo מֶלֶךְ (H4428 «re»)." }],
+  ["זבח", { lemma: "זָבַח", code: "H2076", pos: "Verbo", tags: ["Qal / Piel", "Perfetto (Qatal)"], gloss: "sacrificare, offrire in sacrificio", note: "Verbo זָבַח (~134x nell'AT; es. Es 3:18; Deu 16:2), distinto dal sostantivo זֶבַח (H2077 «sacrificio»)." }],
+  ["פשע", { lemma: "פָּשַׁע", code: "H6586", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "trasgredire, ribellarsi", note: "Verbo Qal פָּשַׁע (~41x nell'AT; es. Is 1:2; Dan 9:5), distinto dal sostantivo פֶּשַׁע (H6588 «trasgressione»)." }],
+  ["שבת", { lemma: "שָׁבַת", code: "H7673", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "cessare, riposarsi", note: "Verbo Qal שָׁבַת (~71x nell'AT; es. Gen 2:2-3), distinto dal sostantivo שַׁבָּת (H7676 «sabato»)." }],
+  ["צדק", { lemma: "צָדַק", code: "H6663", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "essere giusto, avere ragione", note: "Verbo Qal צָדַק (~41x nell'AT; es. Sal 51:4; Gb 13:18), distinto da צֶדֶק (H6664) e צְדָקָה (H6666 «giustizia»)." }],
+  ["ירא", { lemma: "יָרֵא", code: "H3372", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "temere, avere timore riverenziale", note: "Verbo Qal יָרֵא (~330x nell'AT; es. Lev 19:14; Hab 3:2), distinto dal sostantivo יִרְאָה (H3374 «timore riverenziale»)." }],
+  ["חכם", { lemma: "חָכַם", code: "H2449", pos: "Verbo", tags: ["Qal", "Perfetto (Qatal)"], gloss: "essere saggio, divenire saggio", note: "Verbo Qal חָכַם (~27x nell'AT; es. Pr 9:12; Ecc 2:15), distinto dal sostantivo חָכְמָה (H2451 «sapienza»)." }]
+]);
 
 function analyzeHebrewWordMorph(surface, ctx = null) {
   const cons = stripHebrewNiqqud(surface);
   const translit = transliterateHebrewWord(surface);
   const isAramaicCtx = Boolean(ctx && isBiblicalAramaicPassage(ctx.bookId, ctx.chapter, ctx.verseNum));
+  const hasNiqqud = /[\u05B0-\u05BB\u05C7]/.test(String(surface || "").normalize("NFKD"));
+  const isHebrewVerbEntry = (entry) => Boolean(entry && /^Verbo\b/i.test(String(entry.pos || "")));
+  const isInvariableHebrewPos = (posStr) => /(?:Pronome|Congiunzione|Avverbio|Particella|Nome proprio)/i.test(String(posStr || ""));
+  const isHebrewFemHeNounEntry = (entry) => {
+    if (!entry) return false;
+    if (Array.isArray(entry.tags)) {
+      return !isHebrewVerbEntry(entry) && !isInvariableHebrewPos(entry.pos) && entry.tags.includes("Femminile");
+    }
+    // Voce del Dizionario Strong (heMap): ammette la promozione costrutto -ת → -ה solo su veri sostantivi femminili in -ָה
+    const w = String(entry.word || "");
+    const wCons = stripHebrewNiqqud(w);
+    if (!wCons.endsWith("ה") || wCons.length < 3) return false;
+    if (wCons === "יהוה" || wCons === "רעה" || wCons === "שחה") return false;
+    const penultCl = sliceHebrewVocalizedConsonants(w, wCons.length - 2, wCons.length - 1);
+    const lastCl = sliceHebrewVocalizedConsonants(w, wCons.length - 1, wCons.length);
+    return penultCl.includes("\u05B8") && !lastCl.includes("\u05BC");
+  };
+  const isHebrewShinSinCompatible = (vocSlice, lemmaWord) => {
+    if (!hasNiqqud || !vocSlice || !lemmaWord) return true;
+    const sConsLen = stripHebrewNiqqud(vocSlice).length;
+    const lConsLen = stripHebrewNiqqud(lemmaWord).length;
+    const lim = Math.min(sConsLen, lConsLen);
+    for (let k = 0; k < lim; k++) {
+      const sc = sliceHebrewVocalizedConsonants(vocSlice, k, k + 1);
+      const lc = sliceHebrewVocalizedConsonants(lemmaWord, k, k + 1);
+      if (sc.startsWith("ש") && lc.startsWith("ש")) {
+        const sShin = sc.includes("\u05C1"), sSin = sc.includes("\u05C2");
+        const lShin = lc.includes("\u05C1"), lSin = lc.includes("\u05C2");
+        if ((sShin && lSin) || (sSin && lShin)) return false;
+      }
+    }
+    return true;
+  };
+  const replaceVerbPerson = (tagsArr, newP, ensureQatal, stripApocopato = false) => {
+    let replaced = false;
+    let hasTense = false;
+    const mapped = tagsArr.map(t => {
+      if (/^[123]ª\b/.test(t)) { replaced = true; return newP; }
+      if (ensureQatal && /^Radice\b/.test(t)) { hasTense = true; return "Perfetto (Qatal)"; }
+      if (/^(?:Perfetto|Imperfetto|Wayyiqtol|Iussivo|Imperativo|Participio|Infinito)\b/i.test(t)) hasTense = true;
+      if (ensureQatal && t === "Qal / Aggettivo") return "Qal";
+      return stripApocopato ? t.replace(/\s+apocopato\b/i, "") : t;
+    });
+    if (ensureQatal && !hasTense) mapped.push("Perfetto (Qatal)");
+    if (!replaced) mapped.push(newP);
+    return mapped;
+  };
+  const promoteFemConstructTags = (entry, rawStem) => {
+    if (!rawStem.endsWith("ת") || !entry || !entry.lemma || !stripHebrewNiqqud(entry.lemma).endsWith("ה") || !Array.isArray(entry.tags)) {
+      return entry.tags;
+    }
+    return entry.tags.map(t => t === "Singolare" ? "Singolare costrutto" : t);
+  };
+  const tryLookupRoot = (baseStr, mapObj, allowFemRestore = false, allowElohimBridge = false) => {
+    const directHit = mapObj.get(baseStr);
+    if (directHit) return directHit;
+    const sofitCand = restoreHebrewSofitEnding(baseStr);
+    if (sofitCand !== baseStr) {
+      const sofitHit = mapObj.get(sofitCand);
+      if (sofitHit) return sofitHit;
+    }
+    if (allowElohimBridge && (baseStr === "אלה" || baseStr === "אלהי")) return mapObj.get("אלהים") || null;
+    if (baseStr.endsWith("ת") && baseStr.length >= 3) {
+      const femHit = mapObj.get(baseStr.slice(0, -1) + "ה");
+      if (isHebrewFemHeNounEntry(femHit)) return femHit;
+    }
+    if (allowFemRestore && baseStr.length >= 2) {
+      const femAddHit = mapObj.get(baseStr + "ה");
+      if (isHebrewFemHeNounEntry(femAddHit)) return femAddHit;
+    }
+    return null;
+  };
+  // Riconoscimento fonologico nativo delle sufformative Perfetto (Qatal) masoretiche (-תִּי/-תָּ/-תְּ/-תֶּם/-תֶּן) distinto dai sostantivi femminili in -ת/-תִי/-תָם/-תָן
+  const isHebrewQatalVocalForm = (vocStem, qBase, qSuf) => {
+    if (!hasNiqqud) return true;
+    const tIdx = qBase.length;
+    const tCl = sliceHebrewVocalizedConsonants(vocStem, tIdx, tIdx + 1);
+    const prevCl = sliceHebrewVocalizedConsonants(vocStem, tIdx - 1, tIdx);
+    const firstCl = sliceHebrewVocalizedConsonants(vocStem, 0, 1);
+    const secondCl = sliceHebrewVocalizedConsonants(vocStem, 1, 2);
+    if (qSuf === "תם" || qSuf === "תן") {
+      // Qatal 2ª plurale reca sempre segol su ת (-תֶּם / -תֶּן); il suffisso nominale 3ª plurale reca qamats (-תָם / -תָן)
+      return tCl.includes("\u05B6");
+    }
+    if (qSuf === "ת") {
+      // Qatal 2ª singolare reca sempre qamats (-תָּ, 2ms) o sheva (-תְּ, 2fs) su ת finale; i sostantivi costrutti/assoluti in -ת non vocalizzano la ת finale
+      return tCl.includes("\u05B8") || tCl.includes("\u05B0");
+    }
+    if (qSuf === "תי") {
+      // Radici forti/geminate: dagesh lene/forte su ת (-תִּי) o sheva silente sulla consonante precedente (nei sostantivi femm. in -ָתִי la consonante precedente reca qamats e ת è priva di dagesh)
+      if (tCl.includes("\u05BC") || prevCl.includes("\u05B0")) return true;
+      // Verbi III-He (-ִיתִי: עָשִׂיתִי, הָיִיתִי, רָאִיתִי): י quiescente senza vocale propria
+      if (qBase.endsWith("י") && !/[\u05B0-\u05BB\u05C7]/.test(prevCl)) return true;
+      // Verbi III-Alef (-ָאתִי / -ֵאתִי: חָטָאתִי, יָרֵאתִי, מָלֵאתִי): א quiescente senza vocale propria (esclude il sostantivo geminato חַטָּאתִי con patah + dagesh)
+      if (qBase.endsWith("א") && !/[\u05B0-\u05BB\u05C7]/.test(prevCl) && !(firstCl.includes("\u05B7") && secondCl.includes("\u05BC"))) return true;
+      return false;
+    }
+    return false;
+  };
+  const tryResolveHebrewQatal = (vocStem, stem, prefixes, prefChars) => {
+    if (prefChars.length) {
+      const okPrefs = prefChars.every((p, idx) => {
+        if (p === "ו" || p === "ש") return true;
+        if (p === "ה" && hasNiqqud) {
+          return sliceHebrewVocalizedConsonants(surface, idx, idx + 1).includes("\u05B2");
+        }
+        return false;
+      });
+      if (!okPrefs) return null;
+    }
+    for (let qi = 0; qi < BM_HE_QATAL_SUFS.length; qi++) {
+      const [qSuf, qLbl] = BM_HE_QATAL_SUFS[qi];
+      if (stem.length >= qSuf.length + 2 && stem.endsWith(qSuf)) {
+        const qBase = stem.slice(0, -qSuf.length);
+        if (qBase.length < 3 && qBase !== "נת") continue;
+        if (!isHebrewQatalVocalForm(vocStem, qBase, qSuf)) continue;
+        const qBaseSofit = restoreHebrewSofitEnding(qBase);
+        let qHit = BM_HEBREW_MORPH_MAP.get(qBase)
+          || BM_HEBREW_MORPH_MAP.get(qBaseSofit)
+          || (qBase.endsWith("י") ? BM_HEBREW_MORPH_MAP.get(qBase.slice(0, -1) + "ה") : null)
+          || (qBase === "נת" ? BM_HEBREW_MORPH_MAP.get("נתן") : null);
+        if (!isHebrewVerbEntry(qHit) || qHit.tags.some(t => /Wayyiqtol/i.test(t))) {
+          qHit = BM_HE_QATAL_VERB_ROOTS.get(qBase) || BM_HE_QATAL_VERB_ROOTS.get(qBaseSofit) || null;
+        }
+        if (qHit && isHebrewVerbEntry(qHit) && !qHit.tags.some(t => /Wayyiqtol/i.test(t))) {
+          const vocBase = sliceHebrewVocalizedConsonants(vocStem, 0, qBase.length);
+          if (!isHebrewShinSinCompatible(vocBase, qHit.lemma)) continue;
+          let resolvedQLbl = qLbl;
+          if (qSuf === "ת" && hasNiqqud) {
+            const tCl = sliceHebrewVocalizedConsonants(vocStem, qBase.length, qBase.length + 1);
+            if (tCl.includes("\u05B8")) resolvedQLbl = "2ª Masc. Sing. (-tā)";
+            else if (tCl.includes("\u05B0")) resolvedQLbl = "2ª Femm. Sing. (-t)";
+          }
+          const qTags = replaceVerbPerson(qHit.tags, resolvedQLbl, true);
+          const qLemmaKey = stripHebrewNiqqud(qHit.lemma);
+          return {
+            lang: "he",
+            surface,
+            translit,
+            ...qHit,
+            pos: "Verbo",
+            tags: qTags,
+            gloss: BM_HEBREW_LEMMA_BASE_GLOSS[qLemmaKey] || qHit.gloss,
+            prefixes,
+            source: "curated_affixed"
+          };
+        }
+      }
+    }
+    return null;
+  };
   const homo = disambiguateHebrewHomograph(surface, cons, translit, surface, [], [], "", [], ctx);
   if (homo) return homo;
-  const direct = (isAramaicCtx ? BM_ARAMAIC_MORPH_MAP.get(cons) : null) || BM_HEBREW_MORPH_MAP.get(cons);
-  if (direct) {
-    return { lang: "he", surface, translit, ...direct, prefixes: [], source: "curated" };
+  if (hasNiqqud) {
+    const directQatal = tryResolveHebrewQatal(surface, cons, [], []);
+    if (directQatal) return directQatal;
+  }
+  // Distingue מִדָּבָר / מִדִּבְרֵי / וּמִדָּבָר (מִן + דָּבָר H1697, dagesh forte su דּ) e מִקֹּדֶשׁ / מִקָּדְשֵׁי (מִן + קֹדֶשׁ H6944, dagesh forte su קּ)
+  // dai sostantivi con mem nominale מִדְבָּר (H4057) e מִקְדָּשׁ (H4720)
+  const isMinPrepCollisionOnMemNoun = (vocSlice, rootCons) => {
+    if (!hasNiqqud || (rootCons !== "מדבר" && rootCons !== "מקדש")) return false;
+    const c0 = sliceHebrewVocalizedConsonants(vocSlice, 0, 1);
+    const c1 = sliceHebrewVocalizedConsonants(vocSlice, 1, 2);
+    return c0.includes("\u05B4") && c1.includes("\u05BC");
+  };
+  const direct = isMinPrepCollisionOnMemNoun(surface, cons)
+    ? null
+    : ((isAramaicCtx ? tryLookupRoot(cons, BM_ARAMAIC_MORPH_MAP, false, false) : null)
+        || tryLookupRoot(cons, BM_HEBREW_MORPH_MAP, false, false));
+  if (direct && isHebrewShinSinCompatible(surface, direct.lemma)) {
+    return { lang: "he", surface, translit, ...direct, tags: promoteFemConstructTags(direct, cons), prefixes: [], source: "curated" };
   }
   const { heMap } = getMorphStrongIndex();
   const buildAffixCandidates = (rawCons) => {
@@ -14277,50 +14955,102 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
     }
     return cands;
   };
-  const tryLookupRoot = (baseStr, mapObj, allowFemRestore = false) => {
-    const directHit = mapObj.get(baseStr);
-    if (directHit) return directHit;
-    const sofitCand = restoreHebrewSofitEnding(baseStr);
-    if (sofitCand !== baseStr) {
-      const sofitHit = mapObj.get(sofitCand);
-      if (sofitHit) return sofitHit;
-    }
-    if (baseStr === "אלה" || baseStr === "אלהי") return mapObj.get("אלהים") || null;
-    if (baseStr.endsWith("ת") && baseStr.length >= 3) {
-      const femHit = mapObj.get(baseStr.slice(0, -1) + "ה");
-      if (femHit) return femHit;
-    }
-    if (allowFemRestore && baseStr.length >= 2) {
-      const femAddHit = mapObj.get(baseStr + "ה");
-      if (femAddHit) return femAddHit;
-    }
-    return null;
+  const isSilentYodPluralSplit = (vocBase, baseCand, suf) => {
+    if (!hasNiqqud || (suf !== "ם" && suf !== "ן") || !baseCand.endsWith("י")) return false;
+    const lastYodCl = sliceHebrewVocalizedConsonants(vocBase, baseCand.length - 1, baseCand.length);
+    // In ebraico vocalizzato -יָם / -יָן («loro» su tema in י) vocalizza sempre la י con qamats/patah/segol/tzere; una י muta o con hireq appartiene al plurale -ִים (-îm)
+    return !/[\u05B8\u05B7\u05B6\u05B5]/.test(lastYodCl);
   };
-  const replaceVerbPerson = (tagsArr, newP, ensureQatal, stripApocopato = false) => {
-    let replaced = false;
-    const mapped = tagsArr.map(t => {
-      if (/^[123]ª\b/.test(t)) { replaced = true; return newP; }
-      if (ensureQatal && /^Radice\b/.test(t)) return "Perfetto (Qatal)";
-      return stripApocopato ? t.replace(/\s+apocopato\b/i, "") : t;
-    });
-    if (!replaced) mapped.push(newP);
-    return mapped;
+  const isHebrewStrongMatchVocalCompatible = (vocSlice, baseKey, suf) => {
+    if (!hasNiqqud || !vocSlice) return true;
+    const c0 = sliceHebrewVocalizedConsonants(vocSlice, 0, 1);
+    const c1 = sliceHebrewVocalizedConsonants(vocSlice, 1, 2);
+    const c2 = sliceHebrewVocalizedConsonants(vocSlice, 2, 3);
+    if (baseKey === "רעה") return c0.includes("\u05B9") || c0.includes("\u05BA"); // solo רֹעֶה «pastore», mai רָעָה «male/calamità» (~300x)
+    if (baseKey === "ענו") return !(c2.startsWith("ו") && c2.includes("\u05BC")); // esclude עָנוּ «risposero» (H6030) da עָנָו «mite»
+    if (baseKey === "תמה") return c0.includes("\u05BB"); // solo תֻּמָּה «integrità», mai תָּמַהּ «si meravigliò»
+    if (baseKey === "מלח") return !(c0.includes("\u05B7") && c1.includes("\u05BC")); // esclude מַלָּח «marinaio» da מֶלַח «sale»
+    if (baseKey === "חרב") return !c0.includes("\u05B9") && !c0.includes("\u05BA") && !(c0.includes("\u05B8") && c1.includes("\u05B5")); // esclude חֹרֶב «Horeb» e חָרֵב «desolato» da חֶרֶב «spada»
+    if (baseKey === "צור") return !(c1.startsWith("ו") && (c1.includes("\u05B9") || c1.includes("\u05BA"))); // esclude צוֹר «Tiro» da צוּר «roccia»
+    if (baseKey === "פסח") return !c0.includes("\u05B4"); // esclude פִּסֵּחַ «zoppo» da פֶּסַח «Pasqua»
+    if (baseKey === "זקן" && !suf) return !(c0.includes("\u05B8") && c1.includes("\u05B8")); // esclude זָקָן «barba» da זָקֵן «anziano»
+    if (baseKey === "קדש" && !suf) return !(c0.includes("\u05B8") && c1.includes("\u05B5")); // esclude קָדֵשׁ «Cades» da קֹדֶשׁ «santità»
+    if (baseKey === "שמן") return !(c0.includes("\u05B8") && c1.includes("\u05B5")); // esclude שָׁמֵן «grasso» da שֶׁמֶן «olio»
+    if (baseKey === "רע") return c0.includes("\u05B5"); // solo רֵעַ «prossimo» (H7453), mai רַע/רָע «male» (H7451)
+    if (baseKey === "אות" && suf && suf !== "ות" && !suf.startsWith("ות")) return false; // esclude אוֹתוֹ/אוֹתָם (H853 nota accusativi) da אוֹת (H226 «segno»)
+    if (baseKey === "דרך" && !suf) return !c0.includes("\u05B8"); // esclude il verbo דָּרַךְ (H1869 «calpestò») dal sostantivo דֶּרֶךְ (H1870 «strada/via»)
+    if (baseKey === "לחם" && !suf) return !c0.includes("\u05B8"); // esclude il verbo לָחַם (H3898) dal sostantivo לֶחֶם (H3899 «pane»)
+    if (baseKey === "רחם" && !suf) return !c0.includes("\u05B6"); // esclude רֶחֶם (H7358 «grembo») dal verbo רָחַם (H7355 «avere compassione»)
+    if (baseKey === "בשר") return !c0.includes("\u05B4"); // esclude il verbo Piel בִּשֵּׂר (H1319 «annunciò») da בָּשָׂר (H1320 «carne»)
+    return true;
+  };
+  // Verifica fonologica nativa della preposizione מִן (מֵ- tzere, מִ- + dagesh forte, oppure מִ- davanti a יְ/הְ/ח senza dagesh);
+  // sui verbi consente anche il prefisso participiale Piel/Pual (מְ- sheva / מֻ- qibbuts)
+  const isValidHebrewMemAt = (idx, allowParticiple = false) => {
+    if (!hasNiqqud) return true;
+    const pCl = sliceHebrewVocalizedConsonants(surface, idx, idx + 1);
+    const nxtCl = sliceHebrewVocalizedConsonants(surface, idx + 1, idx + 2);
+    if (allowParticiple && (pCl.includes("\u05B0") || pCl.includes("\u05BB"))) return true;
+    if (pCl.includes("\u05B5")) return true;
+    if (pCl.includes("\u05B4")) {
+      if (nxtCl.includes("\u05BC")) return true;
+      if ((nxtCl.startsWith("י") || nxtCl.startsWith("ה")) && nxtCl.includes("\u05B0")) return true;
+      if (nxtCl.startsWith("ח") && !nxtCl.includes("\u05B0")) return true;
+    }
+    return false;
+  };
+  const isValidHebrewNominalPrefix = (prefChars) => {
+    if (!prefChars.length) return true;
+    for (let idx = 0; idx < prefChars.length; idx++) {
+      if (prefChars[idx] === "מ" && !isValidHebrewMemAt(idx, false)) return false;
+    }
+    return true;
+  };
+  const isValidHebrewVerbPrefix = (prefChars, entry, isInfOrPart = false) => {
+    if (!prefChars.length) return true;
+    const isFixedVerbForm = Boolean(entry && Array.isArray(entry.tags) && entry.tags.some(t => /Wayyiqtol|Infinito|Iussivo/i.test(t)));
+    if (isFixedVerbForm) return false;
+    const isPureVerb = Boolean(entry && /^Verbo$/i.test(String(entry.pos || "").trim()));
+    for (let idx = 0; idx < prefChars.length; idx++) {
+      const p = prefChars[idx];
+      if (p === "ו" || p === "ש") continue;
+      if (p === "מ") {
+        if (!hasNiqqud) {
+          if (isPureVerb && !isInfOrPart) return false;
+          continue;
+        }
+        if (!isValidHebrewMemAt(idx, true)) return false;
+        continue;
+      }
+      if (p === "ה" || p === "ב" || p === "ל" || p === "כ") continue;
+      return false;
+    }
+    return true;
   };
   const prefCands = buildAffixCandidates(cons);
   // 1. Ricerca combinata su Lessico Curato: prefissi (0..2) + radice (con guardia nativa sulle radici bilittere) + suffisso (0..1)
   for (let ci = 0; ci < prefCands.length; ci++) {
     const { stem, prefixes, prefChars } = prefCands[ci];
     const prefLen = prefixes.length;
+    const vocStem = sliceHebrewVocalizedConsonants(surface, prefLen);
+    const hasValidNominalPref = isValidHebrewNominalPrefix(prefChars);
     if (ci > 0) {
-      const vocStem = sliceHebrewVocalizedConsonants(surface, prefLen);
-      const prefHomo = disambiguateHebrewHomograph(vocStem, stem, translit, surface, prefixes, [], "", prefChars, ctx);
-      if (prefHomo) return prefHomo;
+      if (hasValidNominalPref) {
+        const prefHomo = disambiguateHebrewHomograph(vocStem, stem, translit, surface, prefixes, [], "", prefChars, ctx);
+        if (prefHomo) return prefHomo;
+      }
+      if (hasNiqqud) {
+        const prefQatal = tryResolveHebrewQatal(vocStem, stem, prefixes, prefChars);
+        if (prefQatal) return prefQatal;
+      }
       const stemSofit = restoreHebrewSofitEnding(stem);
-      if (!BM_HE_GUARDED_BILITERALS.has(stem) && !BM_HE_GUARDED_BILITERALS.has(stemSofit)) {
-        const hitNoSuf = (isAramaicCtx ? tryLookupRoot(stem, BM_ARAMAIC_MORPH_MAP, false) : null)
-          || tryLookupRoot(stem, BM_HEBREW_MORPH_MAP, false);
-        if (hitNoSuf) {
-          return { lang: "he", surface, translit, ...hitNoSuf, prefixes, source: "curated_prefixed" };
+      if (!BM_HE_GUARDED_BILITERALS.has(stem) && !BM_HE_GUARDED_BILITERALS.has(stemSofit) && !isMinPrepCollisionOnMemNoun(vocStem, stem)) {
+        const allowElohimNoSuf = stem === "אלהי" && (!hasNiqqud || sliceHebrewVocalizedConsonants(vocStem, 0, 1).includes("\u05B1"));
+        const hitNoSuf = (isAramaicCtx ? tryLookupRoot(stem, BM_ARAMAIC_MORPH_MAP, false, false) : null)
+          || tryLookupRoot(stem, BM_HEBREW_MORPH_MAP, false, allowElohimNoSuf);
+        const prefOkNoSuf = hitNoSuf && (isHebrewVerbEntry(hitNoSuf) ? isValidHebrewVerbPrefix(prefChars, hitNoSuf, false) : hasValidNominalPref);
+        if (hitNoSuf && prefOkNoSuf && isHebrewShinSinCompatible(vocStem, hitNoSuf.lemma)) {
+          return { lang: "he", surface, translit, ...hitNoSuf, tags: promoteFemConstructTags(hitNoSuf, stem), prefixes, source: "curated_prefixed" };
         }
       }
     }
@@ -14330,22 +15060,66 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
         const baseCand = stem.slice(0, -suf.length);
         const baseSofit = restoreHebrewSofitEnding(baseCand);
         const vocBase = sliceHebrewVocalizedConsonants(surface, prefLen, prefLen + baseCand.length);
-        const sufHomo = disambiguateHebrewHomograph(vocBase, baseSofit, translit, surface, prefixes, [sufLbl], suf, prefChars, ctx);
-        if (sufHomo) return sufHomo;
-        if (BM_HE_GUARDED_BILITERALS.has(baseCand) || BM_HE_GUARDED_BILITERALS.has(baseSofit)) {
+        if (hasValidNominalPref) {
+          const sufHomo = disambiguateHebrewHomograph(vocBase, baseSofit, translit, surface, prefixes, [sufLbl], suf, prefChars, ctx);
+          if (sufHomo) return sufHomo;
+        }
+        if (BM_HE_GUARDED_BILITERALS.has(baseCand) || BM_HE_GUARDED_BILITERALS.has(baseSofit) || isMinPrepCollisionOnMemNoun(vocBase, baseCand)) {
           continue;
         }
-        const hitSuf = (isAramaicCtx ? tryLookupRoot(baseCand, BM_ARAMAIC_MORPH_MAP, suf.startsWith("ות")) : null)
-          || tryLookupRoot(baseCand, BM_HEBREW_MORPH_MAP, suf.startsWith("ות"));
+        const allowElohimSuf = (baseCand === "אלה" && suf.startsWith("י")) || (baseCand === "אלהי" && (!hasNiqqud || sliceHebrewVocalizedConsonants(vocBase, 0, 1).includes("\u05B1")));
+        let hitSuf = (isAramaicCtx ? tryLookupRoot(baseCand, BM_ARAMAIC_MORPH_MAP, suf.startsWith("ות"), false) : null)
+          || tryLookupRoot(baseCand, BM_HEBREW_MORPH_MAP, suf.startsWith("ות"), allowElohimSuf);
+        const vocSufPre = sliceHebrewVocalizedConsonants(surface, prefLen + baseCand.length);
+        // Verbi III-He: 1ª Plur. (-ִינוּ: הָיִינוּ, עָשִׂינוּ, רָאִינוּ, בָּנִינוּ), Inf. costr. (-וֹת: לִהְיוֹת, לַעֲשׂוֹת, לִרְאוֹת),
+        // 3ª Plur. (-וּ con shureq: הָיוּ, עָשׂוּ, רָאוּ — zero collisione con עֵשָׂו) e 3ª Femm. Sing. (-תָה: הָיְתָה, עָשְׂתָה, רָאֲתָה, בָּנְתָה)
+        if (!hitSuf) {
+          if (suf === "נו" && baseCand.length === 3 && baseCand.endsWith("י")) {
+            const lastYodCl = sliceHebrewVocalizedConsonants(vocBase, 2, 3);
+            if (!hasNiqqud || !/[\u05B0-\u05BB\u05C7]/.test(lastYodCl)) {
+              const heVerbCand = BM_HEBREW_MORPH_MAP.get(baseCand.slice(0, -1) + "ה");
+              if (isHebrewVerbEntry(heVerbCand) && !heVerbCand.tags.some(t => /Wayyiqtol/i.test(t))) {
+                hitSuf = heVerbCand;
+              }
+            }
+          } else if (suf === "ות" && baseCand.length === 2) {
+            const heVerbCand = BM_HEBREW_MORPH_MAP.get(baseCand + "ה");
+            if (isHebrewVerbEntry(heVerbCand) && !heVerbCand.tags.some(t => /Wayyiqtol/i.test(t))) {
+              hitSuf = heVerbCand;
+            }
+          } else if (suf === "ו" && baseCand.length === 2 && (!hasNiqqud || (vocSufPre.includes("\u05BC") && !vocSufPre.includes("\u05B9") && !vocSufPre.includes("\u05BA")))) {
+            const heVerbCand = BM_HEBREW_MORPH_MAP.get(baseCand + "ה");
+            if (isHebrewVerbEntry(heVerbCand) && !heVerbCand.tags.some(t => /Wayyiqtol/i.test(t))) {
+              hitSuf = heVerbCand;
+            }
+          } else if (suf === "ה" && baseCand.length === 3 && baseCand.endsWith("ת") && (!hasNiqqud || (!vocSufPre.includes("\u05BC") && sliceHebrewVocalizedConsonants(vocBase, 2, 3).includes("\u05B8")))) {
+            const heVerbCand = BM_HEBREW_MORPH_MAP.get(baseCand.slice(0, -1) + "ה");
+            if (isHebrewVerbEntry(heVerbCand) && !heVerbCand.tags.some(t => /Wayyiqtol/i.test(t))) {
+              hitSuf = heVerbCand;
+            }
+          }
+        }
         if (hitSuf) {
-          if (hitSuf.pos === "Verbo") {
-            const vocSuf = sliceHebrewVocalizedConsonants(surface, prefLen + baseCand.length);
+          // Pronomi, particelle invariabili e nomi propri non accettano suffissi/plurali nominali (es. אֳנִיָּה ≠ אֲנִי, אֲשֵׁרָה ≠ אֲשֶׁר)
+          if (isInvariableHebrewPos(hitSuf.pos)) continue;
+          if (!isHebrewShinSinCompatible(vocBase, hitSuf.lemma)) continue;
+          if (isHebrewVerbEntry(hitSuf)) {
+            if (!isValidHebrewVerbPrefix(prefChars, hitSuf, suf === "ות" || suf === "ים")) continue;
+          } else if (!hasValidNominalPref) {
+            continue;
+          }
+          if (isSilentYodPluralSplit(vocBase, baseCand, suf)) continue;
+          if (baseSofit === "אשרי" && hasNiqqud && !sliceHebrewVocalizedConsonants(vocBase, 0, 1).includes("\u05B7")) continue;
+          const vocSuf = sliceHebrewVocalizedConsonants(surface, prefLen + baseCand.length);
+          if (isHebrewVerbEntry(hitSuf)) {
             const isWayy = hitSuf.tags.some(t => /Wayyiqtol/i.test(t));
+            const isIussOrImp = hitSuf.tags.some(t => /Iussivo|Imperfetto/i.test(t));
             const lemmaKey = stripHebrewNiqqud(hitSuf.lemma);
             if (suf === "ו" && vocSuf.includes("\u05BC") && !vocSuf.includes("\u05B9") && !vocSuf.includes("\u05BA")) {
               return {
                 lang: "he", surface, translit, ...hitSuf,
-                tags: replaceVerbPerson(hitSuf.tags, "3ª Plur.", !isWayy, true),
+                pos: "Verbo",
+                tags: replaceVerbPerson(hitSuf.tags, "3ª Plur.", !isWayy && !isIussOrImp, true),
                 gloss: BM_HE_VERB_PL_GLOSS[baseSofit] || BM_HE_VERB_PL_GLOSS[lemmaKey] || hitSuf.gloss,
                 prefixes, source: "curated_affixed"
               };
@@ -14353,6 +15127,7 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
             if (suf === "ה" && !isWayy && !vocSuf.includes("\u05BC")) {
               return {
                 lang: "he", surface, translit, ...hitSuf,
+                pos: "Verbo",
                 tags: replaceVerbPerson(hitSuf.tags, "3ª Femm. Sing.", true),
                 gloss: BM_HE_VERB_FS_GLOSS[baseSofit] || BM_HE_VERB_FS_GLOSS[lemmaKey] || hitSuf.gloss,
                 prefixes, source: "curated_affixed"
@@ -14361,6 +15136,7 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
             if (suf === "נו" && !isWayy) {
               return {
                 lang: "he", surface, translit, ...hitSuf,
+                pos: "Verbo",
                 tags: replaceVerbPerson(hitSuf.tags, "1ª Plur. (-nû) / o Suff. 1ª Plur.", true),
                 gloss: BM_HEBREW_LEMMA_BASE_GLOSS[lemmaKey] || hitSuf.gloss,
                 prefixes, source: "curated_affixed"
@@ -14368,7 +15144,7 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
             }
             if ((suf === "ים" || suf === "ות") && !isWayy) {
               const baseVerbTags = hitSuf.tags.filter(t => !/^(?:Perfetto|3ª|Radice)/.test(t));
-              if (suf === "ות" && lemmaKey.endsWith("ה") && !/^[\u05D0-\u05EA][\u0591-\u05C7]*[\u05B9\u05BA]/.test(vocBase)) {
+              if (suf === "ות" && lemmaKey.endsWith("ה") && !/^[\u05D0-\u05EA][\u034F\u0591-\u05C7]*[\u05B9\u05BA]/.test(vocBase)) {
                 baseVerbTags.push("Infinito costrutto (-ôt)");
                 return {
                   lang: "he", surface, translit, ...hitSuf,
@@ -14376,6 +15152,11 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
                   gloss: BM_HEBREW_LEMMA_BASE_GLOSS[lemmaKey] || hitSuf.gloss,
                   prefixes, source: "curated_affixed"
                 };
+              }
+              const isPureVerbPos = /^Verbo$/i.test(String(hitSuf.pos || "").trim());
+              if (hasNiqqud && isPureVerbPos && !prefChars.includes("מ")) {
+                const rad0Cl = sliceHebrewVocalizedConsonants(vocBase, 0, 1);
+                if (!rad0Cl.includes("\u05B9") && !rad0Cl.includes("\u05BA")) continue;
               }
               baseVerbTags.push("Participio", sufLbl);
               return {
@@ -14385,10 +15166,19 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
                 prefixes, source: "curated_affixed"
               };
             }
+          } else {
+            // In ebraico vocalizzato, il suffisso possessivo 3ª femm. sing. (-ָהּ «suo di lei») su nomi reca sempre il mappiq (\u05BC) in ה: impedisce a sostantivi femminili in -ָה (אֲדָמָה, מַלְכָּה, עֲבֹדָה) di collidere
+            if (suf === "ה" && hasNiqqud && !vocSuf.includes("\u05BC")) continue;
+            // פָּרִים («tori», H6499, qamats su pe) distinto da פִּרְיָם («il loro frutto», H6529, hireq su pe)
+            if (baseSofit === "פרי" && (suf === "ם" || suf === "ן") && hasNiqqud && !sliceHebrewVocalizedConsonants(vocBase, 0, 1).includes("\u05B4")) continue;
           }
-          const baseTags = isHebrewPluralSuffix(suf)
+          let baseTags = isHebrewPluralSuffix(suf)
             ? hitSuf.tags.filter(t => t !== "Singolare" && t !== "Singolare costrutto")
-            : hitSuf.tags;
+            : [...hitSuf.tags];
+          if (baseSofit === "פני") {
+            baseTags = baseTags.filter(t => t !== "Plurale costrutto");
+            if (!baseTags.includes("Plurale")) baseTags.unshift("Plurale");
+          }
           let finalSufLbl = sufLbl;
           if (suf === "ות" && baseTags.includes("Maschile") && !baseTags.includes("Femminile")) {
             finalSufLbl = "Plurale (-ôt)";
@@ -14407,30 +15197,21 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
         }
       }
     }
-    for (let qi = 0; qi < BM_HE_QATAL_SUFS.length; qi++) {
-      const [qSuf, qLbl] = BM_HE_QATAL_SUFS[qi];
-      if (stem.length >= qSuf.length + 2 && stem.endsWith(qSuf)) {
-        const qBase = stem.slice(0, -qSuf.length);
-        if (qBase.length < 3 && qBase !== "נת") continue;
-        const qHit = BM_HEBREW_MORPH_MAP.get(qBase)
-          || BM_HEBREW_MORPH_MAP.get(restoreHebrewSofitEnding(qBase))
-          || (qBase.endsWith("י") ? BM_HEBREW_MORPH_MAP.get(qBase.slice(0, -1) + "ה") : null)
-          || (qBase === "נת" ? BM_HEBREW_MORPH_MAP.get("נתן") : null);
-        if (qHit && qHit.pos === "Verbo" && !qHit.tags.some(t => /Wayyiqtol/i.test(t))) {
-          const qTags = replaceVerbPerson(qHit.tags, qLbl, true);
-          const qLemmaKey = stripHebrewNiqqud(qHit.lemma);
-          return { lang: "he", surface, translit, ...qHit, tags: qTags, gloss: BM_HEBREW_LEMMA_BASE_GLOSS[qLemmaKey] || qHit.gloss, prefixes, source: "curated_affixed" };
-        }
-      }
+    if (!hasNiqqud) {
+      const unvocQatal = tryResolveHebrewQatal(vocStem, stem, prefixes, prefChars);
+      if (unvocQatal) return unvocQatal;
     }
   }
-  // 2. Ricerca combinata su Dizionario Strong integrato: prefissi (0..2) + radice + suffisso (0..1)
+  // 2. Ricerca combinata su Dizionario Strong integrato: prefissi (0..2) + radice (>= 3 consonanti se con affissi) + suffisso (0..1)
   for (let ci = 0; ci < prefCands.length; ci++) {
-    const { stem, prefixes } = prefCands[ci];
-    const sNoSuf = (ci > 0 && (BM_HE_GUARDED_BILITERALS.has(stem) || BM_HE_GUARDED_BILITERALS.has(restoreHebrewSofitEnding(stem))))
+    const { stem, prefixes, prefChars } = prefCands[ci];
+    if (ci > 0 && !isValidHebrewNominalPrefix(prefChars)) continue;
+    const prefLen = prefixes.length;
+    const vocStemStrong = sliceHebrewVocalizedConsonants(surface, prefLen);
+    const sNoSuf = (ci > 0 && (stem.length < 3 || BM_HE_GUARDED_BILITERALS.has(stem) || BM_HE_GUARDED_BILITERALS.has(restoreHebrewSofitEnding(stem))))
       ? null
-      : tryLookupRoot(stem, heMap, false);
-    if (sNoSuf) {
+      : tryLookupRoot(stem, heMap, false, false);
+    if (sNoSuf && isHebrewShinSinCompatible(vocStemStrong, sNoSuf.word) && isHebrewStrongMatchVocalCompatible(vocStemStrong, stripHebrewNiqqud(sNoSuf.word), "")) {
       const hCode = normalizeStrongCodeKey((String(sNoSuf.entry.code || "").match(/H\d{1,5}/i) || [""])[0]) || (String(sNoSuf.entry.code || "").match(/H\d{1,5}/i) || [sNoSuf.entry.code || ""])[0];
       return {
         lang: "he",
@@ -14448,11 +15229,17 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
     }
     for (let si = 0; si < BM_HE_SUFFIX_TABLE.length; si++) {
       const [suf, sufLbl] = BM_HE_SUFFIX_TABLE[si];
-      if (stem.length >= suf.length + 2 && stem.endsWith(suf)) {
+      if (stem.length >= suf.length + 3 && stem.endsWith(suf)) {
         const baseCand = stem.slice(0, -suf.length);
-        if (BM_HE_GUARDED_BILITERALS.has(baseCand) || BM_HE_GUARDED_BILITERALS.has(restoreHebrewSofitEnding(baseCand))) continue;
-        const sSuf = tryLookupRoot(baseCand, heMap, suf.startsWith("ות"));
-        if (sSuf) {
+        if (baseCand.length < 3 || BM_HE_GUARDED_BILITERALS.has(baseCand) || BM_HE_GUARDED_BILITERALS.has(restoreHebrewSofitEnding(baseCand))) continue;
+        const vocBaseStrong = sliceHebrewVocalizedConsonants(surface, prefLen, prefLen + baseCand.length);
+        if (isSilentYodPluralSplit(vocBaseStrong, baseCand, suf)) continue;
+        if (suf === "ה" && hasNiqqud) {
+          const vocSufStrong = sliceHebrewVocalizedConsonants(surface, prefLen + baseCand.length);
+          if (!vocSufStrong.includes("\u05BC")) continue;
+        }
+        const sSuf = tryLookupRoot(baseCand, heMap, suf.startsWith("ות"), false);
+        if (sSuf && isHebrewShinSinCompatible(vocBaseStrong, sSuf.word) && isHebrewStrongMatchVocalCompatible(vocBaseStrong, stripHebrewNiqqud(sSuf.word), suf)) {
           const hCode = normalizeStrongCodeKey((String(sSuf.entry.code || "").match(/H\d{1,5}/i) || [""])[0]) || (String(sSuf.entry.code || "").match(/H\d{1,5}/i) || [sSuf.entry.code || ""])[0];
           return {
             lang: "he",
@@ -14477,7 +15264,7 @@ function analyzeHebrewWordMorph(surface, ctx = null) {
   let pos = "Termine ebraico biblico";
   let note = "Analisi strutturale delle consonanti, vocali niqqud e affissi ebraici; usa «Cerca in Concordanza» per esaminare tutte le ricorrenze nel Testo Masoretico.";
   // Normalizza (NFKD) e analizza per cluster consonantici per riconoscere i binyan sui testi WLC reali indipendentemente dall'ordine Unicode CCC
-  const vowSurface = String(surface || "").normalize("NFKD").replace(/[\u0591-\u05AF\u05BD]/g, "");
+  const vowSurface = String(surface || "").normalize("NFKD").replace(/[\u034F\u0591-\u05AF\u05BD]/g, "");
   const cl0 = sliceHebrewVocalizedConsonants(vowSurface, 0, 1);
   const cl1 = sliceHebrewVocalizedConsonants(vowSurface, 1, 2);
   const vocTail = sliceHebrewVocalizedConsonants(vowSurface, 1);
@@ -15678,7 +16465,7 @@ async function renderChapterView(preserveAudio = false) {
       ${parallelNoticesHtml}
       <div>${versesHtml}</div>
       ${renderChapterReadingPlanFooterHtml(state.bookId, state.chapter)}
-      <div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:12px; border-top:1px solid var(--border-color);">
+      <div class="bm-chapter-footer-nav" style="display:flex; justify-content:space-between; margin-top:20px; padding-top:12px; border-top:1px solid var(--border-color);">
         <button type="button" class="nav-btn" onclick="prevChapter()">◂Capitolo Prec.</button>
         <button type="button" class="nav-btn" onclick="nextChapter()">Capitolo Succ.▸</button>
       </div>
@@ -23755,7 +24542,7 @@ function startSelectedVersesSmartSpeech() {
   if (state.parallelCount >= 2 && !isBilingualParallelTtsActive()) {
     showBlueInfoModal(
       "🔇 Versetto non presente in Colonna 1",
-      "I versetti selezionati non sono presenti nella <b>Colonna 1</b> attiva.<br><br>Per ascoltare anche le altre colonne affiancate, attiva <b>Lettura bilingue/parallela</b> nelle Impostazioni Audio."
+      "I versetti selezionati non sono presenti nella <b>Colonna 1</b> attiva.<br><br>Per ascoltare anche le altre colonne affiancate, attiva <b>🗣️ Lettura alternata in Parallelo (2x / 3x)</b> nelle Impostazioni Audio."
     );
     return true;
   }
@@ -23826,6 +24613,12 @@ function startChapterKaraokeSpeech(startFromVerse = 1, preserveSleep = false) {
     startQueueSpeech(queue, true, true, `${curBook.name} ${state.chapter}`, "Lettura Biblica Sincronizzata", "chapter", preserveSleep, state.bookId, state.chapter);
   } else {
     stopAllAudio();
+    if (state.parallelCount >= 2 && !isBilingualParallelTtsActive()) {
+      showBlueInfoModal(
+        "🔇 Versetto non presente in Colonna 1",
+        "I versetti a partire dal punto selezionato non sono presenti nella <b>Colonna 1</b> attiva.<br><br>Per ascoltare anche le altre colonne affiancate, attiva <b>🗣️ Lettura alternata in Parallelo (2x / 3x)</b> nelle Impostazioni Audio."
+      );
+    }
   }
 }
 
@@ -28565,6 +29358,7 @@ async function importLibraryMigrationFiles(event) {
   const isFreshDevice = (state.notes || []).length === 0
     && (state.bookmarks || []).length === 0
     && Object.keys(state.highlights || {}).length === 0
+    && Object.keys((rpState && rpState.checked) || {}).length === 0
     && !hasSavedPersonalReading();
   const studioRestoreMode = isFreshDevice ? "replace" : "merge";
   let importError = null;
@@ -32386,8 +33180,10 @@ async function openVerseXRayModal(forcedVerseNum) {
   const rawLoadedList = resolvedRows.filter(Boolean);
 
   const sortedVersions = sortXRayBiblesHierarchy(rawLoadedList);
-  const baseTextForDiff = (rawLoadedList.find(r => r.id === targetTrans) || sortedVersions[0] || {}).text || rawVerse;
-  const baseLangIso = getTransLangIsoCode(targetTrans);
+  const baseEntry = rawLoadedList.find(r => r.id === targetTrans) || sortedVersions[0] || null;
+  const baseTransId = baseEntry ? baseEntry.id : targetTrans;
+  const baseTextForDiff = (baseEntry && baseEntry.text) || rawVerse;
+  const baseLangIso = getTransLangIsoCode(baseTransId);
   lastXRayDossier = { ref: refStr, rows: sortedVersions };
 
   const versionsHtml = sortedVersions.map(r => {
@@ -32399,7 +33195,7 @@ async function openVerseXRayModal(forcedVerseNum) {
         <span>${escapeHtml(r.name)}</span>
         ${r.id === targetTrans ? '<span style="font-size:10px; background:#00e5ff; color:#041a42; padding:1px 6px; border-radius:8px; font-weight:900;">ATTIVA</span>' : ''}
       </div>
-      <div class="bm-morph-scope${isRtl ? ' bm-rtl' : ''}"${isRtl ? ' dir="rtl"' : ''} style="font-size:14.5px; line-height:1.58; color:var(--text-main);">${formatXRayDiffWords(baseTextForDiff, r.text, r.id === targetTrans || !sameLangAsBase, r.id, vNum, targetBookId, targetChapter)}</div>
+      <div class="bm-morph-scope${isRtl ? ' bm-rtl' : ''}"${isRtl ? ' dir="rtl"' : ''} style="font-size:14.5px; line-height:1.58; color:var(--text-main);">${formatXRayDiffWords(baseTextForDiff, r.text, r.id === baseTransId || !sameLangAsBase, r.id, vNum, targetBookId, targetChapter)}</div>
     </div>`;
   }).join("");
 
