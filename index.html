@@ -18930,29 +18930,29 @@ const BM_BIBLE_TAIL_SEG_RE = BM_BIBLE_REF_REGEXES.tailSeg;
 
 const BM_PUB_REF_RE = (() => {
   const INV = String.raw`[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]`;
-  const HS = String.raw`[^\S\r\n]`;
-  const SEP = String.raw`(?:` + HS + `|` + INV + `)+`;
-  const OPT = String.raw`(?:` + HS + `|` + INV + `)*`;
-  const CSEP = String.raw`(?:,` + OPT + `|` + SEP + `)`;
+  const WS_INV = String.raw`[ \t\f\v\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]`;
+  const SEP = String.raw`${WS_INV}+`;
+  const OPT = String.raw`${WS_INV}*`;
+  const CSEP = String.raw`(?:${OPT},${OPT}|${SEP})`;
   const HY = String.raw`[–—\-\u2010\u2011\u2012\u2212]`;
-  const N = String.raw`\d+(?:` + OPT + HY + OPT + `\d+)?(?:` + OPT + `,` + OPT + `\d+(?:` + OPT + HY + OPT + `\d+)?)*`;
+  const N = String.raw`\d+(?:${OPT}${HY}${OPT}\d+)?(?:${OPT},${OPT}\d+(?:${OPT}${HY}${OPT}\d+)?)*`;
   const PG_TOK = String.raw`(?:[Pp][Pp]?\.|[Pp][AaÁá][Gg][Gg]?[Ss]?(?:\.|\b))`;
   const PAR_TOK = String.raw`(?:[Pp][AaÁá][Rr][Rr]?[Ss]?(?:\.:?|:|\b)|[Pp][Aa][Rr][Aa][Gg][Rr][Aa][Ff][OoIi]\b|[Pp][ÁáAa][Rr][Rr][Aa][Ff][Oo][Ss]?\b|[Pp][Aa][Rr][ÁáAa][Gg][Rr][Aa][Ff][Oo][Ss]?\b|[Pp][Aa][Rr][Aa][Gg][Rr][Aa][Pp][Hh][Ss]?\b|¶+|§§?|[Pp][Uu][Nn][Tt][OoIi]\b)`;
-  const SEC_TOK = String.raw`(?:[Cc]ap\.|[Cc]h\.|[Cc]hap\.|[Ll]ez\.|[Ss]ez\.|[Ss]ec\.|[Ss]toria\b|` + PG_TOK + `)`;
-  const PG = String.raw`(?:` + CSEP + PG_TOK + OPT + N + `)`;
-  const PAR = String.raw`(?:` + CSEP + PAR_TOK + OPT + N + `)`;
+  const SEC_TOK = String.raw`(?:[Cc]ap\.|[Cc]h\.|[Cc]hap\.|[Ll]ez\.|[Ss]ez\.|[Ss]ec\.|[Ss]toria\b|${PG_TOK})`;
+  const PG = String.raw`(?:${CSEP}${PG_TOK}${OPT}${N})`;
+  const PAR = String.raw`(?:${CSEP}${PAR_TOK}${OPT}${N})`;
   return new RegExp(
     String.raw`\b(?:` +
-    String.raw`(?:w|wp|ws|g|km|mwb|yb)\d{0,2}` + SEP + `\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:` + PG + PAR + `?|` + SEP + N + PAR + `|` + PAR + `)?` +
-    `|` +
-    String.raw`(?:w|wp|ws|g|mwb)\d{2}` + INV + `*\.` + INV + `*\d{1,2}(?:` + PG + `|` + SEP + N + `)?` + PAR + `?` +
-    `|` +
-    String.raw`(?:g|yb|km|mwb)\d{2}(?:` + PG + `|` + SEP + N + `)` + PAR + `?` +
-    `|` +
-    String.raw`(?:it-[12]|it|si|dx|bhs|bh|rs|kl|jr|re|ia|cl|lvs|lv|lff|lfb|ypq|yp[12]?|dp|ed|gt|pm|kr|th|ba|ad|be|bt|od|ol|ct|cv|hl|im|jd|jv|lr|my|ph|pr|rr|sg|sp|tp|uw|wiy|wi|wb|wh|iw|fy|gm|gr|jy|nh|yc|lp|rp|cf|ca|mb|rj|we|ds|sn|br|ka|jh|yy|gh|gb|sjb|su|ta|dw|wly|rc|bm|bp|wsp|ms)` + SEP + SEC_TOK + OPT + N + PG + `?` + PAR + `?` +
-    `|` +
-    String.raw`(?:Perspicacia,\s+vol\.|Insight,\s+Vol\.|Estudo\s+Perspicaz,\s+vol\.)` + OPT + `[12],` + SEP + PG_TOK + OPT + N + PAR + `?` +
-    `)`, "g");
+    String.raw`(?:w|wp|ws|g|km|mwb|yb)\d{0,2}${SEP}\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:${PG}${PAR}?|${SEP}${N}${PAR}|${PAR})?` +
+    String.raw`|` +
+    String.raw`(?:w|wp|ws|g|mwb)\d{2}${INV}*\.${INV}*\d{1,2}(?:${PG}|${SEP}${N})?${PAR}?` +
+    String.raw`|` +
+    String.raw`(?:g|yb|km|mwb)\d{2}(?:${PG}|${SEP}${N})${PAR}?` +
+    String.raw`|` +
+    String.raw`(?:it-[12]|it|si|dx|bhs|bh|rs|kl|jr|re|ia|cl|lvs|lv|lff|lfb|ypq|yp[12]?|dp|ed|gt|pm|kr|th|ba|ad|be|bt|od|ol|ct|cv|hl|im|jd|jv|lr|my|ph|pr|rr|sg|sp|tp|uw|wiy|wi|wb|wh|iw|fy|gm|gr|jy|nh|yc|lp|rp|cf|ca|mb|rj|we|ds|sn|br|ka|jh|yy|gh|gb|sjb|su|ta|dw|wly|rc|bm|bp|wsp|ms)${SEP}${SEC_TOK}${OPT}${N}${PG}?${PAR}?` +
+    String.raw`|` +
+    String.raw`(?:Perspicacia,\s+vol\.|Insight,\s+Vol\.|Estudo\s+Perspicaz,\s+vol\.)${OPT}[12],${SEP}${PG_TOK}${OPT}${N}${PAR}?` +
+    String.raw`)`, "g");
 })();
 
 // Unità temporali/numeriche ed ere storiche IT/EN/ES/PT che escludono falsi positivi (es. "Giuda 17 anni", "Esodo 1513 a.E.V.", "Mateo 2 a. e. c.", "Judas 14 AEC")
