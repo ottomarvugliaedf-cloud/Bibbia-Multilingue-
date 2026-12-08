@@ -18935,15 +18935,20 @@ const BM_PUB_REF_RE = (() => {
   const OPT = String.raw`${WS_INV}*`;
   const CSEP = String.raw`(?:${OPT},${OPT}|${SEP})`;
   const HY = String.raw`[–—\-\u2010\u2011\u2012\u2212]`;
-  const N = String.raw`\d+(?:${OPT}${HY}${OPT}\d+)?(?:${OPT},${OPT}\d+(?:${OPT}${HY}${OPT}\d+)?)*`;
   const PG_TOK = String.raw`(?:[Pp][Pp]?\.|[Pp][AaÁá][Gg][Gg]?[Ss]?(?:\.|\b))`;
   const PAR_TOK = String.raw`(?:[Pp][AaÁá][Rr][Rr]?[Ss]?(?:\.:?|:|\b)|[Pp][Aa][Rr][Aa][Gg][Rr][Aa][Ff][OoIi]\b|[Pp][ÁáAa][Rr][Rr][Aa][Ff][Oo][Ss]?\b|[Pp][Aa][Rr][ÁáAa][Gg][Rr][Aa][Ff][Oo][Ss]?\b|[Pp][Aa][Rr][Aa][Gg][Rr][Aa][Pp][Hh][Ss]?\b|¶+|§§?|[Pp][Uu][Nn][Tt][OoIi]\b)`;
   const SEC_TOK = String.raw`(?:[Cc]ap\.|[Cc]h\.|[Cc]hap\.|[Ll]ez\.|[Ss]ez\.|[Ss]ec\.|[Ss]toria\b|${PG_TOK})`;
+  const NUM_BOOK_12 = String.raw`(?:Sam(?:uel(?:e)?)?|S[am]|Re(?:yes|is|y)?|Ki(?:ngs)?|Rs|Cr(?:[oóô]n(?:ache|icas)?|o)?|Ch(?:ron(?:icles)?)?|Cor(?:[ií]nt(?:i|hians|ios)|inzi)?|Co|Tess?(?:alon(?:icesi|icenses))?|Thess?(?:alonians)?|T[hs]|Te|Tim(?:[oó]teo|othy)?|T[im]|Piet(?:ro)?|Pet(?:er)?|Ped(?:ro)?|P[te]|Giov(?:anni)?|Gv|Jo(?:hn|[ãa]o)?|Juan|Jn)`;
+  const NUM_BOOK_3 = String.raw`(?:Giov(?:anni)?|Gv|Jo(?:hn|[ãa]o)?|Juan|Jn)`;
+  const NUM_GUARD = String.raw`(?![12]${SEP}${NUM_BOOK_12}\.?${SEP}\d|3${SEP}${NUM_BOOK_3}\.?${SEP}\d|\d+${OPT}:\d|\d+${OPT}${HY}${OPT}\d+${OPT}:\d)`;
+  const NUM_END = String.raw`(?!\d|\.\d|\/\d|${OPT}:\d|[A-Za-zÀ-ÿ°ªº])`;
+  const NUM_TOK = String.raw`${NUM_GUARD}\d+${NUM_END}(?:${OPT}${HY}${OPT}\d+${NUM_END})?`;
+  const N = String.raw`${NUM_TOK}(?:${OPT},${OPT}${NUM_TOK})*`;
   const PG = String.raw`(?:${CSEP}${PG_TOK}${OPT}${N})`;
   const PAR = String.raw`(?:${CSEP}${PAR_TOK}${OPT}${N})`;
   return new RegExp(
     String.raw`\b(?:` +
-    String.raw`(?:w|wp|ws|g|km|mwb|yb)\d{0,2}${SEP}\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:${PG}${PAR}?|${SEP}${N}${PAR}|${PAR})?` +
+    String.raw`(?:w|wp|ws|g|km|mwb|yb)\d{0,2}${SEP}\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:${PG}|${SEP}${N})?${PAR}?` +
     String.raw`|` +
     String.raw`(?:w|wp|ws|g|mwb)\d{2}${INV}*\.${INV}*\d{1,2}(?:${PG}|${SEP}${N})?${PAR}?` +
     String.raw`|` +
