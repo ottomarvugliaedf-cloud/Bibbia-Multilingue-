@@ -18929,23 +18929,29 @@ const BM_BIBLE_CHAIN_RE = BM_BIBLE_REF_REGEXES.chain;
 const BM_BIBLE_TAIL_SEG_RE = BM_BIBLE_REF_REGEXES.tailSeg;
 
 const BM_PUB_REF_RE = (() => {
-  const N = String.raw`\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*`;
-  const PG_TOK = String.raw`(?:[Pp]p?\.|[Pp]agg?\.|[Pp]ágs?\.|[Pp]ags?\.)`;
-  const PAR_TOK = String.raw`(?:[Pp]arr?\.|[Pp]árrs?\.|[Pp]ars?\.|¶+|[Pp]unt[oi]\b)`;
-  const SEC_TOK = String.raw`(?:cap\.|ch\.|chap\.|lez\.|sez\.|sec\.|storia|` + PG_TOK + `)`;
-  const PG = String.raw`(?:,?\s+` + PG_TOK + `[\s\u200B]*` + N + `)`;
-  const PAR = String.raw`(?:(?:,?\s+|\u200B+)` + PAR_TOK + `[\s\u200B]*` + N + `)`;
+  const INV = String.raw`[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]`;
+  const HS = String.raw`[^\S\r\n]`;
+  const SEP = String.raw`(?:` + HS + `|` + INV + `)+`;
+  const OPT = String.raw`(?:` + HS + `|` + INV + `)*`;
+  const CSEP = String.raw`(?:,` + OPT + `|` + SEP + `)`;
+  const HY = String.raw`[–—\-\u2010\u2011\u2012\u2212]`;
+  const N = String.raw`\d+(?:` + OPT + HY + OPT + `\d+)?(?:` + OPT + `,` + OPT + `\d+(?:` + OPT + HY + OPT + `\d+)?)*`;
+  const PG_TOK = String.raw`(?:[Pp][Pp]?\.|[Pp][AaÁá][Gg][Gg]?[Ss]?(?:\.|\b))`;
+  const PAR_TOK = String.raw`(?:[Pp][AaÁá][Rr][Rr]?[Ss]?(?:\.:?|:|\b)|[Pp][Aa][Rr][Aa][Gg][Rr][Aa][Ff][OoIi]\b|[Pp][ÁáAa][Rr][Rr][Aa][Ff][Oo][Ss]?\b|[Pp][Aa][Rr][ÁáAa][Gg][Rr][Aa][Ff][Oo][Ss]?\b|[Pp][Aa][Rr][Aa][Gg][Rr][Aa][Pp][Hh][Ss]?\b|¶+|§§?|[Pp][Uu][Nn][Tt][OoIi]\b)`;
+  const SEC_TOK = String.raw`(?:[Cc]ap\.|[Cc]h\.|[Cc]hap\.|[Ll]ez\.|[Ss]ez\.|[Ss]ec\.|[Ss]toria\b|` + PG_TOK + `)`;
+  const PG = String.raw`(?:` + CSEP + PG_TOK + OPT + N + `)`;
+  const PAR = String.raw`(?:` + CSEP + PAR_TOK + OPT + N + `)`;
   return new RegExp(
     String.raw`\b(?:` +
-    String.raw`(?:w|wp|ws|g|km|mwb|yb)\d{0,2}\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?` + PG + `?` + PAR + `?` +
+    String.raw`(?:w|wp|ws|g|km|mwb|yb)\d{0,2}` + SEP + `\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?:` + PG + PAR + `?|` + SEP + N + PAR + `|` + PAR + `)?` +
     `|` +
-    String.raw`(?:w|wp|ws|g|mwb)\d{2}\.\d{1,2}(?:\s+(?:` + PG_TOK + `\s*)?` + N + `)?` + PAR + `?` +
+    String.raw`(?:w|wp|ws|g|mwb)\d{2}` + INV + `*\.` + INV + `*\d{1,2}(?:` + PG + `|` + SEP + N + `)?` + PAR + `?` +
     `|` +
-    String.raw`(?:g|yb|km|mwb)\d{2}(?:\s+(?:` + PG_TOK + `\s*)?` + N + `)` + PAR + `?` +
+    String.raw`(?:g|yb|km|mwb)\d{2}(?:` + PG + `|` + SEP + N + `)` + PAR + `?` +
     `|` +
-    String.raw`(?:it-[12]|it|si|dx|bhs|bh|rs|kl|jr|re|ia|cl|lvs|lv|lff|lfb|ypq|yp[12]?|dp|ed|gt|pm|kr|th|ba|ad|be|bt|od|ol|ct|cv|hl|im|jd|jv|lr|my|ph|pr|rr|sg|sp|tp|uw|wiy|wi|wb|wh|iw|fy|gm|gr|jy|nh|yc|lp|rp|cf|ca|mb|rj|we|ds|sn|br|ka|jh|yy|gh|gb|sjb|su|ta|dw|wly|rc|bm|bp|wsp|ms)\s+` + SEC_TOK + `\s*` + N + PG + `?` + PAR + `?` +
+    String.raw`(?:it-[12]|it|si|dx|bhs|bh|rs|kl|jr|re|ia|cl|lvs|lv|lff|lfb|ypq|yp[12]?|dp|ed|gt|pm|kr|th|ba|ad|be|bt|od|ol|ct|cv|hl|im|jd|jv|lr|my|ph|pr|rr|sg|sp|tp|uw|wiy|wi|wb|wh|iw|fy|gm|gr|jy|nh|yc|lp|rp|cf|ca|mb|rj|we|ds|sn|br|ka|jh|yy|gh|gb|sjb|su|ta|dw|wly|rc|bm|bp|wsp|ms)` + SEP + SEC_TOK + OPT + N + PG + `?` + PAR + `?` +
     `|` +
-    String.raw`(?:Perspicacia,\s+vol\.|Insight,\s+Vol\.|Estudo\s+Perspicaz,\s+vol\.)\s*[12],\s+` + PG_TOK + `\s*` + N +
+    String.raw`(?:Perspicacia,\s+vol\.|Insight,\s+Vol\.|Estudo\s+Perspicaz,\s+vol\.)` + OPT + `[12],` + SEP + PG_TOK + OPT + N + PAR + `?` +
     `)`, "g");
 })();
 
@@ -19177,9 +19183,15 @@ function applyPubAndBibleLinksToEscapedHtml(escapedHtml, defaultBookId = null, l
   // 1. Collega i riferimenti a pubblicazioni SOLO nei segmenti di testo fuori da eventuali tag HTML già presenti
   let out = escapedHtml.replace(/(<[^>]+>)|([^<]+)/g, (_m, tagHtml, plainSeg) => {
     if (tagHtml) return tagHtml;
+    const normSeg = plainSeg.replace(/([A-Za-zÀ-ÿ])[\u00AD\u200B\u2060\uFEFF]+([A-Za-zÀ-ÿ.])/g, "$1$2");
     BM_PUB_REF_RE.lastIndex = 0;
-    return plainSeg.replace(BM_PUB_REF_RE, (match) => {
-      const clean = match.replace(/\s+/g, " ").trim();
+    return normSeg.replace(BM_PUB_REF_RE, (match) => {
+      const clean = match
+        .replace(/(\d)[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]+([A-Za-zÀ-ÿ¶§])/g, "$1 $2")
+        .replace(/[\u00AD\u034F\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]+/g, "")
+        .replace(/(\b(?:[Pp][Pp]?|[Pp][AaÁá][Gg][Gg]?[Ss]?|[Pp][AaÁá][Rr][Rr]?[Ss]?)\.)(\d)/g, "$1 $2")
+        .replace(/\s+/g, " ")
+        .trim();
       return `<span class="pub-ref-badge" role="button" tabindex="0" data-ref="${clean}" data-lang="${cleanLangHint}" onclick="onPubRefClick(event, this.getAttribute('data-ref'), this.getAttribute('data-lang'))">📙 ${clean}</span>`;
     });
   });
@@ -19298,7 +19310,16 @@ function pubRefTarget(ref, langCode = "it") {
   const mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
   const p = pubRefParse(ref);
   const locAbbr = { it: ["parr.", "pag."], en: ["pars.", "p."], es: ["párrs.", "pág."], pt: ["pars.", "p."] }[normLang] || ["parr.", "pag."];
-  let where = p.rest ? p.rest.replace(/^[,\s]+/, "").replace(/\b(?:parr?|párrs?|pars?)\./gi, locAbbr[0]).replace(/\b(?:pp?|pagg?|págs?|pags?)\./gi, locAbbr[1]).replace(/¶+\s*/g, locAbbr[0] + " ") : "";
+  let where = p.rest
+    ? p.rest
+        .replace(/^[,\s]+/, "")
+        .replace(/\b(?:parr?s?|párr?s?|paragraf[oi]|párrafos?|parágrafos?|paragraphs?)(?:\.:?|:|\b)/gi, locAbbr[0])
+        .replace(/\b(?:pp?\.|pagg?s?(?:\.|\b)|págs?(?:\.|\b))/gi, locAbbr[1])
+        .replace(/(?:¶+|§§?)\s*/g, locAbbr[0] + " ")
+        .replace(/\b(parr?\.|pars\.|párrs\.|pag\.|p\.|pág\.)(\d)/gi, "$1 $2")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
   if (/^\d/.test(where)) where = locAbbr[1] + " " + where;
 
   if (normLang !== "it") {
@@ -26119,12 +26140,17 @@ async function importDailyTextEpub(event) {
         const themeEl = body.querySelector(".themeScrp, p.themeScrp, em");
         const commentEls = body.querySelectorAll(".bodyTxt p, p.sb, p");
 
-        const dateTitle = hEl ? hEl.textContent.replace(/[\u200B\uFEFF]/g, "").replace(/\s+/g, " ").trim() : `${dayNum}/${monthNum}`;
-        let themeScripture = themeEl ? themeEl.textContent.replace(/[\u200B\uFEFF]/g, "").replace(/\s+/g, " ").trim() : "";
+        const cleanDailyTxt = (s) => String(s || "")
+          .replace(/(\d)[\u00AD\u200B\u200E\u200F\u2060\uFEFF]+([A-Za-zÀ-ÿ¶§])/g, "$1 $2")
+          .replace(/[\u00AD\u200B\u200E\u200F\u2060\uFEFF]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const dateTitle = hEl ? cleanDailyTxt(hEl.textContent) : `${dayNum}/${monthNum}`;
+        let themeScripture = themeEl ? cleanDailyTxt(themeEl.textContent) : "";
 
         const paragraphs = [];
         commentEls.forEach(p => {
-          const txt = p.textContent.replace(/[\u200B\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+          const txt = cleanDailyTxt(p.textContent);
           if (!txt || txt === dateTitle || txt === themeScripture) return;
           if (!themeScripture && paragraphs.length === 0) {
             themeScripture = txt;
