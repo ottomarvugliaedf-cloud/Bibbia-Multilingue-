@@ -1,5 +1,5 @@
 // Service Worker — Bibbia Multilingue PRO (23.7.78 — App Shell 100% Atomica pre-commit, Navigazione Redirect-Safe, AbortSignal propagato, Anti-Captive-Portal JSON & Pruning Serializzato)
-const BM_SW_VERSION = "bm-pro-shell-v23-7-78-r38";
+const BM_SW_VERSION = "bm-pro-shell-v23-7-78-r50";
 const BM_SW_DISPLAY_VERSION = "23.7.78";
 const BM_API_CACHE = "bm-pro-api-v1";
 const BM_API_CACHE_MAX = 150;
@@ -13,7 +13,8 @@ const BM_OPTIONAL_SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-192-maskable.png",
-  "./icon-512-maskable.png"
+  "./icon-512-maskable.png",
+  "./manuale.html"
 ];
 
 function getCanonicalUrl(relPath) {
@@ -22,6 +23,10 @@ function getCanonicalUrl(relPath) {
 
 function getCanonicalIndexUrl() {
   return getCanonicalUrl("./index.html");
+}
+
+function getCanonicalManualUrl() {
+  return getCanonicalUrl("./manuale.html");
 }
 
 let _cachedAllowedShellSet = null;
@@ -248,21 +253,24 @@ self.addEventListener("message", (event) => {
         ]);
         const shellCache = hasShell ? await caches.open(BM_SW_VERSION) : null;
         const apiCache = hasApi ? await caches.open(BM_API_CACHE) : null;
-        const [shellReqs, apiReqs, criticalChecks] = await Promise.all([
+        const [shellReqs, apiReqs, criticalChecks, manualMatch] = await Promise.all([
           shellCache ? shellCache.keys() : Promise.resolve([]),
           apiCache ? apiCache.keys() : Promise.resolve([]),
           shellCache
             ? Promise.all(BM_CRITICAL_SHELL.map((u) => shellCache.match(getCanonicalUrl(u))))
-            : Promise.resolve([])
+            : Promise.resolve([]),
+          shellCache ? shellCache.match(getCanonicalManualUrl()) : Promise.resolve(null)
         ]);
         const hasCoreShell = criticalChecks.length === BM_CRITICAL_SHELL.length && criticalChecks.every(Boolean);
         const hasJszip = Boolean(criticalChecks[BM_CRITICAL_SHELL.indexOf("./jszip.min.js")]);
+        const hasManual = Boolean(manualMatch);
         port.postMessage({
           version: BM_SW_DISPLAY_VERSION,
           cachedCount: shellReqs.length,
           apiCachedCount: apiReqs.length,
           hasCoreShell,
-          hasJszip
+          hasJszip,
+          hasManual
         });
       } catch (_e) {
         port.postMessage({
@@ -270,7 +278,8 @@ self.addEventListener("message", (event) => {
           cachedCount: 0,
           apiCachedCount: 0,
           hasCoreShell: false,
-          hasJszip: false
+          hasJszip: false,
+          hasManual: false
         });
       }
     })();
@@ -329,27 +338,30 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 2. Navigazione App Shell (HTML principale): Cache-First atomico dalla precache immutabile della release attiva.
+  // 2. Navigazione App Shell (HTML principale & Manuale Ufficiale): Cache-First dalla precache immutabile della release attiva.
   if (url.origin === self.location.origin && req.mode === "navigate") {
     const rawNavKey = url.origin + url.pathname;
     const indexKey = getCanonicalIndexUrl();
+    const manualKey = getCanonicalManualUrl();
     const isAppShellNav = rawNavKey === self.registration.scope
       || (rawNavKey + "/") === self.registration.scope
       || rawNavKey === indexKey;
-    if (!isAppShellNav) return;
+    const isManualNav = rawNavKey === manualKey;
+    if (!isAppShellNav && !isManualNav) return;
+    const targetKey = isManualNav ? manualKey : indexKey;
     let bgWork = Promise.resolve();
     const resPromise = (async () => {
       const cache = await caches.open(BM_SW_VERSION);
-      const cached = await cache.match(indexKey);
+      const cached = await cache.match(targetKey);
       if (cached) return cached;
       try {
-        const net = await fetch(indexKey, { cache: "no-cache" });
-        if (isCacheableResponse(net, false, indexKey)) {
-          bgWork = safeCachePut(cache, indexKey, net.clone(), false, indexKey);
+        const net = await fetch(targetKey, { cache: "no-cache" });
+        if (isCacheableResponse(net, false, targetKey)) {
+          bgWork = safeCachePut(cache, targetKey, net.clone(), false, targetKey);
           return net;
         }
         // Evita ERR_FAILED su navigazione redirect:manual ricostruendo una Response pulita solo se same-origin 200 HTML valido
-        if (net && net.redirected && net.status === 200 && net.url && new URL(net.url).origin === self.location.origin && isValidShellAssetResponse(indexKey, net)) {
+        if (net && net.redirected && net.status === 200 && net.url && new URL(net.url).origin === self.location.origin && isValidShellAssetResponse(targetKey, net)) {
           const cleanHeaders = new Headers(net.headers);
           return new Response(net.body, {
             status: net.status,
