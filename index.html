@@ -1950,6 +1950,67 @@
       color: #4a2e0b;
       border-color: #bda982;
     }
+    .bm-note-body {
+      margin-top: 6px;
+      line-height: 1.55;
+      font-weight: 500;
+      overflow-wrap: break-word;
+    }
+    .bm-note-md-gap {
+      height: 0.55em;
+    }
+    .bm-note-md-line {
+      margin: 0 0 0.2em 0;
+    }
+    .bm-note-md-li {
+      margin: 0 0 0.22em 0;
+      padding-left: 0.9em;
+      text-indent: -0.65em;
+    }
+    .bm-note-md-bullet {
+      color: var(--primary-light);
+      font-weight: 900;
+    }
+    .bm-note-md-h2 {
+      font-size: 1.05em;
+      font-weight: 900;
+      color: #ffd54f;
+      margin: 0.45em 0 0.22em 0;
+      line-height: 1.35;
+    }
+    .bm-note-md-h3 {
+      font-size: 0.98em;
+      font-weight: 800;
+      color: #84ffff;
+      margin: 0.36em 0 0.18em 0;
+      line-height: 1.38;
+    }
+    .bm-note-md-quote {
+      border-left: 3px solid var(--primary-light);
+      padding: 4px 9px;
+      margin: 0.28em 0 0.36em 0;
+      background: rgba(41, 182, 246, 0.10);
+      border-radius: 0 6px 6px 0;
+      font-style: italic;
+    }
+    .bm-note-md-hr {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 8px 0;
+    }
+    main.bm-paper-reading .bm-note-md-h2 {
+      color: #7c3f06;
+    }
+    main.bm-paper-reading .bm-note-md-h3 {
+      color: #0b4a78;
+    }
+    main.bm-paper-reading .bm-note-md-quote {
+      border-left-color: #8c5818;
+      background: rgba(140, 88, 24, 0.08);
+    }
+    main.bm-paper-reading .bm-note-md-hr {
+      border-top-color: #c5b493;
+    }
     #bmXRayReturnBar {
       display: flex;
       gap: 8px;
@@ -19672,14 +19733,14 @@ function renderSettingsDrawerContent() {
             📥 Importa File di Backup (.json)
             <input type="file" accept=".json,application/json" style="display:none;" onchange="closeSettingsDrawer(); importBackupJson(event)">
           </label>
-          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1e88e5; --btn-glow:rgba(30,136,229,0.75); --bm-bg:#0a367e;" onclick="clearAllOnlineChapterCaches()">
+          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1e88e5; --btn-glow:rgba(30,136,229,0.75); --bm-bg:#0d47a1;" onclick="clearAllOnlineChapterCaches()">
             🧹 Svuota Cache Capitoli Online
           </button>
-          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1976d2; --btn-glow:rgba(41,182,246,0.78); --bm-bg:linear-gradient(135deg, #0d47a1, #1976d2);" onclick="openManualViewer()">
-            ⚜️ Manuale Ufficiale dell'App (HTML / PDF)
-          </button>
-          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(41,182,246,0.75); --bm-bg:var(--primary-dark);" onclick="checkBmPwaUpdates()">
+          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1976d2; --btn-glow:rgba(25,118,210,0.75); --bm-bg:#0a367e;" onclick="checkBmPwaUpdates()">
             🩺 Stato Offline PWA & Aggiornamenti
+          </button>
+          <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#1565c0; --btn-glow:rgba(41,182,246,0.75); --bm-bg:var(--primary-dark);" onclick="openManualViewer()">
+            ⚜️ Manuale Ufficiale dell'App (HTML / PDF)
           </button>
         </div>
       </div>
@@ -21225,20 +21286,37 @@ function showPubRefModal(fullRef, langCode = "it") {
 let notesSearchQuery = "";
 
 function formatNoteMarkdownAndLinks(txt, defaultBookId = null, langHint = "it") {
-  const codeSlots = [];
-  const escaped = escapeHtml(String(txt || "")).replace(/`([^`\n]+)`/g, (_m, codeTxt) => {
-    const token = `\uE000BMNTCODE${codeSlots.length}\uE001`;
-    codeSlots.push(`<code class="bm-note-code">${codeTxt}</code>`);
-    return token;
-  });
-  const withMd = escaped
-    .replace(/\*\*\*([^\n*]+?)\*\*\*/g, "<strong><em>$1</em></strong>")
-    .replace(/\*\*([^\n*]+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[\s(\[])\*([^\n*]+?)\*(?=[\s.,;:!?)\]]|$)/g, "$1<em>$2</em>")
-    .replace(/(^|\n)[ \t]*-\s+/g, '$1<span style="color:var(--primary-light);font-weight:900;">•</span> ');
-  const withRefs = applyPubAndBibleLinksToEscapedHtml(withMd, defaultBookId, langHint);
-  if (!codeSlots.length) return withRefs;
-  return withRefs.replace(/\uE000BMNTCODE(\d+)\uE001/g, (_m, idx) => codeSlots[Number(idx)] || "");
+  const raw = String(txt || "");
+  if (!raw) return "";
+  const formatLine = (lineStr) => {
+    const codeSlots = [];
+    const escaped = escapeHtml(lineStr).replace(/`([^`\n]+)`/g, (_m, codeTxt) => {
+      const token = `\uE000BMNTCODE${codeSlots.length}\uE001`;
+      codeSlots.push(`<code class="bm-note-code">${codeTxt}</code>`);
+      return token;
+    });
+    const withMd = escaped
+      .replace(/\*\*\*([^\n*]+?)\*\*\*/g, "<strong><em>$1</em></strong>")
+      .replace(/\*\*([^\n*]+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(\[])\*([^\n*]+?)\*(?=[\s.,;:!?)\]]|$)/g, "$1<em>$2</em>");
+    const withRefs = applyPubAndBibleLinksToEscapedHtml(withMd, defaultBookId, langHint);
+    if (!codeSlots.length) return withRefs;
+    return withRefs.replace(/\uE000BMNTCODE(\d+)\uE001/g, (_m, idx) => codeSlots[Number(idx)] || "");
+  };
+  return raw.split(/\r?\n/).map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return `<div class="bm-note-md-gap"></div>`;
+    if (/^(?:[-*_]{3,}|[━─═]{3,})$/.test(trimmed)) return `<hr class="bm-note-md-hr">`;
+    const h3M = trimmed.match(/^###\s+(.+)$/);
+    if (h3M) return `<div class="bm-note-md-h3">${formatLine(h3M[1])}</div>`;
+    const h2M = trimmed.match(/^##?\s+(.+)$/);
+    if (h2M) return `<div class="bm-note-md-h2">${formatLine(h2M[1])}</div>`;
+    const quoteM = trimmed.match(/^>\s*(.+)$/);
+    if (quoteM) return `<blockquote class="bm-note-md-quote">${formatLine(quoteM[1])}</blockquote>`;
+    const bulletM = trimmed.match(/^(?:[•\-*]\s+)(.+)$/);
+    if (bulletM) return `<div class="bm-note-md-li"><span class="bm-note-md-bullet">•</span> ${formatLine(bulletM[1])}</div>`;
+    return `<div class="bm-note-md-line">${formatLine(trimmed)}</div>`;
+  }).join("");
 }
 
 function openStudioNoteEntry(noteId) {
@@ -21868,7 +21946,7 @@ function renderNotesListOnly() {
         </div>
       </div>
       ${n.verseText ? `<div style="font-size:12.5px;color:var(--text-muted);font-style:italic;margin:6px 0 8px 0;border-left:3px solid var(--primary-light);padding-left:8px;">"${escapeHtml(n.verseText)}"</div>` : ""}
-      <div style="margin-top:6px;line-height:1.55;white-space:pre-wrap;font-weight:500;">${formatNoteMarkdownAndLinks(n.text, (!isFreeStudioNote(n) && Number(n.bookId) >= 1 && Number(n.bookId) <= 66) ? Number(n.bookId) : null)}</div>
+      <div class="bm-note-body">${formatNoteMarkdownAndLinks(n.text, (!isFreeStudioNote(n) && Number(n.bookId) >= 1 && Number(n.bookId) <= 66) ? Number(n.bookId) : null)}</div>
       ${(n.tags && n.tags.length) ? `<div style="margin-top:8px;">${n.tags.map(t => `<span role="button" tabindex="0" class="tag-badge" onclick="event.stopPropagation();filterNotesByTag('${escapeJsStr(t)}')">#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
     </div>`;
   }).join("");
@@ -27917,6 +27995,13 @@ async function importDailyTextEpub(event) {
     setStatus(`⌛ Estrazione dei 365 giorni da <b>${escapeHtml(file.name)}</b>...`);
     const zip = await JSZip.loadAsync(file);
     const allFiles = Object.keys(zip.files).filter(f => !zip.files[f].dir && !isZipSystemJunkPath(f));
+    const isBibleEpubArchive = allFiles.some(f =>
+      /(?:^|\/)(?:biblebooknav\.xhtml|biblechapternav\d+\.xhtml|b\d{2}c\d{3}\.xhtml)$/i.test(f)
+      || /_BI12_\./i.test(f)
+    );
+    if (isBibleEpubArchive) {
+      throw new Error("Questo file è un EPUB della Bibbia, non la «Scrittura del Giorno». Importalo nella sezione dedicata alle Bibbie.");
+    }
 
     // Individua i file principali dei 12 mesi (es. 1102027200.xhtml .. 1102027211.xhtml)
     // filtrando i candidati con -split28 (ogni mese ha >=28 giorni, esclude prefazioni lunghe)
@@ -27994,6 +28079,11 @@ async function importDailyTextEpub(event) {
           comment: paragraphs.join("\n\n")
         };
       }
+    }
+
+    const extractedDaysCount = Object.values(dailyMap).filter(d => d && (d.theme || d.comment)).length;
+    if (extractedDaysCount < 300) {
+      throw new Error(`Struttura «Scrittura del Giorno» incompleta (${extractedDaysCount} giorni validi trovati; attesi almeno 300). Verifica il file EPUB selezionato.`);
     }
 
     let editionYear = 0;
@@ -28521,6 +28611,24 @@ async function importInsightFiles(event) {
           splitCleanTextIntoEntries(clean, entries);
         }
       } else if (htmlFiles.length > 0) {
+        const isBibleEpub = allPaths.some(p =>
+          /(?:^|\/)(?:biblebooknav\.xhtml|biblechapternav\d+\.xhtml|b\d{2}c\d{3}\.xhtml)$/i.test(p)
+          || /_BI12_\./i.test(p)
+        );
+        if (isBibleEpub) {
+          throw new Error(`Il file ${file.name} è un EPUB della Bibbia, non «Perspicacia». Importalo nella sezione dedicata alle Bibbie.`);
+        }
+        const pathSet = new Set(allPaths);
+        let dailyMonthHits = 0;
+        allPaths.forEach(p => {
+          const dm = p.match(/^((?:.*\/)?\d+)-split15\.(x?html)$/i);
+          if (dm && !p.includes("-extracted") && (pathSet.has(`${dm[1]}-split28.${dm[2]}`) || pathSet.has(`${dm[1]}-split28.xhtml`) || pathSet.has(`${dm[1]}-split28.html`))) {
+            dailyMonthHits++;
+          }
+        });
+        if (dailyMonthHits >= 12) {
+          throw new Error(`Il file ${file.name} è l'EPUB della «Scrittura del Giorno», non «Perspicacia». Importalo nella sezione Scrittura del Giorno.`);
+        }
         for (let i = 0; i < htmlFiles.length; i++) {
           if (i % 25 === 0) setStatus(`⌛ Estrazione voci (${i + 1}/${htmlFiles.length})...`);
           const rawHtml = await zip.files[htmlFiles[i]].async("string");
@@ -30785,7 +30893,7 @@ function applyStudioBackupObject(parsed, mode = "replace") {
       if (Number.isInteger(aIdx) && aIdx >= 0 && aIdx < 4) {
         saveKey("bm_active_profile_idx_v1", String(aIdx));
       } else {
-        try { localStorage.removeItem("bm_active_profile_idx_v1"); } catch (_e) {}
+        safeRemoveStorage("bm_active_profile_idx_v1");
       }
     }
     if (parsed.podiumPrefs && typeof parsed.podiumPrefs === "object" && !Array.isArray(parsed.podiumPrefs)) {
@@ -31467,7 +31575,12 @@ async function importLibraryMigrationFiles(event) {
     && (state.bookmarks || []).length === 0
     && Object.keys(state.highlights || {}).length === 0
     && Object.keys((rpState && rpState.checked) || {}).length === 0
-    && !hasSavedPersonalReading();
+    && !hasSavedPersonalReading()
+    && getMemoryDeck().length === 0
+    && getCustomThematicChains().length === 0
+    && getDailyReadDaysArray().length === 0
+    && Object.keys(bmSettings.hlLabels || {}).length === 0
+    && !getStudioProfilesList().some(p => p.customSaved === true);
   const studioRestoreMode = isFreshDevice ? "replace" : "merge";
   let importError = null;
   try {
@@ -31732,6 +31845,19 @@ function bpGetViewText() {
     } catch (e) { console.debug(e); out.scope = "Bibbia"; }
     return out;
   }
+  if (type === "synopsis") {
+    const synCells = [...main.querySelectorAll(".bm-syn-cell:not(.bm-col-non-it)")];
+    const cellTexts = [];
+    synCells.forEach(cell => {
+      const clone = cell.cloneNode(true);
+      clone.querySelectorAll(".bm-syn-cell-tag, .verse-num, button").forEach(el => el.remove());
+      const txt = (clone.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt && txt !== "—") cellTexts.push(txt);
+    });
+    out.full = cellTexts.join("\n");
+    out.scope = (bmSynopsisState && bmSynopsisState.title) ? `Sinossi · ${bmSynopsisState.title}` : "Sinossi";
+    return out;
+  }
   out.full = main.innerText || main.textContent || "";
   out.scope = ({ daily: "Scrittura del Giorno", insight: "Perspicacia", si: "Tutta la Scrittura", study_docs: "Bibbia per lo Studio", synopsis: "Sinossi", notes: "Appunti", saved: "Preferiti", search: "Ricerca", maps: "Cartine" })[type] || "pagina aperta";
   return out;
@@ -31893,7 +32019,7 @@ function bpHighlightDom() {
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const p = node.parentElement;
-      if (!p || p.closest("button, select, input, textarea, script, style, .tag-badge, .pub-ref-badge, .chapter-header, .section-title, .verse-num, .bm-place-hl, .bm-unit-link, .bm-morph-word, .bm-col-non-it, .bm-outline-box, .bm-ins-ref-badge, .bm-syn-controls, .bm-syn-grid-head, .bm-syn-cell-tag")) return NodeFilter.FILTER_REJECT;
+      if (!p || p.closest("button, select, input, textarea, script, style, .tag-badge, .pub-ref-badge, .chapter-header, .section-title, .verse-num, .bm-place-hl, .bm-unit-link, .bm-morph-word, .bm-col-non-it, .bm-outline-box, .bm-ins-ref-badge, .bm-syn-controls, .bm-syn-grid-head, .bm-syn-cell-tag, .bm-syn-note-banner")) return NodeFilter.FILTER_REJECT;
       return /\p{Lu}/u.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
   });
@@ -35251,7 +35377,10 @@ async function loadChiasmRealTexts(chiasmObj, reqSeq) {
     const picked = nums.length
       ? verses.filter(v => nums.includes(Number(v.verse))).slice(0, 2)
       : verses.slice(0, 1);
-    if (!picked.length) continue;
+    if (!picked.length) {
+      slot.textContent = "(Versetto non presente in questa edizione)";
+      continue;
+    }
     const joined = picked.map(v => `${Number(v.verse)} ${stripTagsToPlainText(v.text)}`).join(" ").replace(/\s+/g, " ").trim();
     if (isRtl) slot.setAttribute("dir", "rtl");
     slot.textContent = joined.length > 220 ? `${joined.slice(0, 220)}…` : joined;
@@ -41162,19 +41291,28 @@ async function importStudyBibleArchive(event, targetId = "gb:nwtsty") {
     if (!appObj || !Array.isArray(appObj.books) || appObj.books.length === 0) {
       throw new Error("Il file app.json non contiene libri biblici validi.");
     }
+    if (typeof isValidSiBookEntry === "function" && appObj.books.some(isValidSiBookEntry) && (typeof isBibleTextBooksArray !== "function" || !isBibleTextBooksArray(appObj.books))) {
+      throw new Error("Questo file è «Tutta la Scrittura», non la Bibbia per lo Studio. Importalo tramite «📘 Carica Tutta la Scrittura».");
+    }
     setStatus("💽 Salvataggio 66 libri, note di studio, note in calce e sommari...");
     const mediaById = buildStudyMediaLookup(appObj.media);
     let verseCount = 0;
     let studyNotesCount = 0;
-    const cleanBooks = appObj.books.map(b => {
-      const chs = Array.isArray(b.chapters) ? b.chapters.map(c => {
-        if (Array.isArray(c.verses)) verseCount += c.verses.length;
+    const cleanBooks = [];
+    for (const b of appObj.books) {
+      const bNr = Number(b && b.nr);
+      if (!Number.isInteger(bNr) || bNr < 1 || bNr > 66 || !Array.isArray(b.chapters)) continue;
+      const chs = [];
+      for (const c of b.chapters) {
+        const cNum = Number(c && c.chapter);
+        if (!Number.isInteger(cNum) || cNum < 1 || !Array.isArray(c.verses)) continue;
+        verseCount += c.verses.length;
         if (c.studyNotes && typeof c.studyNotes === "object") {
           Object.values(c.studyNotes).forEach(arr => { if (Array.isArray(arr)) studyNotesCount += arr.length; });
         }
         const outCh = {
-          chapter: Number(c.chapter),
-          verses: Array.isArray(c.verses) ? c.verses : []
+          chapter: cNum,
+          verses: c.verses
         };
         if (c.footnotes && Object.keys(c.footnotes).length) outCh.footnotes = c.footnotes;
         if (Array.isArray(c.outline) && c.outline.length) outCh.outline = c.outline;
@@ -41182,10 +41320,15 @@ async function importStudyBibleArchive(event, targetId = "gb:nwtsty") {
         if (c.studyNotes && Object.keys(c.studyNotes).length) outCh.studyNotes = c.studyNotes;
         if (c.marginal && Object.keys(c.marginal).length) outCh.marginal = c.marginal;
         if (c.media && Object.keys(c.media).length) outCh.media = c.media;
-        return outCh;
-      }) : [];
-      return { nr: Number(b.nr), name: String(b.name || getBook(b.nr).name), chapters: chs };
-    });
+        chs.push(outCh);
+      }
+      if (chs.length > 0) {
+        cleanBooks.push({ nr: bNr, name: String(b.name || getBook(bNr).name), chapters: chs });
+      }
+    }
+    if (cleanBooks.length === 0 || verseCount === 0) {
+      throw new Error("Il file app.json non contiene versetti biblici validi (atteso archivio TNM Studio). I dati precedenti sono rimasti intatti.");
+    }
 
     const biblePayload = {
       format: appObj.format || "bm-nwtsty-app/1",
