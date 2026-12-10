@@ -11372,11 +11372,107 @@ async function idbGetAllKeys() {
 }
 function bumpBibleDataVersion(id) {
   bmBibleDataVersion.set(id, (bmBibleDataVersion.get(id) || 0) + 1);
+  invalidateOfflineChapterMemCacheForId(id);
+  if (id) bmInFlightBibleReads.delete(id);
+  else bmInFlightBibleReads.clear();
+}
+const bmInFlightBibleReads = new Map();
+const bmChapterMemCache = new Map();
+const BM_CHAPTER_MEM_CACHE_MAX = 48;
+function getCachedOfflineChapterVerses(transId, bookId, chapter) {
+  if (!transId) return null;
+  const ver = bmBibleDataVersion.get(transId) || 0;
+  const key = `${transId}|${ver}|${Number(bookId)}|${Number(chapter)}`;
+  if (!bmChapterMemCache.has(key)) return null;
+  const hit = bmChapterMemCache.get(key);
+  bmChapterMemCache.delete(key);
+  bmChapterMemCache.set(key, hit);
+  return hit;
+}
+function setCachedOfflineChapterVerses(transId, bookId, chapter, verses) {
+  if (!transId || !Array.isArray(verses) || !verses.length) return;
+  const ver = bmBibleDataVersion.get(transId) || 0;
+  const key = `${transId}|${ver}|${Number(bookId)}|${Number(chapter)}`;
+  if (bmChapterMemCache.has(key)) {
+    bmChapterMemCache.delete(key);
+  } else if (bmChapterMemCache.size >= BM_CHAPTER_MEM_CACHE_MAX) {
+    bmChapterMemCache.delete(bmChapterMemCache.keys().next().value);
+  }
+  bmChapterMemCache.set(key, verses);
+}
+function invalidateOfflineChapterMemCacheForId(transId) {
+  if (!transId) {
+    bmChapterMemCache.clear();
+    return;
+  }
+  const prefix = `${transId}|`;
+  for (const k of [...bmChapterMemCache.keys()]) {
+    if (k.startsWith(prefix)) bmChapterMemCache.delete(k);
+  }
+}
+const bmBibleFastIndex = new WeakMap();
+function getOfflineBibleFastIndex(bibleObj) {
+  if (!bibleObj || !Array.isArray(bibleObj.books)) return null;
+  let idx = bmBibleFastIndex.get(bibleObj);
+  if (idx) return idx;
+  const bookMap = new Map();
+  let hasAnyFootnotes = false;
+  let hasAnyOutlines = false;
+  for (let i = 0; i < bibleObj.books.length; i++) {
+    const b = bibleObj.books[i];
+    if (!b) continue;
+    const chMap = new Map();
+    const chs = Array.isArray(b.chapters) ? b.chapters : [];
+    for (let j = 0; j < chs.length; j++) {
+      const c = chs[j];
+      if (!c) continue;
+      chMap.set(Number(c.chapter), c);
+      if (!hasAnyFootnotes && c.footnotes && typeof c.footnotes === "object" && Object.keys(c.footnotes).length > 0) {
+        hasAnyFootnotes = true;
+      }
+      if (!hasAnyOutlines && ((Array.isArray(c.outline) && c.outline.length > 0) || (Array.isArray(c.overview) && c.overview.length > 0))) {
+        hasAnyOutlines = true;
+      }
+    }
+    bookMap.set(Number(b.nr), { book: b, chMap });
+  }
+  idx = { bookMap, hasAnyFootnotes, hasAnyOutlines };
+  bmBibleFastIndex.set(bibleObj, idx);
+  return idx;
+}
+function getOfflineChapterObjFast(bibleObj, bookId, chapter) {
+  const idx = getOfflineBibleFastIndex(bibleObj);
+  if (!idx) return null;
+  const bEntry = idx.bookMap.get(Number(bookId));
+  return bEntry ? (bEntry.chMap.get(Number(chapter)) || null) : null;
+}
+function warmActiveOfflineBiblesBg() {
+  if (!bmCachedOfflineKeysLoaded) return;
+  const ids = [state.trans1];
+  if (state.parallelCount >= 2 && state.trans2 && !ids.includes(state.trans2)) ids.push(state.trans2);
+  if (state.parallelCount === 3 && state.trans3 && !ids.includes(state.trans3)) ids.push(state.trans3);
+  const activeStudyId = getActiveStudyBibleId();
+  if (activeStudyId && !ids.includes(activeStudyId)) ids.push(activeStudyId);
+  if (bmSettings.showFootnotes !== false || bmSettings.showOutlines !== false) {
+    const compList = BM_NWT_COMPANION_MAP[state.trans1];
+    if (Array.isArray(compList)) {
+      const firstReadyComp = compList.find(cid => bmCachedOfflineBibleKeys.has(cid));
+      if (firstReadyComp && !ids.includes(firstReadyComp)) ids.push(firstReadyComp);
+    }
+  }
+  ids.forEach(id => {
+    if (id && bmCachedOfflineBibleKeys.has(id) && !memoryBibleCache.has(id)) {
+      getOfflineBible(id).catch(() => null);
+    }
+  });
+  if (activeStudyId && bmCachedOfflineBibleKeys.has(`bm:nwtsty_docs:${activeStudyId}`) && !bmStudyDocsCache.has(activeStudyId)) {
+    getStudyBibleDocsData(activeStudyId).catch(() => null);
+  }
 }
 function cacheBibleInMemory(id, data) {
   if (memoryBibleCache.has(id)) {
     memoryBibleCache.delete(id);
-  } else if (memoryBibleCache.size >= 4) {
+  } else if (memoryBibleCache.size >= 8) {
     const evictedId = memoryBibleCache.keys().next().value;
     memoryBibleCache.delete(evictedId);
     bmSearchNormCache.delete(evictedId);
@@ -11384,25 +11480,46 @@ function cacheBibleInMemory(id, data) {
   memoryBibleCache.set(id, data);
 }
 async function getOfflineBible(id) {
+  if (!id) return null;
   if (memoryBibleCache.has(id)) {
     const hit = memoryBibleCache.get(id);
     memoryBibleCache.delete(id);
     memoryBibleCache.set(id, hit);
     return hit;
   }
-  const data = await idbGet(id);
-  if (data) cacheBibleInMemory(id, data);
-  return data;
+  if (bmCachedOfflineKeysLoaded && !bmCachedOfflineBibleKeys.has(id)) {
+    return null;
+  }
+  if (bmInFlightBibleReads.has(id)) {
+    return bmInFlightBibleReads.get(id);
+  }
+  const startVer = bmBibleDataVersion.get(id) || 0;
+  const readTask = idbGet(id).then((data) => {
+    if (data && (bmBibleDataVersion.get(id) || 0) === startVer) {
+      cacheBibleInMemory(id, data);
+    }
+    return data;
+  }).finally(() => {
+    if (bmInFlightBibleReads.get(id) === readTask) {
+      bmInFlightBibleReads.delete(id);
+    }
+  });
+  bmInFlightBibleReads.set(id, readTask);
+  return readTask;
 }
 async function getOfflineBibleStrict(id) {
+  if (!id) return null;
   if (memoryBibleCache.has(id)) {
     const hit = memoryBibleCache.get(id);
     memoryBibleCache.delete(id);
     memoryBibleCache.set(id, hit);
     return hit;
   }
+  const startVer = bmBibleDataVersion.get(id) || 0;
   const data = await idbGetStrict(id);
-  if (data) cacheBibleInMemory(id, data);
+  if (data && (bmBibleDataVersion.get(id) || 0) === startVer) {
+    cacheBibleInMemory(id, data);
+  }
   return data;
 }
 async function saveOfflineBible(id, data) {
@@ -11448,6 +11565,7 @@ async function clearAllOnlineChapterCaches() {
   const reqId = ++peekReqId;
   clearChapterCacheOnly();
   clearXRayChapterCache();
+  clearStyloBibleIndexCache();
   bmSearchNormCache.clear();
   clearAllSearchViewCaches();
   await clearAllSwApiChapterCaches();
@@ -11648,6 +11766,19 @@ function renderBibleSelectOptionsOnly() {
     state.trans3 = pickReadyFallbackId([state.trans1, state.trans2]);
     safeSaveStorage("bm_trans3", state.trans3);
     if (s3) s3.value = state.trans3;
+  }
+  const selectModal = document.getElementById("bmSelectModal");
+  if (selectModal && selectModal.style.display === "flex" && activeCustomSelectEl &&
+      (activeCustomSelectEl.id === "trans1" || activeCustomSelectEl.id === "trans2" || activeCustomSelectEl.id === "trans3")) {
+    const prevSearch = document.getElementById("bmSelectSearchInput")?.value || "";
+    openCustomSelectMenu(activeCustomSelectEl);
+    if (prevSearch) {
+      const inp = document.getElementById("bmSelectSearchInput");
+      if (inp && inp.style.display !== "none") {
+        inp.value = prevSearch;
+        filterCustomSelectOptions(prevSearch);
+      }
+    }
   }
 }
 async function populateSelects(allowBlockingCatalog = true) {
@@ -11931,6 +12062,7 @@ function showBooksView() {
   `;
   syncBmPaperMode(true);
   main.scrollTop = 0;
+  warmActiveOfflineBiblesBg();
 }
 let pendingGridBookId = 1;
 function showChaptersView(bookId) {
@@ -11976,6 +12108,7 @@ function showChaptersView(bookId) {
   }
   syncBmPaperMode(true);
   main.scrollTop = 0;
+  warmActiveOfflineBiblesBg();
 }
 function selectChapter(ch) {
   const targetB = pendingGridBookId || state.bookId;
@@ -11998,13 +12131,15 @@ function extractHelloAOVerseText(contentArr) {
   }).join(" ").replace(/\s+/g, " ").trim();
 }
 async function fetchChapterData(transId, bookId, chapter) {
+  const memChHit = getCachedOfflineChapterVerses(transId, bookId, chapter);
+  if (memChHit) return memChHit;
   const isLocalEpub = LOCAL_EPUB_ID_SET.has(transId);
   const fullOffline = await getOfflineBible(transId);
   if (fullOffline && Array.isArray(fullOffline.books) && fullOffline.books.length > 0) {
-    const bObj = fullOffline.books.find(b => Number(b.nr) === Number(bookId));
-    if (bObj && bObj.chapters && bObj.chapters.length > 0) {
-      const cObj = bObj.chapters.find(c => Number(c.chapter) === Number(chapter));
-      if (cObj && cObj.verses && cObj.verses.length > 0) return cObj.verses;
+    const cObj = getOfflineChapterObjFast(fullOffline, bookId, chapter);
+    if (cObj && cObj.verses && cObj.verses.length > 0) {
+      setCachedOfflineChapterVerses(transId, bookId, chapter, cObj.verses);
+      return cObj.verses;
     }
     throw makeBmError(isLocalEpub ? "EPUB_NOT_IMPORTED" : "Capitolo non disponibile in questa edizione", isLocalEpub ? "EPUB_NOT_IMPORTED" : "CHAPTER_UNAVAILABLE");
   }
@@ -12125,11 +12260,15 @@ async function fetchChapterFootnotes(transId, bookId, chapter, includeMeta = fal
     const sourceId = candidates[i];
     try {
       const fullOffline = await getOfflineBible(sourceId);
-      if (fullOffline && fullOffline.books) {
-        const bObj = fullOffline.books.find(b => Number(b.nr) === Number(bookId));
-        const cObj = bObj && bObj.chapters ? bObj.chapters.find(c => Number(c.chapter) === Number(chapter)) : null;
+      const idx = getOfflineBibleFastIndex(fullOffline);
+      if (idx) {
+        const bEntry = idx.bookMap.get(Number(bookId));
+        const cObj = bEntry ? bEntry.chMap.get(Number(chapter)) : null;
         if (cObj && cObj.footnotes && typeof cObj.footnotes === "object" && Object.keys(cObj.footnotes).length > 0) {
           return includeMeta ? { map: cObj.footnotes, fromCompanion: sourceId !== transId } : cObj.footnotes;
+        }
+        if (cObj && idx.hasAnyFootnotes) {
+          return includeMeta ? { map: {}, fromCompanion: sourceId !== transId } : {};
         }
       }
     } catch (e) { console.debug(e); }
@@ -12141,11 +12280,13 @@ async function fetchChapterOutline(transId, bookId, chapter) {
   for (let i = 0; i < candidates.length; i++) {
     try {
       const fullOffline = await getOfflineBible(candidates[i]);
-      if (fullOffline && fullOffline.books) {
-        const bObj = fullOffline.books.find(b => Number(b.nr) === Number(bookId));
-        const cObj = bObj && bObj.chapters ? bObj.chapters.find(c => Number(c.chapter) === Number(chapter)) : null;
+      const idx = getOfflineBibleFastIndex(fullOffline);
+      if (idx) {
+        const bEntry = idx.bookMap.get(Number(bookId));
+        const cObj = bEntry ? bEntry.chMap.get(Number(chapter)) : null;
         if (cObj && Array.isArray(cObj.outline) && cObj.outline.length > 0) return cObj.outline;
         if (cObj && Array.isArray(cObj.overview) && cObj.overview.length > 0) return cObj.overview;
+        if (cObj && idx.hasAnyOutlines) return [];
       }
     } catch (e) { console.debug(e); }
   }
@@ -12156,8 +12297,10 @@ async function fetchBookOutlines(transId, bookId) {
   for (let i = 0; i < candidates.length; i++) {
     try {
       const fullOffline = await getOfflineBible(candidates[i]);
-      if (fullOffline && fullOffline.books) {
-        const bObj = fullOffline.books.find(b => Number(b.nr) === Number(bookId));
+      const idx = getOfflineBibleFastIndex(fullOffline);
+      if (idx) {
+        const bEntry = idx.bookMap.get(Number(bookId));
+        const bObj = bEntry ? bEntry.book : null;
         if (bObj && Array.isArray(bObj.chapters)) {
           const out = bObj.chapters
             .filter(c => (Array.isArray(c.outline) && c.outline.length > 0) || (Array.isArray(c.overview) && c.overview.length > 0))
@@ -17462,25 +17605,41 @@ async function renderChapterView(preserveAudio = false) {
   safeSaveStorage("bm_last_ch", String(state.chapter));
   setHeaderCenterPill(`${book.abbr} ${state.chapter}`, "bible");
   const main = document.getElementById("mainContainer");
-  main.innerHTML = `<div class="loader">Caricamento di <b>${escapeHtml(book.name)} ${state.chapter}</b>...</div>`;
-  syncBmPaperMode(false, true);
-  main.scrollTop = 0;
+  const activeStudyBibleId = getActiveStudyBibleId();
+  const isTransInstant = (tId) => Boolean(
+    getCachedOfflineChapterVerses(tId, state.bookId, state.chapter) ||
+    memoryBibleCache.has(tId)
+  );
+  const hasInstantSource = isTransInstant(state.trans1)
+    && (state.parallelCount < 2 || isTransInstant(state.trans2))
+    && (state.parallelCount < 3 || isTransInstant(state.trans3))
+    && (!activeStudyBibleId || memoryBibleCache.has(activeStudyBibleId));
+  if (!hasInstantSource) {
+    main.innerHTML = `<div class="loader">Caricamento di <b>${escapeHtml(book.name)} ${state.chapter}</b>...</div>`;
+    syncBmPaperMode(false, true);
+    main.scrollTop = 0;
+  }
   try {
-    const activeStudyBibleId = getActiveStudyBibleId();
     const fetchParallelCol = (tId) => fetchChapterData(tId, state.bookId, state.chapter)
       .then(verses => ({ verses: Array.isArray(verses) ? verses : [], error: null }))
       .catch(error => ({ verses: [], error }));
-    const [data1, footnotes1, outline1, studyExtras1, studyDocsData1, col2Res, col3Res] = await Promise.all([
+    const cachedStudyDocs1 = activeStudyBibleId ? (bmStudyDocsCache.get(activeStudyBibleId) || null) : null;
+    const needsAsyncStudyDocs = Boolean(
+      activeStudyBibleId
+      && !cachedStudyDocs1
+      && !bmStudyDocsMissingIds.has(activeStudyBibleId)
+      && (!bmCachedOfflineKeysLoaded || bmCachedOfflineBibleKeys.has(`bm:nwtsty_docs:${activeStudyBibleId}`))
+    );
+    const [data1, footnotes1, outline1, studyExtras1, col2Res, col3Res] = await Promise.all([
       fetchChapterData(state.trans1, state.bookId, state.chapter),
-      fetchChapterFootnotes(state.trans1, state.bookId, state.chapter).catch(() => ({})),
+      bmSettings.showFootnotes !== false
+        ? fetchChapterFootnotes(state.trans1, state.bookId, state.chapter).catch(() => ({}))
+        : Promise.resolve({}),
       bmSettings.showOutlines !== false
         ? fetchChapterOutline(state.trans1, state.bookId, state.chapter).catch(() => [])
         : Promise.resolve([]),
       activeStudyBibleId
         ? fetchChapterStudyExtras(activeStudyBibleId, state.bookId, state.chapter).catch(() => null)
-        : Promise.resolve(null),
-      activeStudyBibleId
-        ? getStudyBibleDocsData(activeStudyBibleId).catch(() => null)
         : Promise.resolve(null),
       state.parallelCount >= 2
         ? fetchParallelCol(state.trans2)
@@ -17489,6 +17648,7 @@ async function renderChapterView(preserveAudio = false) {
         ? fetchParallelCol(state.trans3)
         : Promise.resolve({ verses: [], error: null })
     ]);
+    const studyDocsData1 = cachedStudyDocs1;
     if (reqId !== currentViewReqId) return false;
     const data2 = col2Res.verses;
     const data3 = col3Res.verses;
@@ -17641,7 +17801,7 @@ async function renderChapterView(preserveAudio = false) {
         </div>
       </div>
       ${renderActiveChainBannerHtml(state.bookId, state.chapter)}
-      ${studyRibbonHtml}
+      <div id="bmChapterStudyRibbonSlot">${studyRibbonHtml}</div>
       ${jwOrgStudyPillsHtml}
       ${outlineHtml}
       ${parallelNoticesHtml}
@@ -17654,6 +17814,15 @@ async function renderChapterView(preserveAudio = false) {
     `;
     bmBibleChapterRendered = true;
     syncBmPaperMode(true);
+    if (needsAsyncStudyDocs && studyExtras1) {
+      const targetBook = state.bookId;
+      const targetCh = state.chapter;
+      getStudyBibleDocsData(activeStudyBibleId).then(loadedDocs => {
+        if (!loadedDocs || reqId !== currentViewReqId || currentViewContext.type !== "bible" || state.bookId !== targetBook || state.chapter !== targetCh) return;
+        const slot = document.getElementById("bmChapterStudyRibbonSlot");
+        if (slot) slot.innerHTML = renderChapterStudyRibbonHtml(studyExtras1, loadedDocs, targetBook, targetCh);
+      }).catch(() => {});
+    }
     if (preserveAudio && bmSelectionReadingActive && selectedVersesMap.size > 0) {
       selectedVersesMap.forEach((_, vNum) => {
         const selRow = document.getElementById(`v_${vNum}`);
@@ -18265,21 +18434,9 @@ function openThreeWitnessesSynopsis(otRef, ntRef, titleStr = "", noteStr = "") {
   });
 }
 
-function setSynopsisColCount(n) {
-  bmHaptic(10);
-  bmSynopsisState.colCount = Number(n) === 3 ? 3 : 2;
-  renderSynopsisView();
-}
-
-function toggleSynopsisDiff() {
-  bmHaptic(10);
-  bmSynopsisState.diff = !bmSynopsisState.diff;
-  renderSynopsisView();
-}
-
-function applySynopsisColumnInputs() {
-  bmHaptic(10);
+function syncSynopsisInputsToState() {
   const cnt = bmSynopsisState.colCount;
+  let changed = false;
   for (let i = 0; i < cnt; i++) {
     const col = bmSynopsisState.cols[i];
     const prevRef = col.ref;
@@ -18295,8 +18452,35 @@ function applySynopsisColumnInputs() {
     if (col.ref !== prevRef || col.transId !== prevTrans) {
       col.lxxShiftedFromMt = false;
       col.lxxOrigMtRef = "";
+      changed = true;
     }
   }
+  if (changed) {
+    bmSynopsisState.presetId = "";
+    bmSynopsisState.title = bmSynopsisState.cols.slice(0, cnt).map(c => c.ref).join(" | ");
+    bmSynopsisState.note = "";
+  }
+  return changed;
+}
+
+function setSynopsisColCount(n) {
+  bmHaptic(10);
+  syncSynopsisInputsToState();
+  bmSynopsisState.colCount = Number(n) === 3 ? 3 : 2;
+  renderSynopsisView();
+}
+
+function toggleSynopsisDiff() {
+  bmHaptic(10);
+  syncSynopsisInputsToState();
+  bmSynopsisState.diff = !bmSynopsisState.diff;
+  renderSynopsisView();
+}
+
+function applySynopsisColumnInputs() {
+  bmHaptic(10);
+  const cnt = bmSynopsisState.colCount;
+  syncSynopsisInputsToState();
   bmSynopsisState.presetId = "";
   bmSynopsisState.title = bmSynopsisState.cols.slice(0, cnt).map(c => c.ref).join(" | ");
   bmSynopsisState.note = "";
@@ -18572,11 +18756,18 @@ function openSynopsisColInReader(colIdx) {
   if (!col) return;
   const parsed = parseRefStringToTarget(col.ref, false, "it");
   if (!parsed) return;
-  if (col.transId && state.downloadedBibles.includes(col.transId)) {
-    state.trans1 = col.transId;
-    safeSaveStorage("bm_trans1", state.trans1);
-    const t1 = document.getElementById("trans1");
-    if (t1) t1.value = state.trans1;
+  if (col.transId) {
+    if (!state.downloadedBibles.includes(col.transId) && bmGlobalCatalogMap.has(col.transId)) {
+      state.downloadedBibles.push(col.transId);
+      safeSaveStorage("bm_v10_pro_bibles", JSON.stringify(state.downloadedBibles));
+      renderBibleSelectOptionsOnly();
+    }
+    if (state.downloadedBibles.includes(col.transId)) {
+      state.trans1 = col.transId;
+      safeSaveStorage("bm_trans1", state.trans1);
+      const t1 = document.getElementById("trans1");
+      if (t1) t1.value = state.trans1;
+    }
   }
   openRef(parsed.bookId, parsed.chapter, parsed.vSpec || 0);
 }
@@ -18989,7 +19180,9 @@ function saveStudioProfilesList(list) {
 }
 
 function getActiveStudioProfileIndex() {
-  const idx = Number(safeGetStorage("bm_active_profile_idx_v1"));
+  const raw = safeGetStorage("bm_active_profile_idx_v1");
+  if (raw === null || String(raw).trim() === "") return -1;
+  const idx = Number(raw);
   return (Number.isInteger(idx) && idx >= 0 && idx < 4) ? idx : -1;
 }
 
@@ -20065,9 +20258,11 @@ function closeActionBar(preserveSelectionReading = false) {
     if (hadActiveSelectionAudio) {
       stopAllAudio();
     }
+    state.selectedVerse = null;
+    state.selectedVerseText = "";
+  } else {
+    syncSelectedVersesState();
   }
-  state.selectedVerse = null;
-  state.selectedVerseText = "";
 }
 
 function selectVerseDataFromDOM(verseNum) {
@@ -20591,7 +20786,7 @@ const SI_ABBR_MAP = {
   "2tim": 55, "2tm": 55, "tito": 56, "tit": 56, "filem": 57, "flm": 57,
   "ebr": 58, "eb": 58, "giac": 59, "gc": 59, "1piet": 60, "1pt": 60, "2piet": 61, "2pt": 61,
   "1giov": 62, "1gv": 62, "2giov": 63, "2gv": 63, "3giov": 64, "3gv": 64,
-  "giuda": 65, "gda": 65, "riv": 66, "ri": 66, "apocalisse": 66, "qoelet": 21, "qohelet": 21, "cantico": 22, "1corinzi": 46, "2corinzi": 47, "cantares": 22, "songofsongs": 22,
+  "giuda": 65, "gda": 65, "riv": 66, "ri": 66, "apocalisse": 66, "qoelet": 21, "qohelet": 21, "cantico": 22, "1corinzi": 46, "2corinzi": 47, "cantares": 22, "canticodisalomone": 22, "songofsongs": 22,
   // English (full names + official NWT Study Edition abbreviations)
   "genesis": 1, "ge": 1, "exodus": 2, "ex": 2, "leviticus": 3, "numbers": 4, "deuteronomy": 5,
   "joshua": 6, "josh": 6, "jos": 6, "judges": 7, "judg": 7, "jg": 7, "ruth": 8, "1samuel": 9, "2samuel": 10,
@@ -20644,7 +20839,7 @@ const BM_BIBLE_REF_REGEXES = (() => {
   const NOT_CH_OR_CROSS = String.raw`(?!\d{1,3}\s*:|\d{1,3}(?:[a-z](?![A-Za-zÀ-ÖØ-öø-ÿ]))?\s*[–-]\s*\d{1,3}\s*:|\d{1,3}(?:,\d{3}|[ \t\u00A0\u202F]+\d{3})(?!\d))`;
   const VSPEC = String.raw`(?:` + VTOK + String.raw`\s*[–-]\s*` + NUM + String.raw`:` + VTOK +
     `|` + VTOK + String.raw`(?:\s*[–-]\s*` + VTOK + String.raw`(?!\s*:))?(?:\s*,\s*` + NOT_CH_OR_CROSS + VTOK + String.raw`(?:\s*[–-]\s*` + VTOK + String.raw`(?!\s*:))?)*)`;
-  const BOOK = String.raw`([1-3]\s*)?((?:(?:El|O)\s+)?[A-ZÀ-Ý][A-Za-zÀ-ÖØ-öø-ÿ]{1,18}(?:\s+(?:dei|of|de|dos)\s+(?:los\s+)?[A-Za-zÀ-ÖØ-öø-ÿ]{1,18})?)`;
+  const BOOK = String.raw`([1-3]\s*)?((?:(?:El|O)\s+)?[A-ZÀ-Ý][A-Za-zÀ-ÖØ-öø-ÿ]{1,18}(?:\s+(?:dei|di|of|de|dos)\s+(?:los\s+)?[A-Za-zÀ-ÖØ-öø-ÿ]{1,18})?)`;
   const HEAD_BOOK = BOOK + String.raw`\.?\s+(` + NUM + String.raw`)(?:(?::(` + VSPEC + String.raw`))|(?:\s*[–-]\s*(` + VTOK + String.raw`)(?!\s*:)))?`;
   const HEAD_IMPLICIT = String.raw`(` + NUM + String.raw`):(` + VSPEC + String.raw`)`;
   const TAIL_ITEM = String.raw`\s*[;,]\s*(?![1-3]?\s*[A-Za-zÀ-ÖØ-öø-ÿ]{2})` + VTOK +
@@ -20953,9 +21148,9 @@ function applyPubAndBibleLinksToEscapedHtml(escapedHtml, defaultBookId = null, l
 
   // 3. Incolla parentesi di apertura/chiusura e punteggiatura direttamente alle pillole (.tag-badge / .pub-ref-badge)
   out = out
-    .replace(/((?:&quot;|[(\[{«“]))\s+(<span\b[^>]*\bclass="(?:tag-badge|pub-ref-badge)")/g, "$1$2")
-    .replace(/(<\/span>)\s+((?:&quot;|[)\]}»”.,;!?]))/g, "$1$2")
-    .replace(/((?:&quot;|[(\[{«“])+)?(<span\b[^>]*\bclass="(?:tag-badge|pub-ref-badge)"[^>]*>[^<]*<\/span>)((?:&quot;|[)\]}»”.,;!?])+)?/g, (_m, openP, pill, closeP) => {
+    .replace(/([(\[{«“])\s+(<span\b[^>]*\bclass="(?:tag-badge|pub-ref-badge)")/g, "$1$2")
+    .replace(/(<span\b[^>]*\bclass="(?:tag-badge|pub-ref-badge)"[^>]*>[^<]*<\/span>)\s+([)\]}»”.,;!?])/g, "$1$2")
+    .replace(/([(\[{«“]+)?(<span\b[^>]*\bclass="(?:tag-badge|pub-ref-badge)"[^>]*>[^<]*<\/span>)([)\]}»”.,;!?]+)?/g, (_m, openP, pill, closeP) => {
       if (!openP && !closeP) return pill;
       return `<span class="bm-nowrap-pill">${openP || ""}${pill}${closeP || ""}</span>`;
     });
@@ -22147,8 +22342,9 @@ function searchWordInConcordance(word, preferredTransId = "") {
     executeSearch(1);
   }
 }
-async function showCatalogView() {
+async function showCatalogView(fromBack = false) {
   const reqId = ++currentViewReqId;
+  if (!fromBack && currentViewContext.type !== "catalog") saveCurrentPositionToHistory();
   closeActionBar();
   clearSpeechContext();
   currentViewContext = { type: "catalog" };
@@ -22165,10 +22361,10 @@ async function showCatalogView() {
   if (reqId !== currentViewReqId) return;
   const langs = ["Tutte le lingue", ...new Set(dynamicCatalog.map(b => b.lang))];
   main.innerHTML = `
-    <div class="section-title"><span>Catalogo Globale Traduzioni & Strong</span><span>${dynamicCatalog.length.toLocaleString("it-IT")} Edizioni</span></div>
-    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.48;"><span class="bm-cat-leg-green">Verde</span> (✔ Offline) = salvata sul dispositivo • <span class="bm-cat-leg-orange">Arancione</span> (⬇ Scarica / 📂 Importa) = nei menu ma ancora da scaricare o importare • <span class="bm-cat-leg-teal">Ottanio</span> (☁️ Online) = streaming • <span class="bm-cat-leg-blue">Blu</span> (⬇ Scarica / Aggiungi) = fuori dai menu.</div>
+    <div class="section-title"><span>Catalogo Globale (${dynamicCatalog.length.toLocaleString("it-IT")} Edizioni)</span><span>${getBackBtnHtml()}</span></div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.48;"><span class="bm-cat-leg-green">Verde</span> (✔ Offline) = salvata sul dispositivo • <span class="bm-cat-leg-orange">Arancione</span> (⬇️ Scarica / 📂 Importa) = nei menu ma ancora da scaricare o importare • <span class="bm-cat-leg-teal">Ottanio</span> (☁️ Online) = streaming • <span class="bm-cat-leg-blue">Blu</span> (⬇️ Scarica / Aggiungi) = fuori dai menu.</div>
     <div class="search-box">
-      <input type="text" id="catFilter" class="search-input" aria-label="Cerca nel Catalogo Globale traduzioni" placeholder="🔍Cerca lingua, Strong, Berean, Greco, Ebraico..." oninput="filterCatalogList()">
+      <input type="text" id="catFilter" class="search-input" aria-label="Cerca nel Catalogo Globale traduzioni" placeholder="🔍 Cerca lingua, Strong, Berean, Greco, Ebraico..." oninput="filterCatalogList()">
       <select id="catLangFilter" class="trans-select" style="max-width:155px;" aria-label="Filtra catalogo per lingua" onchange="filterCatalogList()">
         ${langs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("")}
       </select>
@@ -22214,7 +22410,7 @@ function renderCatalogItems(list) {
       btnClass = "downloaded";
       modeTag = isLocalEpub ? " • EPUB Offline" : " • Scaricata Offline";
     } else if (isActive) {
-      btnLabel = isLocalEpub ? "📂 Importa" : "⬇ Scarica";
+      btnLabel = isLocalEpub ? "📂 Importa" : "⬇️ Scarica";
       btnClass = "active-online";
       modeTag = isLocalEpub ? " • EPUB da importare" : " • Solo Online (da scaricare)";
     } else {
@@ -22222,7 +22418,7 @@ function renderCatalogItems(list) {
         ? "☁️ Aggiungi"
         : (isLocalEpub
           ? (isOffline ? "📂 Riattiva" : "📂 Aggiungi")
-          : (isOffline ? "⬇ Riattiva" : "⬇ Scarica"));
+          : (isOffline ? "⬇️ Riattiva" : "⬇️ Scarica"));
       btnClass = "";
       modeTag = isHelloAo
         ? " • Streaming Online"
@@ -24901,7 +25097,8 @@ function openQuickJumpModal() {
         Digita libro, capitolo e versetto (es. <b>Gv 3 16</b>, <b>Gen 1 1</b>, <b>Sal 83 18</b>):
       </div>
     </div>
-    <input type="text" id="quickJumpInput" class="search-input" style="width:100%; margin-bottom:12px; font-size:15px; font-weight:700; text-align:center;" aria-label="Inserisci riferimento biblico per Salto Rapido" placeholder="Es. Gv 3 16" onkeydown="if(event.key==='Enter') runQuickJump()">
+    <input type="text" id="quickJumpInput" class="search-input" style="width:100%; margin-bottom:8px; font-size:15px; font-weight:700; text-align:center;" aria-label="Inserisci riferimento biblico per Salto Rapido" placeholder="Es. Gv 3 16" oninput="const err=document.getElementById('quickJumpErr'); if(err) err.style.display='none';" onkeydown="if(event.key==='Enter') runQuickJump()">
+    <div id="quickJumpErr" role="alert" style="display:none; font-size:12.5px; color:#ffd54f; text-align:center; margin-bottom:10px; font-weight:700;"></div>
     <div style="display:flex; gap:10px;" oncontextmenu="event.preventDefault()">
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#062356; --btn-glow:rgba(41,182,246,0.6); --bm-bg:var(--bg-main); flex:1;" oncontextmenu="event.preventDefault()" onclick="closeMyReadModal()">Annulla</button>
       <button type="button" class="myread-action-btn btn-color-anim" style="--btn-bg:#00b0ff; --btn-glow:rgba(0,229,255,0.8); --bm-bg:#1565c0; flex:1.3;" oncontextmenu="event.preventDefault()" onclick="runQuickJump()">⚡ Vai Subito</button>
@@ -24911,15 +25108,28 @@ function openQuickJumpModal() {
 }
 
 function runQuickJump() {
-  const raw = document.getElementById("quickJumpInput")?.value || "";
+  const inp = document.getElementById("quickJumpInput");
+  const raw = inp ? inp.value.trim() : "";
+  const target = parseRefStringToTarget(raw, false);
+  if (!target) {
+    const errEl = document.getElementById("quickJumpErr");
+    if (errEl) {
+      errEl.textContent = raw
+        ? `Riferimento non riconosciuto: "${raw}". Usa es. Gv 3 16 o Sal 83:18.`
+        : "Inserisci libro, capitolo e versetto (es. Gv 3 16).";
+      errEl.style.display = "block";
+    }
+    if (inp) inp.focus();
+    return;
+  }
   closeMyReadModal();
   closeProModal();
-  jumpToRefString(raw, true);
+  executeDirectRefJump(target.bookId, target.chapter, target.vSpec);
 }
 
 function parseRefStringToTarget(str, strict = false, langHint = "") {
   const cleanStr = String(str || "").trim().replace(/\s+/g, " ");
-  const m = cleanStr.match(/^([1-3]?\s*(?:(?:El|O)\s+)?[a-zA-ZÀ-ÿ]+(?:\s+(?:dei|of|de|dos)\s+(?:los\s+)?[a-zA-ZÀ-ÿ]+)?)\.?\s*(\d{1,3})(?:\s*([:.,–-])\s*(\d.*)|(\s+)(\d.*))?$/i);
+  const m = cleanStr.match(/^([1-3]?\s*(?:(?:El|O)\s+)?[a-zA-ZÀ-ÿ]+(?:\s+(?:dei|di|of|de|dos)\s+(?:los\s+)?[a-zA-ZÀ-ÿ]+)?)\.?\s*(\d{1,3})(?:\s*([:.,–-])\s*(\d.*)|(\s+)(\d.*))?$/i);
   if (!m) return null;
   const qBook = normalizeForSearch(m[1]).replace(/[^a-z0-9]/g, "");
   const num1 = parseInt(m[2] || "1", 10);
@@ -26423,9 +26633,38 @@ function startQueueSpeech(queueItems, updateMainBtn = true, autoNext = false, me
   }
 }
 
-function startUniversalSpeech(rawText, updateMainBtn = true, autoNext = false, sourceKind = "text", studyKey = "") {
-  const viewLangHint = resolveViewTTSLangPair(sourceKind).tl;
-  const chunks = splitTextForAudio(rawText, 165, viewLangHint).map(c => ({ text: c, verseNum: null }));
+function resolveSelectionTTSLangPair() {
+  try {
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
+    const node = sel.anchorNode;
+    const el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+    if (!el) return null;
+    const pCol = el.closest(".parallel-col");
+    if (pCol && pCol.parentElement) {
+      const cols = Array.from(pCol.parentElement.querySelectorAll(":scope > .parallel-col"));
+      const idx = cols.indexOf(pCol);
+      const tId = idx === 2 ? state.trans3 : (idx === 1 ? state.trans2 : state.trans1);
+      if (tId) return resolveTransTTSLangPair(tId);
+    }
+    const synCell = el.closest(".bm-syn-cell");
+    if (synCell && synCell.parentElement && currentViewContext.type === "synopsis") {
+      const cells = Array.from(synCell.parentElement.querySelectorAll(":scope > .bm-syn-cell"));
+      const idx = cells.indexOf(synCell);
+      const colCfg = bmSynopsisState.cols[idx];
+      const tId = (colCfg && colCfg.transId) ? colCfg.transId : state.trans1;
+      if (tId) return resolveTransTTSLangPair(tId);
+    }
+  } catch (e) { console.debug(e); }
+  return null;
+}
+
+function startUniversalSpeech(rawText, updateMainBtn = true, autoNext = false, sourceKind = "text", studyKey = "", forcedLangPair = null) {
+  const effectivePair = (forcedLangPair && forcedLangPair.locale && forcedLangPair.tl)
+    ? forcedLangPair
+    : resolveViewTTSLangPair(sourceKind);
+  const viewLangHint = effectivePair.tl;
+  const chunks = splitTextForAudio(rawText, 165, viewLangHint).map(c => ({ text: c, verseNum: null, locale: effectivePair.locale, tl: effectivePair.tl }));
   const curBook = getBook(state.bookId);
   const ctxType = currentViewContext ? currentViewContext.type : "";
   const titleStr = sourceKind === "study_modal"
@@ -26439,7 +26678,7 @@ function startUniversalSpeech(rawText, updateMainBtn = true, autoNext = false, s
           : (ctxType === "si"
             ? (currentViewContext.label ? String(currentViewContext.label).replace(/^📘\s*/, "") : "Tutta la Scrittura")
             : (ctxType === "maps" ? "Cartine Bibliche" : `${curBook.name} ${state.chapter}`)))));
-  startQueueSpeech(chunks, updateMainBtn, autoNext, titleStr, "Bibbia Multilingue PRO", sourceKind, false, null, null, null, studyKey);
+  startQueueSpeech(chunks, updateMainBtn, autoNext, titleStr, "Bibbia Multilingue PRO", sourceKind, false, null, null, effectivePair, studyKey);
 }
 
 // Costruisce e avvia la lettura intelligente dei versetti selezionati:
@@ -26561,7 +26800,7 @@ function toggleChapterTTS() {
   }
   const cleanSel = extractCleanSelectedText();
   if (cleanSel.length >= 3) {
-    startUniversalSpeech(cleanSel, true, false);
+    startUniversalSpeech(cleanSel, true, false, "text", "", resolveSelectionTTSLangPair());
     return;
   }
   if (selectedVersesMap.size > 0 && document.getElementById("verseActionBar")?.style.display === "flex") {
@@ -26599,7 +26838,7 @@ function speakSelectedVerse() {
   }
   const cleanSel = extractCleanSelectedText();
   if (cleanSel.length >= 3) {
-    startUniversalSpeech(cleanSel, true, false);
+    startUniversalSpeech(cleanSel, true, false, "text", "", resolveSelectionTTSLangPair());
     return;
   }
   if (selectedVersesMap.size > 0) {
@@ -29727,6 +29966,9 @@ async function importMapsArchive(event) {
       const { image, ...rest } = m;
       metaMaps.push({ ...rest, chapterTitle: c.title, thumb, image: { file: image.file, width: image.width, height: image.height, mime: image.mime } });
     }
+    if (metaMaps.length === 0) {
+      throw new Error("Nessuna cartina HD valida trovata nel file JSON selezionato. Le cartine precedenti sono rimaste intatte.");
+    }
     const meta = { updated: Date.now(), title: parsed.title, counts: parsed.counts, places: parsed.places, maps: metaMaps };
     await idbPut(BP_DB_META, meta);
     const activeMapImgKeys = new Set(metaMaps.map(m => BP_DB_IMG + m.id));
@@ -30402,8 +30644,12 @@ function computeRpPaceStatus(doneCount, todayIdx) {
 function toggleReadingPlanDay(dayIdx) {
   bmChimeHaptic();
   const key = `${rpState.planId}_${dayIdx}`;
-  if (rpState.checked[key]) delete rpState.checked[key];
-  else rpState.checked[key] = true;
+  if (rpState.checked[key]) {
+    delete rpState.checked[key];
+  } else {
+    rpState.checked[key] = true;
+    recordActiveStudyDay();
+  }
   safeSaveStorage("bm_reading_plan_v1", JSON.stringify(rpState));
   recordStudioDataEditedNow();
   updateReadingPlanHeaderBtn();
@@ -30829,10 +31075,19 @@ function applyStudioBackupObject(parsed, mode = "replace") {
       });
       state.notes = existing;
     } else {
-      state.notes = incomingNotes;
+      const seenReplaceIds = new Set();
+      let nextReplaceId = Date.now();
+      state.notes = incomingNotes.map(n => {
+        let finalId = Number(n.id);
+        while (!Number.isFinite(finalId) || finalId <= 0 || seenReplaceIds.has(finalId)) {
+          finalId = ++nextReplaceId;
+        }
+        seenReplaceIds.add(finalId);
+        return finalId === n.id ? n : { ...n, id: finalId };
+      });
     }
     saveKey("bm_notes", JSON.stringify(state.notes));
-  invalidateStudioNoteIndex();
+    invalidateStudioNoteIndex();
   }
   if (Array.isArray(parsed.downloadedBibles) && parsed.downloadedBibles.length > 0) {
     const incomingIds = parsed.downloadedBibles.filter(x => typeof x === "string" && x.trim());
@@ -30888,28 +31143,36 @@ function applyStudioBackupObject(parsed, mode = "replace") {
     syncChapterReadingPlanFooterBtn();
   }
   if (!isMerge) {
-    if (parsed.activeProfileIdx !== undefined && parsed.activeProfileIdx !== null) {
+    if (parsed.activeProfileIdx !== undefined && parsed.activeProfileIdx !== null && typeof parsed.activeProfileIdx !== "boolean" && String(parsed.activeProfileIdx).trim() !== "") {
       const aIdx = Number(parsed.activeProfileIdx);
       if (Number.isInteger(aIdx) && aIdx >= 0 && aIdx < 4) {
         saveKey("bm_active_profile_idx_v1", String(aIdx));
       } else {
         safeRemoveStorage("bm_active_profile_idx_v1");
       }
+    } else if (parsed.activeProfileIdx === null) {
+      safeRemoveStorage("bm_active_profile_idx_v1");
     }
     if (parsed.podiumPrefs && typeof parsed.podiumPrefs === "object" && !Array.isArray(parsed.podiumPrefs)) {
-      const pf = Number(parsed.podiumPrefs.fontPx);
-      if (Number.isFinite(pf)) {
-        bmPodiumFontPx = Math.min(36, Math.max(18, Math.round(pf)));
-        saveKey("bm_podium_font_v1", String(bmPodiumFontPx));
+      const rawPf = parsed.podiumPrefs.fontPx;
+      if (rawPf !== undefined && rawPf !== null && typeof rawPf !== "boolean" && String(rawPf).trim() !== "") {
+        const pf = Number(rawPf);
+        if (Number.isFinite(pf) && pf > 0) {
+          bmPodiumFontPx = Math.min(36, Math.max(18, Math.round(pf)));
+          saveKey("bm_podium_font_v1", String(bmPodiumFontPx));
+        }
       }
       if (typeof parsed.podiumPrefs.paper === "boolean") {
         bmPodiumPaper = parsed.podiumPrefs.paper;
         saveKey("bm_podium_paper_v1", bmPodiumPaper ? "1" : "0");
       }
-      const pt = Number(parsed.podiumPrefs.targetMin);
-      if (BM_PODIUM_TARGETS.includes(pt)) {
-        bmPodiumTargetMin = pt;
-        saveKey("bm_podium_target_v1", String(bmPodiumTargetMin));
+      const rawPt = parsed.podiumPrefs.targetMin;
+      if (rawPt !== undefined && rawPt !== null && typeof rawPt !== "boolean" && String(rawPt).trim() !== "") {
+        const pt = Number(rawPt);
+        if (BM_PODIUM_TARGETS.includes(pt)) {
+          bmPodiumTargetMin = pt;
+          saveKey("bm_podium_target_v1", String(bmPodiumTargetMin));
+        }
       }
       applyPodiumVisualSettings();
     }
@@ -31480,7 +31743,7 @@ async function refreshActiveViewAfterDataChange() {
       case "saved":   await showSavedView(true); break;
       case "notes":   showNotesView(true); break;
       case "search":  showSearchView(true); break;
-      case "catalog": await showCatalogView(); break;
+      case "catalog": await showCatalogView(true); break;
       default: break;
     }
   } catch (e) { console.debug(e); }
@@ -31665,6 +31928,8 @@ async function importLibraryMigrationFiles(event) {
       memoryBibleCache.clear();
       bmSearchNormCache.clear();
       bmBibleDataVersion.clear();
+      invalidateOfflineChapterMemCacheForId();
+      bmInFlightBibleReads.clear();
       clearXRayChapterCache();
       clearStyloBibleIndexCache();
       resetStudyBibleCaches();
@@ -31775,7 +32040,8 @@ function bpFindMatches(text) {
 
 // Scansiona il testo in una singola passata (se siamo in un capitolo biblico raccoglie conteggi e numeri versetto insieme)
 function bpResolvePreferredRowTextAttr() {
-  if (state.parallelCount >= 2 && !isItalianBible(state.trans1)) {
+  if (state.parallelCount >= 2) {
+    if (isItalianBible(state.trans1)) return "data-text1";
     if (isItalianBible(state.trans2)) return "data-text2";
     if (state.parallelCount === 3 && isItalianBible(state.trans3)) return "data-text3";
   }
@@ -31784,6 +32050,9 @@ function bpResolvePreferredRowTextAttr() {
 
 function bpGetRowText(rowEl, preferredAttr = "data-text") {
   if (!rowEl) return "";
+  if (preferredAttr && preferredAttr !== "data-text" && rowEl.hasAttribute(preferredAttr)) {
+    return String(rowEl.getAttribute(preferredAttr) || "");
+  }
   return String((preferredAttr && rowEl.getAttribute(preferredAttr)) || rowEl.getAttribute("data-text") || rowEl.textContent || "");
 }
 
@@ -33067,7 +33336,9 @@ async function checkBmPwaUpdates() {
         const shellBadge = info.hasCoreShell
           ? "✔ <b>App Shell 100% Offline Completa</b>"
           : "⚠️ <b>App Shell Parziale</b> (ricarica con rete per completare)";
-        const cleanShellVersion = String(info.version || "23.7.78").trim() || "23.7.78";
+        const _rawSwVer = String(info.version || "23.7.78").trim();
+        const _verMatch = _rawSwVer.match(/\b(\d+\.\d+\.\d+)\b/);
+        const cleanShellVersion = _verMatch ? _verMatch[1] : "23.7.78";
         statusLine = `${shellBadge}<br>• Versione: <code>${escapeHtml(cleanShellVersion)}</code><br>• File App Shell in cache: <b>${info.cachedCount}</b><br>• Risorse API Bibbie in cache separata: <b>${Number(info.apiCachedCount) || 0}</b><br>• File critici (HTML/ZIP/Manifest): <b>${info.hasCoreShell ? "Verificati ✔" : "Incompleti"}</b><br>• Motore EPUB/ZIP locale (jszip.min.js): <b>${info.hasJszip ? "Integrato & pronto anche in aereo ✔" : "In caricamento"}</b><br>• Manuale Ufficiale interno (manuale.html): <b>${info.hasManual ? "Pronto anche in aereo ✔" : "Disponibile online / al prossimo avvio"}</b>`;
       } else {
         statusLine = "✔ Service Worker attivo e sincronizzato.";
@@ -34866,11 +35137,11 @@ function openHermeneuticInSynopsis(id) {
   if (!it) return;
   closeProModal();
   const cols = [
-    { ref: it.otRef, transId: state.trans1 },
-    { ref: it.ntRef, transId: state.trans1 }
+    { ref: it.otRef, transId: "" },
+    { ref: it.ntRef, transId: "" }
   ];
   if (it.proofRef && it.proofRef !== it.otRef && it.proofRef !== it.ntRef) {
-    cols.push({ ref: it.proofRef, transId: state.trans1 });
+    cols.push({ ref: it.proofRef, transId: "" });
   }
   openSynopsisView(null, false, {
     presetId: "",
@@ -35343,46 +35614,53 @@ function selectBiblicalChiasm(chiasmId) {
 
 async function loadChiasmRealTexts(chiasmObj, reqSeq) {
   if (!chiasmObj || !Array.isArray(chiasmObj.steps)) return;
+  const sid = proModalSessionId;
   const effTrans = isBibleReadyOffline(state.trans1)
     ? state.trans1
     : (findBestOfflineBibleForLang("it") || findBestOfflineBibleForLang("en") || state.trans1);
-  const isRtl = isRtlBible(effTrans);
   const chCache = new Map();
 
   for (let i = 0; i < chiasmObj.steps.length; i++) {
-    if (bmChiasmReqSeq !== reqSeq) return;
+    if (bmChiasmReqSeq !== reqSeq || !isProModalSessionActive(sid)) return;
     const step = chiasmObj.steps[i];
     const slot = document.getElementById(`bmChiTxt_${i}`);
     if (!slot) continue;
     const target = parseRefStringToTarget(step.ref, false, "it");
     if (!target || !target.bookId || !target.chapter) continue;
     const ck = `${target.bookId}_${target.chapter}`;
-    let verses = chCache.get(ck);
-    if (verses === undefined) {
-      verses = await fetchChapterDataSafe(effTrans, target.bookId, target.chapter);
+    let entry = chCache.get(ck);
+    if (entry === undefined) {
+      let usedTrans = effTrans;
+      let verses = await fetchChapterDataSafe(effTrans, target.bookId, target.chapter);
+      if (bmChiasmReqSeq !== reqSeq || !isProModalSessionActive(sid)) return;
       if (!Array.isArray(verses) || !verses.length) {
         const fb = findBestOfflineBibleForLang("it") || findBestOfflineBibleForLang("en");
         if (fb && fb !== effTrans) {
           verses = await fetchChapterDataSafe(fb, target.bookId, target.chapter);
+          if (bmChiasmReqSeq !== reqSeq || !isProModalSessionActive(sid)) return;
+          if (Array.isArray(verses) && verses.length) usedTrans = fb;
         }
       }
-      chCache.set(ck, verses || null);
-      if (bmChiasmReqSeq !== reqSeq) return;
+      entry = { verses: Array.isArray(verses) && verses.length ? verses : null, transId: usedTrans };
+      chCache.set(ck, entry);
     }
-    if (!Array.isArray(verses) || !verses.length) {
+    if (!entry || !entry.verses) {
+      slot.removeAttribute("dir");
       slot.textContent = "(Importa o scarica una Bibbia offline per il testo live)";
       continue;
     }
     const nums = target.vSpec ? parseVerseSpecToArray(target.vSpec) : [];
     const picked = nums.length
-      ? verses.filter(v => nums.includes(Number(v.verse))).slice(0, 2)
-      : verses.slice(0, 1);
+      ? entry.verses.filter(v => nums.includes(Number(v.verse))).slice(0, 2)
+      : entry.verses.slice(0, 1);
     if (!picked.length) {
+      slot.removeAttribute("dir");
       slot.textContent = "(Versetto non presente in questa edizione)";
       continue;
     }
     const joined = picked.map(v => `${Number(v.verse)} ${stripTagsToPlainText(v.text)}`).join(" ").replace(/\s+/g, " ").trim();
-    if (isRtl) slot.setAttribute("dir", "rtl");
+    if (isRtlBible(entry.transId)) slot.setAttribute("dir", "rtl");
+    else slot.removeAttribute("dir");
     slot.textContent = joined.length > 220 ? `${joined.slice(0, 220)}…` : joined;
   }
 }
@@ -35670,8 +35948,8 @@ function openGenealogyMtLuSynopsis() {
     colCount: 2,
     diff: false,
     cols: [
-      { ref: "Matteo 1:1-16", transId: state.trans1 },
-      { ref: "Luca 3:23-38", transId: state.trans1 }
+      { ref: "Matteo 1:1-16", transId: "" },
+      { ref: "Luca 3:23-38", transId: "" }
     ]
   });
 }
@@ -35911,7 +36189,7 @@ function computeChapterStylometry(verses, fullPlainText) {
   const avgWordsPerVerse = verses && verses.length ? Number((totalWords / verses.length).toFixed(1)) : totalWords;
 
   const joinedVerses = (verses || [])
-    .map(v => String(v && v.text ? v.text : "").trim())
+    .map(v => stripTagsToPlainText(v && v.text ? v.text : "").trim())
     .filter(Boolean)
     .join(" ");
   const totalChars = joinedVerses.length;
@@ -36262,6 +36540,7 @@ async function openVerseConstellationModal(bookId, chapter, verseNum, transId = 
     label: centerLabel,
     fullLabel: fullRef,
     subtitle: rawVerse,
+    rtl: isRtlBible(textTransId),
     bookId: bId,
     chapter: ch,
     verse: vNum,
@@ -36453,7 +36732,7 @@ function initConstellationCanvas() {
     const x = ev.clientX - r.left;
     const y = ev.clientY - r.top;
     let bestIdx = -1;
-    let bestDist = 30;
+    let bestDist = Infinity;
     bmConstState.nodes.forEach((n, idx) => {
       const dx = x - (n.x || 0);
       const dy = y - (n.y || 0);
@@ -36592,6 +36871,7 @@ function drawConstellationFrame(progress = 1) {
 async function selectConstellationNode(idx) {
   const n = bmConstState.nodes[Number(idx)];
   if (!n) return;
+  const sid = proModalSessionId;
   bmConstState.selectedIdx = Number(idx);
   const reqSeq = ++bmConstState.snippetReqSeq;
   if (!bmConstState.rafId) drawConstellationFrame(1);
@@ -36641,19 +36921,21 @@ async function selectConstellationNode(idx) {
       <strong style="color:var(--primary-light); font-size:13.5px;">${escapeHtml(n.fullLabel)}</strong>
       <span class="tag-badge" style="font-size:10px; padding:2px 7px;">${escapeHtml(pal.label)}</span>
     </div>
-    <div id="bmConstSnippetSlot" style="font-size:12px; color:var(--text-muted);">${n.subtitle ? escapeHtml(n.subtitle.slice(0, 220)) + (n.subtitle.length > 220 ? "…" : "") : (n.type === "ref" ? "Caricamento anteprima versetto…" : "")}</div>
+    <div id="bmConstSnippetSlot"${n.rtl && n.subtitle ? ' dir="rtl"' : ""} style="font-size:12px; color:var(--text-muted);">${n.subtitle ? escapeHtml(n.subtitle.slice(0, 220)) + (n.subtitle.length > 220 ? "…" : "") : (n.type === "ref" ? "Caricamento anteprima versetto…" : "")}</div>
     ${actionsHtml}
   `;
 
   if (n.type === "ref" && !n.subtitle) {
     const primaryTrans = bmConstState.transId || state.trans1;
+    let usedTrans = primaryTrans;
     let chVerses = await fetchChapterDataSafe(primaryTrans, n.bookId, n.chapter);
-    if (bmConstState.snippetReqSeq !== reqSeq) return;
+    if (bmConstState.snippetReqSeq !== reqSeq || !isProModalSessionActive(sid)) return;
     if (!Array.isArray(chVerses) || !chVerses.length) {
       const fb = findBestOfflineBibleForLang("it") || findBestOfflineBibleForLang("en");
       if (fb && fb !== primaryTrans) {
         chVerses = await fetchChapterDataSafe(fb, n.bookId, n.chapter);
-        if (bmConstState.snippetReqSeq !== reqSeq) return;
+        if (bmConstState.snippetReqSeq !== reqSeq || !isProModalSessionActive(sid)) return;
+        if (Array.isArray(chVerses) && chVerses.length) usedTrans = fb;
       }
     }
     const slot = document.getElementById("bmConstSnippetSlot");
@@ -36662,10 +36944,14 @@ async function selectConstellationNode(idx) {
       const vObj = chVerses.find(v => Number(v.verse) === Number(n.verse));
       if (vObj && vObj.text) {
         n.subtitle = stripTagsToPlainText(vObj.text);
+        n.rtl = isRtlBible(usedTrans);
+        if (n.rtl) slot.setAttribute("dir", "rtl");
+        else slot.removeAttribute("dir");
         slot.textContent = n.subtitle.slice(0, 220) + (n.subtitle.length > 220 ? "…" : "");
         return;
       }
     }
+    slot.removeAttribute("dir");
     slot.textContent = "Tocca «Peek / Apri» per leggere il passo completo.";
   }
 }
@@ -36677,8 +36963,9 @@ const BM_PODIUM_TARGETS = [5, 10, 15, 30, 45, 0];
 let bmPodiumOpen = false;
 let bmPodiumPaper = safeGetStorage("bm_podium_paper_v1") === "1";
 let bmPodiumFontPx = Math.min(36, Math.max(18, Number(safeGetStorage("bm_podium_font_v1")) || 22));
-let bmPodiumTargetMin = BM_PODIUM_TARGETS.includes(Number(safeGetStorage("bm_podium_target_v1")))
-  ? Number(safeGetStorage("bm_podium_target_v1"))
+const bmRawPodiumTarget = safeGetStorage("bm_podium_target_v1");
+let bmPodiumTargetMin = (bmRawPodiumTarget !== null && String(bmRawPodiumTarget).trim() !== "" && BM_PODIUM_TARGETS.includes(Number(bmRawPodiumTarget)))
+  ? Number(bmRawPodiumTarget)
   : 15;
 let bmPodiumTimerRunning = false;
 let bmPodiumElapsedMs = 0;
@@ -37234,7 +37521,7 @@ function openTtsSettingsModal() {
       <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${bmSettings.bilingualTts ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${bmSettings.bilingualTts ? '#041a42' : '#ffffff'};" onclick="setBmTtsBilingual(true)">🗣️ Alternata ON</button>
       <button type="button" class="myread-action-btn" style="flex:1; --bm-bg:${!bmSettings.bilingualTts ? '#00e5ff' : 'var(--bg-main)'}; --bm-color:${!bmSettings.bilingualTts ? '#041a42' : '#ffffff'};" onclick="setBmTtsBilingual(false)">🔊 Solo Colonna 1</button>
     </div>
-    <button type="button" class="myread-action-btn" onclick="closeMyReadModal()">✔ Chiudi</button>
+    <button type="button" class="myread-action-btn" onclick="closeMyReadModal()">Chiudi</button>
   `, false);
 }
 
@@ -37496,9 +37783,7 @@ async function executeOmniSearch() {
   if (installedDocIds.length > 0) {
     for (let sIdx = 0; sIdx < installedDocIds.length; sIdx++) {
       const bId = installedDocIds[sIdx];
-      const docsArchive = (bmStudyDocsCache.id === bId && bmStudyDocsCache.data)
-        ? bmStudyDocsCache.data
-        : await idbGet(`bm:nwtsty_docs:${bId}`);
+      const docsArchive = bmStudyDocsCache.get(bId) || await idbGet(`bm:nwtsty_docs:${bId}`);
       if (reqId !== omniReqId || currentViewContext.type !== "search") return;
       if (!docsArchive || !Array.isArray(docsArchive.documents)) continue;
       const langBadge = (getStudyBibleConfig(bId).langCode || "it").toUpperCase();
@@ -37746,7 +38031,7 @@ function onBmExitBackdropClick(e) {
   const startedInside = bmBackdropDownInside;
   bmBackdropDownInside = false;
   if (!e || !e.target || e.target.id !== "bmExitModal") return;
-  if (bmExitCurrentStep === 1 && startedInside) return;
+  if (startedInside) return;
   if (Date.now() < bmExitSuppressBackdropUntil) return;
   closeBmExitModal(true);
 }
@@ -38649,18 +38934,42 @@ async function openStrongCodeFromXRay(codeStr, fallbackWord) {
   return searchStrongCodeInConcordance(codeStr, fallbackWord);
 }
 
+function getXRayPresentVerses(bookId, chapter, primaryTransId = state.trans1) {
+  const bId = Number(bookId) || Number(state.bookId);
+  const ch = Number(chapter) || Number(state.chapter);
+  const set = new Set();
+  if (currentViewContext.type === "bible" && Number(state.bookId) === bId && Number(state.chapter) === ch) {
+    document.querySelectorAll(".verse-row, .parallel-row, .parallel-row-3").forEach(r => {
+      const n = parseInt((r.id || "").replace("v_", ""), 10);
+      if (n > 0) set.add(n);
+    });
+  }
+  if (set.size === 0 && bmXRayChapterCache.key === `${bId}_${ch}`) {
+    const primaryEntry = primaryTransId ? bmXRayChapterCache.entries.get(primaryTransId) : null;
+    if (primaryEntry && primaryEntry.verses && primaryEntry.verses.size > 0) {
+      primaryEntry.verses.forEach((_, vNum) => { if (vNum > 0) set.add(Number(vNum)); });
+    } else {
+      bmXRayChapterCache.entries.forEach(entry => {
+        if (entry && entry.verses) {
+          entry.verses.forEach((_, vNum) => { if (vNum > 0) set.add(Number(vNum)); });
+        }
+      });
+    }
+  }
+  return Array.from(set).sort((a, b) => a - b);
+}
+
 async function stepXRayVerse(delta) {
   bmHaptic(14);
   const d = lastXRayData;
   const curV = d && d.verse ? Number(d.verse) : (state.selectedVerse || 1);
 
-  // Raccoglie l'elenco ordinato dei versetti effettivamente presenti nel capitolo (salta eventuali versetti omessi es. Mt 17:21)
-  const presentVerses = [];
-  document.querySelectorAll(".verse-row, .parallel-row, .parallel-row-3").forEach(r => {
-    const n = parseInt((r.id || "").replace("v_", ""), 10);
-    if (n > 0 && !presentVerses.includes(n)) presentVerses.push(n);
-  });
-  presentVerses.sort((a, b) => a - b);
+  // Raccoglie l'elenco ordinato dei versetti effettivamente presenti nel capitolo (DOM del capitolo corrente o cache X-Ray)
+  const presentVerses = getXRayPresentVerses(
+    d && d.bookId ? d.bookId : state.bookId,
+    d && d.chapter ? d.chapter : state.chapter,
+    state.trans1
+  );
 
   let targetV;
   if (presentVerses.length > 0) {
@@ -38740,13 +39049,14 @@ function showXRayRootPopup(dictKey, contextBookId = null, fromXRay = true) {
 }
 
 function pickStrongRootForTestament(entry, isNT) {
-  if (!entry || typeof entry !== "object") return { code: "", orig: "" };
+  if (!entry || typeof entry !== "object") return { code: "", orig: "", def: "" };
   const codeParts = String(entry.code || "").split("/").map(s => s.trim()).filter(Boolean);
   const origParts = String(entry.orig || "").split("/").map(s => s.replace(/\([^)]*\)/g, "").trim()).filter(Boolean);
   const prefIdx = codeParts.findIndex(c => c.toUpperCase().startsWith(isNT ? "G" : "H"));
   return {
     code: (prefIdx > -1 ? codeParts[prefIdx] : codeParts[0]) || String(entry.code || ""),
-    orig: (prefIdx > -1 && origParts[prefIdx] ? origParts[prefIdx] : origParts[0]) || String(entry.orig || "")
+    orig: (prefIdx > -1 && origParts[prefIdx] ? origParts[prefIdx] : origParts[0]) || String(entry.orig || ""),
+    def: String(entry.def || "")
   };
 }
 
@@ -38857,7 +39167,9 @@ async function openVerseXRayModal(forcedVerseNum) {
   const vNum = (typeof forcedVerseNum === "number" && forcedVerseNum > 0)
     ? forcedVerseNum
     : (state.selectedVerse || 1);
-  const domRow = document.getElementById(`v_${vNum}`);
+  const domRow = (currentViewContext.type === "bible" && Number(state.bookId) === Number(targetBookId) && Number(state.chapter) === Number(targetChapter))
+    ? document.getElementById(`v_${vNum}`)
+    : null;
   const rawVerse = domRow
     ? (state.parallelCount >= 2 ? (domRow.getAttribute("data-text1") || "") : (domRow.getAttribute("data-text") || ""))
     : (typeof forcedVerseNum !== "number" ? (state.selectedVerseText || "") : "");
@@ -38886,7 +39198,9 @@ async function openVerseXRayModal(forcedVerseNum) {
 
   let storedIdbKeys = bmXRayChapterCache.idbKeys;
   if (!cacheWarm && !storedIdbKeys) {
-    storedIdbKeys = new Set(await idbGetAllKeys());
+    storedIdbKeys = bmCachedOfflineKeysLoaded
+      ? new Set(bmCachedOfflineBibleKeys)
+      : new Set(await idbGetAllKeys());
     if (!isProModalSessionActive(sid)) return;
     if (bmXRayChapterCache.key === chapterCacheKey) {
       bmXRayChapterCache.idbKeys = storedIdbKeys;
@@ -39026,10 +39340,7 @@ async function openVerseXRayModal(forcedVerseNum) {
     }
   }
 
-  const xrayPresentVerses = [...document.querySelectorAll(".verse-row, .parallel-row, .parallel-row-3")]
-    .map(r => parseInt((r.id || "").replace("v_", ""), 10))
-    .filter(n => n > 0)
-    .sort((a, b) => a - b);
+  const xrayPresentVerses = getXRayPresentVerses(targetBookId, targetChapter, targetTrans);
   const xrayHasPrev = xrayPresentVerses.length > 0 ? vNum > xrayPresentVerses[0] : vNum > 1;
   const xrayHasNext = xrayPresentVerses.length > 0 ? vNum < xrayPresentVerses[xrayPresentVerses.length - 1] : vNum < 176;
 
@@ -40449,6 +40760,8 @@ async function openChapterDossierModal() {
   const totalFnCount = fnEntries.reduce((acc, x) => acc + x.notes.length, 0);
 
   // 7b. Bibbia per lo Studio (Note di Studio, Media & Documenti del libro/capitolo)
+  const studyExtrasBibleId = (studyExtras && studyExtras.bibleId) || studyUiId;
+  const studyDocsBibleId = (studyDocsData && studyDocsData.bibleId) || studyExtrasBibleId;
   const studyBibleId = (studyExtras && studyExtras.bibleId) || (studyDocsData && studyDocsData.bibleId) || studyUiId;
   const studyNoteEntries = (studyExtras && studyExtras.studyNotes)
     ? Object.keys(studyExtras.studyNotes)
@@ -40555,18 +40868,19 @@ async function openChapterDossierModal() {
       ${fnEntries.map(x => `<span role="button" tabindex="0" class="bm-footnote-badge" style="padding:3px 8px; font-size:12px;" onclick="openVerseFootnotesModal(${x.v})">📌 v. ${x.v}${x.notes.length > 1 ? ` (${x.notes.length})` : ""}</span>`).join("")}
     </div>` : "";
 
-  const safeStudyIdJs = escapeJsStr(studyBibleId);
+  const safeStudyExtrasIdJs = escapeJsStr(studyExtrasBibleId);
+  const safeStudyDocsIdJs = escapeJsStr(studyDocsBibleId);
   const studySectionHtml = hasStudySection ? `
     <div class="section-title"><span>🎓 Bibbia per lo Studio (${escapeHtml(getStudyBibleConfig(studyBibleId).shortTitle)})</span><span>${totalStudyNotesCount} note${studyMediaInfo.total ? ` · ${studyMediaInfo.total} media` : ""}</span></div>
     ${studyNoteEntries.length ? `
       <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">
-        ${studyNoteEntries.map(x => `<span role="button" tabindex="0" class="bm-study-badge" style="padding:3px 8px; font-size:12px;" onclick="openStudyNoteModal(${x.v}, '${safeStudyIdJs}')">🎓 v. ${x.v}${x.count > 1 ? ` (${x.count})` : ""}</span>`).join("")}
+        ${studyNoteEntries.map(x => `<span role="button" tabindex="0" class="bm-study-badge" style="padding:3px 8px; font-size:12px;" onclick="openStudyNoteModal(${x.v}, '${safeStudyExtrasIdJs}')">🎓 v. ${x.v}${x.count > 1 ? ` (${x.count})` : ""}</span>`).join("")}
       </div>` : ""}
     <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-      ${studyMediaInfo.total ? `<button type="button" class="nav-btn bm-btn-action-confirm" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#66bb6a; --bm-color:#a5d6a7; font-weight:800;" onclick="openChapterStudyMediaModal(${targetBookId}, ${targetChapter}, '${safeStudyIdJs}')">🖼️ Media del Capitolo (${studyMediaInfo.total})</button>` : ""}
-      ${studyBookDocs.intro ? `<button type="button" class="nav-btn bm-btn-action-accent" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.intro.id)}, false, '${safeStudyIdJs}')">🎞️ Introduzione Libro</button>` : ""}
-      ${studyBookDocs.overview ? `<button type="button" class="nav-btn bm-btn-action-accent" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.overview.id)}, false, '${safeStudyIdJs}')">📰 ${studyBookDocs.overviewIsPanoramica ? "Panoramica" : "Schema Libro"}</button>` : ""}
-      ${studyBookDocs.chapDeep ? `<button type="button" class="nav-btn bm-btn-toggle-gold" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#ffd54f; --bm-color:#ffd54f; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.chapDeep.id)}, false, '${safeStudyIdJs}')">🎓 Approfondimento Cap. ${targetChapter}</button>` : ""}
+      ${studyMediaInfo.total ? `<button type="button" class="nav-btn bm-btn-action-confirm" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#66bb6a; --bm-color:#a5d6a7; font-weight:800;" onclick="openChapterStudyMediaModal(${targetBookId}, ${targetChapter}, '${safeStudyExtrasIdJs}')">🖼️ Media del Capitolo (${studyMediaInfo.total})</button>` : ""}
+      ${studyBookDocs.intro ? `<button type="button" class="nav-btn bm-btn-action-accent" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.intro.id)}, false, '${safeStudyDocsIdJs}')">🎞️ Introduzione Libro</button>` : ""}
+      ${studyBookDocs.overview ? `<button type="button" class="nav-btn bm-btn-action-accent" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#00e5ff; --bm-color:#84ffff; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.overview.id)}, false, '${safeStudyDocsIdJs}')">📰 ${studyBookDocs.overviewIsPanoramica ? "Panoramica" : "Schema Libro"}</button>` : ""}
+      ${studyBookDocs.chapDeep ? `<button type="button" class="nav-btn bm-btn-toggle-gold" style="font-size:12px; padding:6px 10px; --bm-bg:var(--surface-base); --bm-bdr:#ffd54f; --bm-color:#ffd54f; font-weight:800;" onclick="closeProModal(); showStudyDocsView(${Number(studyBookDocs.chapDeep.id)}, false, '${safeStudyDocsIdJs}')">🎓 Approfondimento Cap. ${targetChapter}</button>` : ""}
     </div>` : "";
 
   const personalHtml = (chapterNotes.length || chapterBookmarks.length || chapterHighlights.length) ? `
@@ -40705,7 +41019,9 @@ function saveChapterDossierAsNote(btnEl) {
 // Note di Studio, Riferimenti Marginali, 767 Documenti/Appendici, Immagini HD & Video JW.org)
 // ============================================================================
 const BM_STUDY_IMG_PREFIX = "bm:nwtsty_img:";
-let bmStudyDocsCache = { id: "", data: null };
+const bmStudyDocsCache = new Map();
+const bmStudyDocsInFlight = new Map();
+const bmStudyDocsBookIndex = new WeakMap();
 let bmStudyXrefsCache = { id: "", data: null };
 const bmStudyDocsMissingIds = new Set();
 const bmStudyXrefsMissingIds = new Set();
@@ -40804,7 +41120,8 @@ function flushPendingStudyBlobRevokes(forceAll = false) {
 
 function resetStudyBibleCaches() {
   disconnectStudyImgObserver("all");
-  bmStudyDocsCache = { id: "", data: null };
+  bmStudyDocsCache.clear();
+  bmStudyDocsInFlight.clear();
   bmStudyXrefsCache = { id: "", data: null };
   bmStudyDocsMissingIds.clear();
   bmStudyXrefsMissingIds.clear();
@@ -40935,14 +41252,36 @@ async function getStudyBibleDocsData(bibleId = resolveStudyBibleIdForUi(), allow
   for (let i = 0; i < candidates.length; i++) {
     const candId = candidates[i];
     if (!candId || bmStudyDocsMissingIds.has(candId)) continue;
-    if (bmStudyDocsCache.id === candId && bmStudyDocsCache.data) return bmStudyDocsCache.data;
-    const data = await idbGet(`bm:nwtsty_docs:${candId}`);
+    if (bmStudyDocsCache.has(candId)) {
+      const hit = bmStudyDocsCache.get(candId);
+      bmStudyDocsCache.delete(candId);
+      bmStudyDocsCache.set(candId, hit);
+      return hit;
+    }
+    const docsKey = `bm:nwtsty_docs:${candId}`;
+    if (bmCachedOfflineKeysLoaded && !bmCachedOfflineBibleKeys.has(docsKey)) {
+      bmStudyDocsMissingIds.add(candId);
+      continue;
+    }
+    let readP = bmStudyDocsInFlight.get(candId);
+    if (!readP) {
+      readP = idbGet(docsKey).finally(() => {
+        if (bmStudyDocsInFlight.get(candId) === readP) bmStudyDocsInFlight.delete(candId);
+      });
+      bmStudyDocsInFlight.set(candId, readP);
+    }
+    const data = await readP;
     if (data && Array.isArray(data.documents)) {
       bmStudyDocsMissingIds.delete(candId);
-      bmStudyDocsCache = { id: candId, data };
+      if (bmStudyDocsCache.size >= 4 && !bmStudyDocsCache.has(candId)) {
+        bmStudyDocsCache.delete(bmStudyDocsCache.keys().next().value);
+      }
+      bmStudyDocsCache.set(candId, data);
       return data;
     }
-    bmStudyDocsMissingIds.add(candId);
+    if (!bmCachedOfflineKeysLoaded || !bmCachedOfflineBibleKeys.has(docsKey)) {
+      bmStudyDocsMissingIds.add(candId);
+    }
   }
   return null;
 }
@@ -40956,12 +41295,17 @@ async function getStudyBibleXrefsForKey(refKey) {
     if (bmStudyXrefsCache.id === candId && bmStudyXrefsCache.data) {
       xrefsData = bmStudyXrefsCache.data;
     } else {
-      const raw = await idbGet(`bm:nwtsty_xrefs:${candId}`);
+      const xrefsKey = `bm:nwtsty_xrefs:${candId}`;
+      if (bmCachedOfflineKeysLoaded && !bmCachedOfflineBibleKeys.has(xrefsKey)) {
+        bmStudyXrefsMissingIds.add(candId);
+        continue;
+      }
+      const raw = await idbGet(xrefsKey);
       if (raw && typeof raw === "object" && Object.keys(raw).length > 0) {
         bmStudyXrefsMissingIds.delete(candId);
         bmStudyXrefsCache = { id: candId, data: raw };
         xrefsData = raw;
-      } else {
+      } else if (!bmCachedOfflineKeysLoaded || !bmCachedOfflineBibleKeys.has(xrefsKey)) {
         bmStudyXrefsMissingIds.add(candId);
       }
     }
@@ -40986,15 +41330,18 @@ async function fetchChapterStudyExtras(transId, bookId, chapter, allowFallbackTo
     for (let i = 0; i < candidates.length; i++) {
       const targetId = candidates[i];
       if (!targetId || bmStudyExtrasMissingIds.has(targetId)) continue;
-      const fullOffline = await getOfflineBible(targetId);
-      if (!fullOffline || !Array.isArray(fullOffline.books)) {
+      if (bmCachedOfflineKeysLoaded && !bmCachedOfflineBibleKeys.has(targetId) && !memoryBibleCache.has(targetId)) {
         bmStudyExtrasMissingIds.add(targetId);
         continue;
       }
-      const bObj = fullOffline.books.find(b => Number(b.nr) === Number(bookId));
-      const cObj = bObj && Array.isArray(bObj.chapters)
-        ? bObj.chapters.find(c => Number(c.chapter) === Number(chapter))
-        : null;
+      const fullOffline = await getOfflineBible(targetId);
+      if (!fullOffline || !Array.isArray(fullOffline.books)) {
+        if (!bmCachedOfflineKeysLoaded || !bmCachedOfflineBibleKeys.has(targetId)) {
+          bmStudyExtrasMissingIds.add(targetId);
+        }
+        continue;
+      }
+      const cObj = getOfflineChapterObjFast(fullOffline, bookId, chapter);
       if (!cObj) return { bibleId: targetId, isStudyBible: true, studyNotes: {}, marginal: {}, media: {}, mediaById: fullOffline.mediaById || {} };
       return {
         bibleId: targetId,
@@ -41492,6 +41839,9 @@ async function importStudyBibleArchive(event, targetId = "gb:nwtsty") {
       mediaParts: [...new Set([...(prevStatus.mediaParts || []), ...savedMediaPartsThisRun])].sort()
     };
     await idbPut(`bm:nwtsty_status:${targetId}`, nextStatus);
+    if (savedImagesThisRun > 0) {
+      await recomputeAllStudyBibleStatuses();
+    }
 
     if (savedApp) {
       if (!state.downloadedBibles.includes(targetId)) {
@@ -41598,7 +41948,9 @@ async function openStudyNoteModal(verseNum, forcedBibleId = null, isExplicitLang
   const vFootnotes = resolvedFootnotesMap[vKey] || resolvedFootnotesMap[vNum] || [];
   const { videos, images } = resolveDeduplicatedVerseMedia(sMediaIds, extras.mediaById || {});
 
-  const domRow = document.getElementById(`v_${vNum}`);
+  const domRow = (currentViewContext.type === "bible" && Number(state.bookId) === Number(targetBookId) && Number(state.chapter) === Number(targetChapter))
+    ? document.getElementById(`v_${vNum}`)
+    : null;
   let versePlain = (domRow && state.trans1 === resolvedBibleId)
     ? (state.parallelCount >= 2 ? (domRow.getAttribute("data-text1") || "") : (domRow.getAttribute("data-text") || ""))
     : "";
@@ -41792,23 +42144,43 @@ function extractStudyDocChapterNumber(doc) {
 function findBookStudyDocs(docsData, bookId, chapter = 0) {
   const res = { intro: null, overview: null, overviewIsPanoramica: false, chapDeep: null, hasAnyChapDeep: false, bookMedia: null };
   if (!docsData || !Array.isArray(docsData.documents)) return res;
-  const bId = Number(bookId) || 0;
-  const chNum = Number(chapter) || 0;
-  for (const d of docsData.documents) {
-    if (!d || Number(d.chapter) !== bId) continue;
-    const cls = String(d.class);
-    if (cls === "113" && !res.intro) res.intro = d;
-    else if (cls === "114") { res.overview = d; res.overviewIsPanoramica = true; }
-    else if (cls === "115" && !res.overview) { res.overview = d; res.overviewIsPanoramica = false; }
-    else if (cls === "1" && isStudyDocMediaGalleryOnly(d)) res.bookMedia = d;
-    else if (cls === "118") {
-      res.hasAnyChapDeep = true;
-      if (chNum > 0 && !res.chapDeep && extractStudyDocChapterNumber(d) === chNum) {
-        res.chapDeep = d;
+  let byBook = bmStudyDocsBookIndex.get(docsData);
+  if (!byBook) {
+    byBook = new Map();
+    for (let i = 0; i < docsData.documents.length; i++) {
+      const d = docsData.documents[i];
+      if (!d) continue;
+      const bKey = Number(d.chapter) || 0;
+      if (bKey < 1 || bKey > 66) continue;
+      let rec = byBook.get(bKey);
+      if (!rec) {
+        rec = { intro: null, overview: null, overviewIsPanoramica: false, hasAnyChapDeep: false, chapDeepByCh: new Map(), bookMedia: null };
+        byBook.set(bKey, rec);
+      }
+      const cls = String(d.class);
+      if (cls === "113" && !rec.intro) rec.intro = d;
+      else if (cls === "114") { rec.overview = d; rec.overviewIsPanoramica = true; }
+      else if (cls === "115" && !rec.overview) { rec.overview = d; rec.overviewIsPanoramica = false; }
+      else if (cls === "1" && isStudyDocMediaGalleryOnly(d)) rec.bookMedia = d;
+      else if (cls === "118") {
+        rec.hasAnyChapDeep = true;
+        const ch = extractStudyDocChapterNumber(d);
+        if (ch > 0 && !rec.chapDeepByCh.has(ch)) rec.chapDeepByCh.set(ch, d);
       }
     }
+    bmStudyDocsBookIndex.set(docsData, byBook);
   }
-  return res;
+  const rec = byBook.get(Number(bookId) || 0);
+  if (!rec) return res;
+  const chNum = Number(chapter) || 0;
+  return {
+    intro: rec.intro,
+    overview: rec.overview,
+    overviewIsPanoramica: rec.overviewIsPanoramica,
+    chapDeep: chNum > 0 ? (rec.chapDeepByCh.get(chNum) || null) : null,
+    hasAnyChapDeep: rec.hasAnyChapDeep,
+    bookMedia: rec.bookMedia
+  };
 }
 
 function collectChapterStudyMediaItems(studyExtras) {
@@ -41997,6 +42369,8 @@ function findEquivalentStudyDoc(documents, selectedDocId, prevDocHint = null) {
 
 async function showStudyDocsView(selectedDocId = null, fromBack = false, forcedBibleId = "") {
   cancelBmDualPendingLaunch(true);
+  clearTimeout(bmStudyDocsSearchTimer);
+  bmStudyDocsSearchTimer = null;
   const reqId = ++currentViewReqId;
   const prevDocHint = (forcedBibleId && selectedDocId !== null && selectedDocId !== undefined
     && currentViewContext && currentViewContext.type === "study_docs"
@@ -42845,7 +43219,31 @@ if ("launchQueue" in window && typeof window.launchQueue.setConsumer === "functi
   try {
     await refreshOfflineBibleKeysCache();
     populateSelects(false).catch(() => {});
+    const warmIds = [state.trans1];
+    if (state.parallelCount >= 2 && state.trans2 && !warmIds.includes(state.trans2)) warmIds.push(state.trans2);
+    if (state.parallelCount === 3 && state.trans3 && !warmIds.includes(state.trans3)) warmIds.push(state.trans3);
+    const activeStudyWarmId = getActiveStudyBibleId();
+    if (activeStudyWarmId && !warmIds.includes(activeStudyWarmId)) warmIds.push(activeStudyWarmId);
+    const warmTargets = warmIds.filter(id => id && bmCachedOfflineBibleKeys.has(id));
+    const shouldBlockOnWarm = launchMode === "myread" && hasSavedPersonalReading();
+    if (shouldBlockOnWarm && warmTargets.length) {
+      await Promise.all(warmTargets.map(id => getOfflineBible(id).catch(() => null)));
+    }
     await handleLaunchMode(launchMode, false);
+    if (!shouldBlockOnWarm) {
+      const runWarm = () => {
+        warmActiveOfflineBiblesBg();
+      };
+      setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(runWarm, { timeout: 600 });
+        } else {
+          runWarm();
+        }
+      }, 160);
+    } else if (activeStudyWarmId && bmCachedOfflineBibleKeys.has(`bm:nwtsty_docs:${activeStudyWarmId}`)) {
+      setTimeout(() => { getStudyBibleDocsData(activeStudyWarmId).catch(() => null); }, 180);
+    }
   } catch (e) {
     console.debug(e);
   } finally {
